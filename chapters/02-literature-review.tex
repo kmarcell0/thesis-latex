@@ -7,67 +7,83 @@
 \label{sec:literature-review-probabilistic-state-estimation}
 % TODO: Bayes filter, Kalman filter, EKF
 
+% LANG: "As all sensors in the real world, the sensors ... are all noisy" -> "Like all real-world sensors, the sensors used on the ASV are noisy and ..."
 As all sensors in the real world, the sensors used on the ASV are all noisy and do not return perfect measurements.
-Physical/motion model approximations, environmental factors, actuations, give way to a great deal of uncertianty\citep[ch.~1]{thrun2005probabilistic}.
-Due to all of these reasons, there are scenarios where some quantities of intereset can not be measured directly, only inferred from other measurements,
-hence the need for a propabilistic representation of state\citep[ch.~2]{thrun2005probabilistic}.
+% LANG: "give way to" means "yield to / be replaced by" -> use "give rise to" or "introduce";
+%       also drop the comma before "give": "..., environmental factors and actuation give rise to ..."
+Physical/motion model approximations, environmental factors, actuations, give way to a great deal of uncertainty\citethrun{1}.
+% LANG: "can not" -> "cannot"
+Due to all of these reasons, there are scenarios where some quantities of interest can not be measured directly, only inferred from other measurements,
+hence the need for a probabilistic representation of state\citethrun{2}.
 
-A belief is a propability distribuition over the state, given all the measurements
-and control inputs so far. The state is, in this case, the boats position and heading\citep[ch.~2]{thrun2005probabilistic}.
-As all of these measurements carry uncertianty, the state can not be known exactly,
-it should be described with a distribuition, where the spread of said distribuition
-is the uncertianty.
+A belief is a probability distribution over the state, given all the measurements
+and control inputs so far. The state is, in this case, the boat's position and heading\citethrun{2}.
+% LANG: comma splice -> "... cannot be known exactly; it should be described by a distribution whose spread is the uncertainty."
+As all of these measurements carry uncertainty, the state can not be known exactly,
+it should be described with a distribution, where the spread of said distribution
+is the uncertainty.
 
-The Bayes filter is the system in which these propability distribuitions are handled.
+% LANG: "the system in which these ... are handled" is vague -> "The Bayes filter is the general algorithm that computes this belief recursively."
+The Bayes filter is the system in which these probability distributions are handled.
 The filter works recursively, using only the newest control input and measurements.
-It need not recalculate from the begginning, only the last step.
-This recursive nature is made possible by the Markow assumption, which says:
-Past and future data are independent if one know the current state.
+% LANG: "It need not recalculate from the beginning, only the last step." -> "It does not need to recompute from the beginning; only the latest step is processed."
+It need not recalculate from the beginning, only the last step.
+This recursive nature is made possible by the Markov assumption, which says:
+Past and future data are independent if one knows the current state.
+% LANG: run-on sentence (5 clauses). Split after "matters in the prediction of the next state." and start a new sentence:
+%       "All earlier control inputs and measurements are already contained in it, so only the newest ones are needed, which greatly decreases computational cost."
 What this means in this case is if the current state is known,
 only the most recent belief matters in the prediction of the next state, as all control inputs and measurements, up to that moment,
-have aleady been taken into account, only the newest measurements and control inputs are needed,
-greatly decreasing computational costs\citep[ch.~2]{thrun2005probabilistic}.
+have already been taken into account, only the newest measurements and control inputs are needed,
+greatly decreasing computational costs\citethrun{2}.
 
+% LANG: "Firstly the prediction step, then the correction step" -> "first the prediction step, then the correction step"
 There are two steps to the filter: Firstly the prediction step, then the correction step.
-The predicition step propagates the previos belief through the motion model.
-This takes the previos belief, control inputs, and the motion model, and calculates
-the new predicted belief ($\overline{bel}(x_t)$).
-The uncertianty grows with this step as, the motion model is imperfect.
-Then the correction step weighs the predicted belief by the likelyhood of the
-new measurement, then normalizes it. This step usually reduces the uncertianty\citep[ch.~2]{thrun2005probabilistic}.
+The prediction step propagates the previous belief through the motion model.
+This takes the previous belief, control inputs, and the motion model, and calculates
+the new predicted belief ($\belbar(\vect{x}_t)$).
+% LANG: misplaced comma -> "The uncertainty grows in this step, as the motion model is imperfect."
+The uncertainty grows with this step as, the motion model is imperfect.
+Then the correction step weighs the predicted belief by the likelihood of the
+new measurement, then normalizes it. This step usually reduces the uncertainty\citethrun{2}.
 
 \begin{align}
-  bel(x_t) &= p(x_t | z_{1:t}, u_{1:t}) \\
-  \overline{bel}(x_t) &= \int p(x_t | u_t, x_{t-1}) \, bel(x_{t-1}) \, dx_{t-1} \\
-  bel(x_t) &= \eta \, p(z_t | x_t) \, \overline{bel}(x_t)
+  \bel(\vect{x}_t) &= p(\vect{x}_t | \vect{z}_{1:t}, \vect{u}_{1:t}) \\
+  \belbar(\vect{x}_t) &= \int p(\vect{x}_t | \vect{u}_t, \vect{x}_{t-1}) \, \bel(\vect{x}_{t-1}) \, d\vect{x}_{t-1} \\
+  \bel(\vect{x}_t) &= \eta \, p(\vect{z}_t | \vect{x}_t) \, \belbar(\vect{x}_t)
 \end{align}
 
+% LANG: "most of the time, do not have a closed form solutions" -> "in general do not have closed-form solutions"
+%       (also "integrals" -> only one integral is shown; "The integral in the Bayes filter ...")
 The above integrals of the Bayes filter, most of the time,
 do not have a closed form solutions, so assumptions have to be made.
 If the motion and measurement models are linear, and the initial belief and all noise is Gaussian,
 the belief stays Gaussian at every step.
-A Gaussian belief can be fully described by the mean and covariance~\citep[ch.~3]{thrun2005probabilistic}.
+A Gaussian belief can be fully described by the mean and covariance~\citethrun{3}.
 
 The Kalman filter~\citep{kalman1960new} is the Bayes filter for exactly this scenario.
 Just like the Bayes filter it also works in two steps.
+% LANG: "grows covariance" -> "grows the covariance"; "While the correction step ..." is a fragment -> merge with previous sentence using ", while"
 The prediction step moves the mean and grows covariance.
 While the correction step pulls the mean towards the measurement and
 shrinks the covariance.
 Prediction and measurement are generally not equally reliable, so there is a need for
-a weight. This weight is the Kalman gain ($K_t$). The Kalman gain has to be calculated
+a weight. This weight is the Kalman gain ($\mat{K}_t$). The Kalman gain has to be calculated
 every step of the filter from the predicted covariance and measurement noise.
 The Kalman gain is the optimal weighting under the above mentioned
-linear-Gaussian assumptions~\citep[ch.~3]{thrun2005probabilistic}.
+linear-Gaussian assumptions~\citethrun{3}.
 
 Below are the equations defining the Kalman filter, with the notation defined in Table~\ref{tab:kf-notation}.
-The notation $R$ and $Q$ follow Thrun's convention.
+% LANG: "The notation R and Q follow" -> "The notation $R$ and $Q$ follows" (notation is singular).
+%       Consider adding: "which is the reverse of the convention used in most of the literature" -- readers trip over this.
+The notation $\mat{R}$ and $\mat{Q}$ follow Thrun's convention.
 
 \begin{align}
-  \bar{\mu}_t &= A_t \mu_{t-1} + B_t u_t \\
-  \bar{\Sigma}_t &= A_t \Sigma_{t-1} A_t^\top + R_t \\
-  K_t &= \bar{\Sigma}_t C_t^\top \left( C_t \bar{\Sigma}_t C_t^\top + Q_t \right)^{-1} \\
-  \mu_t &= \bar{\mu}_t + K_t \left( z_t - C_t \bar{\mu}_t \right) \\
-  \Sigma_t &= (I - K_t C_t)\, \bar{\Sigma}_t
+  \bar{\vect{\mu}}_t &= \mat{A}_t \vect{\mu}_{t-1} + \mat{B}_t \vect{u}_t \\
+  \bar{\mat{\Sigma}}_t &= \mat{A}_t \mat{\Sigma}_{t-1} \mat{A}_t^\top + \mat{R}_t \\
+  \mat{K}_t &= \bar{\mat{\Sigma}}_t \mat{C}_t^\top \left( \mat{C}_t \bar{\mat{\Sigma}}_t \mat{C}_t^\top + \mat{Q}_t \right)^{-1} \\
+  \vect{\mu}_t &= \bar{\vect{\mu}}_t + \mat{K}_t \left( \vect{z}_t - \mat{C}_t \bar{\vect{\mu}}_t \right) \\
+  \mat{\Sigma}_t &= (\mat{I} - \mat{K}_t \mat{C}_t)\, \bar{\mat{\Sigma}}_t
 \end{align}
 
 \begin{table}[htbp]
@@ -78,89 +94,112 @@ The notation $R$ and $Q$ follow Thrun's convention.
     \toprule
     Symbol & Meaning & Dimension \\
     \midrule
-    $x_t$ & state at time step $t$ & $n \times 1$ \\
-    $u_t$ & control input & $m \times 1$ \\
-    $z_t$ & measurement & $k \times 1$ \\
+    $\vect{x}_t$ & state at time step $t$ & $n \times 1$ \\
+    $\vect{u}_t$ & control input & $m \times 1$ \\
+    $\vect{z}_t$ & measurement & $k \times 1$ \\
     \midrule
-    $\mu_t$, $\Sigma_t$ & mean and covariance of the belief & $n \times 1$, $n \times n$ \\
-    $\bar{\mu}_t$, $\bar{\Sigma}_t$ & predicted mean and covariance & $n \times 1$, $n \times n$ \\
+    $\vect{\mu}_t$, $\mat{\Sigma}_t$ & mean and covariance of the belief & $n \times 1$, $n \times n$ \\
+    $\bar{\vect{\mu}}_t$, $\bar{\mat{\Sigma}}_t$ & predicted mean and covariance & $n \times 1$, $n \times n$ \\
     \midrule
-    $A_t$ & state transition matrix & $n \times n$ \\
-    $B_t$ & control input matrix & $n \times m$ \\
-    $C_t$ & measurement matrix & $k \times n$ \\
-    $R_t$ & motion (process) noise covariance & $n \times n$ \\
-    $Q_t$ & measurement noise covariance & $k \times k$ \\
-    $K_t$ & Kalman gain & $n \times k$ \\
-    $I$ & identity matrix & $n \times n$ \\
+    $\mat{A}_t$ & state transition matrix & $n \times n$ \\
+    $\mat{B}_t$ & control input matrix & $n \times m$ \\
+    $\mat{C}_t$ & measurement matrix & $k \times n$ \\
+    $\mat{R}_t$ & motion (process) noise covariance & $n \times n$ \\
+    $\mat{Q}_t$ & measurement noise covariance & $k \times k$ \\
+    $\mat{K}_t$ & Kalman gain & $n \times k$ \\
+    $\mat{I}$ & identity matrix & $n \times n$ \\
     \midrule
-    $g(u_t, x_{t-1})$ & nonlinear motion model & $\mathbb{R}^m \times \mathbb{R}^n \to \mathbb{R}^n$ \\
-    $h(x_t)$ & nonlinear measurement model & $\mathbb{R}^n \to \mathbb{R}^k$ \\
-    $G_t$ & Jacobian of $g$ w.r.t.\ the state, at $\mu_{t-1}$ & $n \times n$ \\
-    $H_t$ & Jacobian of $h$ w.r.t.\ the state, at $\bar{\mu}_t$ & $k \times n$ \\
+    $g(\vect{u}_t, \vect{x}_{t-1})$ & nonlinear motion model & $\mathbb{R}^m \times \mathbb{R}^n \to \mathbb{R}^n$ \\
+    $h(\vect{x}_t)$ & nonlinear measurement model & $\mathbb{R}^n \to \mathbb{R}^k$ \\
+    $\mat{G}_t$ & Jacobian of $g$ w.r.t.\ the state, at $\vect{\mu}_{t-1}$ & $n \times n$ \\
+    $\mat{H}_t$ & Jacobian of $h$ w.r.t.\ the state, at $\bar{\vect{\mu}}_t$ & $k \times n$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
+% FIXME: "the Kalman filter only works with linear models and Gaussian noise" is too strong.
+%        With linear models it still runs for non-Gaussian noise (it is then the best *linear* estimator, just not the overall optimum).
+%        -> "the Kalman filter is only exact (optimal) for linear models with Gaussian noise."
 As discussed in the previous paragraph, the Kalman filter
-only works with linear models and Guassian noise.
+only works with linear models and Gaussian noise.
+% LANG: "Like the ASV's motion/measurement model." is a sentence fragment -> join: "..., such as the ASV's motion and measurement models, which contain ..."
 In the real world most of the models are nonlinear.
 Like the ASV's motion/measurement model. These contain $\sin/\cos$ of the heading,
 and buoys are measured with range and bearing (a square root and $\operatorname{atan2}$).
 None of which are linear functions.
+% LANG: "non-feasible" -> "not feasible"; "the main problem ... The main idea" repeats "main" -> "The key idea"
 The main problem is that a Gaussian pushed through a nonlinear function loses
-its Gaussian nature, hence application of the Kalman filter is non-feasable.
+its Gaussian nature, hence application of the Kalman filter is non-feasible.
+% LANG: First use of the EKF: introduce the acronym here, "extended Kalman filter (EKF)", and use "EKF" afterwards.
+%       Also pick one spelling for "nonlinear" / "non-linear" (both are used); "nonlinear" is more common in the literature.
 The main idea is to linearize these non-linear models. This is the idea the
-Extended-Kalman filter is based on~\citep[ch.~3]{thrun2005probabilistic}.
+extended Kalman filter is based on~\citethrun{3}.
 
-The Extended-Kalman filter linearizes these non-linear models by utalizing
+The extended Kalman filter linearizes these non-linear models by utilizing
 first-order Taylor expansions around the current estimate.
-The filters $A$ and $C$ matrices become Jacobians: $G_t$ is the motion models
-Jacobian with respect to the state, evaluated at the previous mean, and $H_t$
+The filter's $\mat{A}$ and $\mat{C}$ matrices become Jacobians: $\mat{G}_t$ is the motion model's
+Jacobian with respect to the state, evaluated at the previous mean, and $\mat{H}_t$
 is the measurement model's Jacobian evaluated at the predicted mean.
+% LANG: "through the non-linear model's g and h functions" -> "through the nonlinear functions $g$ and $h$"
 The mean is still propagated through the non-linear model's $g$ and $h$ functions.
-Only the covariance and gain utalize the linearized
-$G_t$ and $H_t$ Jacobians~\citep[ch.~3]{thrun2005probabilistic}.
+Only the covariance and gain utilize the linearized
+$\mat{G}_t$ and $\mat{H}_t$ Jacobians~\citethrun{3}.
 
-The Extended-Kalman filter's equations are listed in equations \ref{eq:ekf1} - \ref{eq:ekf5}.
+The extended Kalman filter's equations are listed in equations \ref{eq:ekf1} - \ref{eq:ekf5}.
 The notation, together with the Kalman filter, is outlined in table \ref{tab:kf-notation}.
 
 \begin{align}
   \label{eq:ekf1}
-  \bar{\mu}_t &= g(u_t, \mu_{t-1}) \\
-  \bar{\Sigma}_t &= G_t \Sigma_{t-1} G_t^\top + R_t \\
-  K_t &= \bar{\Sigma}_t H_t^\top \left( H_t \bar{\Sigma}_t H_t^\top + Q_t \right)^{-1} \\
-  \mu_t &= \bar{\mu}_t + K_t \left( z_t - h(\bar{\mu}_t) \right) \\
-  \Sigma_t &= (I - K_t H_t)\, \bar{\Sigma}_t \label{eq:ekf5}
+  \bar{\vect{\mu}}_t &= g(\vect{u}_t, \vect{\mu}_{t-1}) \\
+  \bar{\mat{\Sigma}}_t &= \mat{G}_t \mat{\Sigma}_{t-1} \mat{G}_t^\top + \mat{R}_t \\
+  \mat{K}_t &= \bar{\mat{\Sigma}}_t \mat{H}_t^\top \left( \mat{H}_t \bar{\mat{\Sigma}}_t \mat{H}_t^\top + \mat{Q}_t \right)^{-1} \\
+  \vect{\mu}_t &= \bar{\vect{\mu}}_t + \mat{K}_t \left( \vect{z}_t - h(\bar{\vect{\mu}}_t) \right) \\
+  \mat{\Sigma}_t &= (\mat{I} - \mat{K}_t \mat{H}_t)\, \bar{\mat{\Sigma}}_t \label{eq:ekf5}
 \end{align}
 
+% LANG: "Linearization, as all assumptions and estimations, carries a cost." -> "Like every approximation, linearization comes at a cost."
+%       "becomes no longer optimal" -> "is no longer optimal"
 Linearization, as all assumptions and estimations, carries a cost.
-The Extended-Kalman filter becomes no longer optimal.
+The extended Kalman filter becomes no longer optimal.
 Furthermore when models are strongly nonlinear the filter can become overconfident,
-meaning the estimated covariance is smaller then the actual error.
+meaning the estimated covariance is smaller than the actual error.
 In strongly nonlinear cases the filter can even diverge.
-The typical cause of this problem is heading uncertianty
+% FIXME: both cited papers are about EKF-*SLAM* consistency, but this paragraph is about the plain EKF.
+%        Heading uncertainty is the typical cause in EKF-SLAM / vehicle localization, not for EKFs in general.
+%        -> "In EKF-based localization and SLAM, the typical cause of this problem is heading uncertainty ..."
+The typical cause of this problem is heading uncertainty
 ~\citep{bailey2006consistency, huang2007convergence}.
-With a large enough heading uncertianty $\sin$ and $\cos$
+% LANG: "With a large enough heading uncertainty sin and cos are no longer close-to-linear over the range"
+%       -> "When the heading uncertainty is large, $\sin$ and $\cos$ are no longer approximately linear over the range of likely headings."
+With a large enough heading uncertainty $\sin$ and $\cos$
 are no longer close-to-linear over the range.
+% LANG: "in turn covariance might become" -> "which in turn can make the covariance smaller than it should be"
 This causes the Jacobians to become inaccurate,
 in turn covariance might become smaller than needed, hence the overconfidence.
 
-The main reasons to use Extended-Kalman filter instaed of other nonlinear filters,
-are it's simplicity, cost to implement/compute, how well researched/understood it is.
+% LANG: "The main reasons ... are its simplicity, cost to implement/compute, how well researched/understood it is."
+%       Items are not parallel -> "... are its simplicity, its low implementation and computational cost, and the fact that it is well understood."
+%       Remove comma before "are" and after "module".
+The main reasons to use extended Kalman filter instead of other nonlinear filters,
+are its simplicity, cost to implement/compute, how well researched/understood it is.
 Furthermore measurement of the heading with a dual-antenna GNSS module, greatly decreases
-the heading uncertianty, in turn greatly decreasing the adverse effect of linearization mentioned
-in the previos paragraph~\citep{TODO}.
+the heading uncertainty, in turn greatly decreasing the adverse effect of linearization mentioned
+in the previous paragraph~\citep{gade2016seven, bailey2006consistency}.
 
-Other nonlinear filters which were considered for this application are Unscented Kalman Filter (UKF) .,
+% LANG: "Other nonlinear filters which were considered for this application are UKF, and the Particle filter."
+%       -> "Other nonlinear filters considered for this application are the unscented Kalman filter (UKF) and the particle filter."
+%       Capitalization: "Particle filter" -> "particle filter" mid-sentence (you write "extended Kalman filter" in lower case too).
+Other nonlinear filters which were considered for this application are Unscented Kalman Filter (UKF),
 and the Particle filter.
-The UKF passes a small set of deterministically chosen sample points (sigma point)
-thourgh the nonlinear $g$ and $h$ functions, then recovers the mean and covariance from them.
-It does not use the Jacobian. In cases of strong nonlinearity it is tipically more accurate than
-the Extended-Kalman filter, with similar order of costs~\citep{julier2004unscented}.
-The Particle filter represents the belief with many weighted samples instaed of a
+The UKF passes a small set of deterministically chosen sample points (sigma points)
+through the nonlinear $g$ and $h$ functions, then recovers the mean and covariance from them.
+% LANG: "with similar order of costs" -> "at a computational cost of the same order"
+It does not use the Jacobian. In cases of strong nonlinearity it is typically more accurate than
+the extended Kalman filter, with similar order of costs~\citep{julier2004unscented}.
+The Particle filter represents the belief with many weighted samples instead of a
 Gaussian, so handling of non-Gaussian and multimodal beliefs is possible~\citep{arulampalam2002tutorial, gordon1993novel}.
 The number of particles needed grows quickly with the state dimension,
-which makes it an computatinally expensive solution for large states, such as maps\citep{TODO}.
+which makes it a computationally expensive solution for large states, such as maps\citep{doucet2000rao, montemerlo2002fastslam}.
 These filters are discussed further in section~\ref{sec:literature-review-alternative-approaches},
 with method selection discussed in section~\ref{sec:literature-review-method-selection}.
 
@@ -171,9 +210,159 @@ the state is extended with the landmark positions.
 \label{sec:literature-review-slam-problem}
 % TODO: Probabilistic formulation, correlation structure, convergence
 
+% LANG: "a kind of chicken and egg problem" -> "a chicken-and-egg problem" (hyphenate when used as an adjective, here and below).
+%       Also introduce the acronym on first use: "Simultaneous Localization and Mapping (SLAM)".
+The SLAM problem is a kind of chicken and egg problem.
+The ASV needs two things: A map of its environment, and
+its position inside said map.
+% LANG: "can only measure relative to its own position" -> "only measure relative to the vehicle's own position"
+%       ("its" here grammatically points to the LiDAR, not the ASV).
+As the ASV's LiDAR and cameras can only measure relative to its own position,
+uncertainty in the localization correlates with uncertainty
+in the map building.
+Hence the chicken and egg problem, a precise position is needed
+for accurate mapping, and a precise map is needed to ease localization~\citep{stachniss2016simultaneous}.
+
+%TODO history of slam?
+
+% LANG: "SLAM has two main forms, in a probabilistic perspective, ..." -> "From a probabilistic perspective, SLAM has two main forms: the online SLAM problem and the full SLAM problem."
+SLAM has two main forms, in a probabilistic perspective, the online SLAM problem
+and the full SLAM problem~\citethrun{10}.
+% LANG: "is only calculated at the moment t" -> "is estimated only for the current time step $t$"
+In the online SLAM problem (equation \ref{eq:online-slam}) the belief of the ASV's pose ($\vect{x}_t$)
+along with the map ($\vect{m}$),
+is only calculated at the moment $t$.
+
+\begin{equation}
+  p\left(\vect{x}_t, \vect{m} \mid \vect{z}_{1:t}, \vect{u}_{1:t}\right)
+  \label{eq:online-slam}
+\end{equation}
+
+% LANG: "While in full SLAM, ..." is a fragment starting with "While" -> "In full SLAM (...), in contrast, the belief is estimated over the whole path of the ASV and the map, from $t=1$ to $t$."
+While in full SLAM (equation \ref{eq:full-slam}),
+the belief is estimated over the path of the ASV and map, from $t=1$ to $t$.
+
+\begin{equation}
+  p\left(\vect{x}_{1:t}, \vect{m} \mid \vect{z}_{1:t}, \vect{u}_{1:t}\right)
+  \label{eq:full-slam}
+\end{equation}
+
+% LANG: "only has limited number of landmarks" -> "has only a limited number of landmarks"; "For this reason and more" -> "For this and other reasons"
+Both use the measurements ($\vect{z}_{1:t}$) and control inputs ($\vect{u}_{1:t}$) from $t=1$ to $t$.
+A RoboBoat course only has limited number of landmarks, so a filter that
+only keeps the current pose stays computationally cheap, and simple.
+For this reason and more (Section~\ref{sec:literature-review-method-selection})
+this thesis will mainly focus on online SLAM.
+
+% LANG: "the uncertainty in pose and landmark position are closely linked" -> "the uncertainties in pose and landmark positions are ..."
+As discussed in previous paragraphs, the uncertainty in pose and landmark position
+are closely linked to each other. If the pose of the ASV is not precise,
+all following landmark measurements will share this pose error. Landmarks measured
+from the same pose, will share uncertainty.
+This attribute of the system is used to make the pose more precise after
+every reobservation of a known landmark. Landmark positions become more accurate
+as well after reobservation.
+If this property is not handled, for example by running every landmark through
+its own filter, the covariance of the belief shrinks faster than the
+real uncertainty, hence the filter becomes optimistic.
+% LANG: "with a covariance matrix. The covariance matrix, portrays" -> "with a single joint covariance matrix. This matrix captures how ..." (remove comma after "matrix")
+The solution for this is one joint state vector where pose and landmark positions
+are handled together, with a covariance matrix. The covariance matrix, portrays
+how the errors of landmarks and pose correlate~\citep{smith1990estimating}.
+
+% Claude checked until this point
+
+% FIXME: "As more and more landmarks get detected, the uncertainty of the map never grows" is not what the convergence result says.
+%        Newly added landmarks enter with a *larger* uncertainty than the vehicle, so the overall map uncertainty can grow.
+%        The theorem is about *observations*: the uncertainty (determinant of any submatrix of the map covariance) of landmarks
+%        already in the map never increases as successive observations are made.
+%        -> "As successive observations are made, the uncertainty of the landmarks already in the map never increases."
+As more and more landmarks get detected, the uncertainty of the map never grows.
+% FIXME: "At the limit of added landmarks" -> the limit is in the number of *observations*, not added landmarks.
+%        -> "In the limit of infinitely many observations, the landmark estimates become fully correlated, i.e. the relative position of every landmark to every other landmark becomes exactly known."
+At the limit of added landmarks, each landmark's position related to each other
+landmark becomes known.
+% FIXME: the lower bound is not the "first landmark's detection uncertainty" but the *vehicle's pose uncertainty*
+%        at the moment the first landmark is observed (Dissanayake et al.: "determined only by the initial covariance in the vehicle location estimate").
+%        -> "The vehicle's pose uncertainty at the time the first landmark is observed becomes the lower bound for the uncertainty of every landmark in the map."
+The first landmark's detection uncertainty becomes
+the floor for all other uncertainties in the map. What this means is the map
+can be shifted or rotated as a block, without the knowledge of the
+filter~\citep{dissanayake2001solution, durrantwhyte2006simultaneous}.
+% LANG: "in the examined example of weakly nonlinear systems" is unclear -> "For weakly nonlinear systems such as the one examined here, linearization with first-order Taylor expansions means these results only hold approximately."
+These ideas have been proven for the linear-Gaussian case only, in the
+examined example of weakly nonlinear systems, due to the linearization with first
+order Taylor expansions, they are mere approximations~\citep{dissanayake2001solution, huang2007convergence}.
+% LANG: "gave way to the usage of GNSS in this paper" -> "motivated the use of GNSS in this thesis" ("gave way to" = "was replaced by"; this is a thesis, not a paper)
+% FIXME (also update the matching FIXME above if you rephrase it): this sentence then speaks of "first landmark detection uncertainty"
+%        -> "The importance of the initial pose uncertainty ..."
+The importance of the first landmark detection uncertainty, gave way to the usage
+of GNSS in this paper. GNSS provides a low uncertainty starting pose estimate (Section~\ref{sec:literature-review-gnss-aided-navigation}).
+
+% LANG: "There are three main types of maps relevant." -> "Three main types of maps are relevant here: feature-based (landmark-based) maps, occupancy grids, and dense point clouds."
+There are three main types of maps relevant. Feature/landmark based, occupancy grid,
+and dense point cloud. Feature/landmark based maps contain the position of landmarks.
+% LANG: "position itself and other landmarks related to it" -> "localize itself and to position other landmarks relative to them"
+Landmarks should be distinct features in the environment, which the ASV can use to
+position itself and other landmarks related to it.
+% FIXME: occupancy grid cells are not simply "either occupied or free": each cell stores the (posterior) *probability* of being occupied.
+%        -> "Each cell stores the probability that it is occupied."
+Occupancy grids divide the space
+into countless small cells. Each cell can either be occupied or free~\citethrun{9}.
+% LANG: "can represent exact surface geometries" -> "can represent detailed surface geometry"
+%       (a point cloud is a sampling, so "exact" is an overstatement)
+Dense point
+cloud maps are a collection of the LiDAR's points in 3D space. These kinds of maps
+can represent exact surface geometries and shapes, but are computationally expensive.
+For the use case of an ASV feature/landmark based mapping is
+ideal (Section~\ref{sec:literature-review-method-selection}).
+
+
+
 \section{EKF-SLAM and Its Limitations}
 \label{sec:literature-review-ekf-slam-limitations}
 % TODO: Complexity, data association, nonlinearity, consistency
+% LANG: "The Extended-Kalman filter Simultaneous Localisation and Mapping, is an EKF filter" -> "EKF-SLAM is an EKF whose state vector ..."
+%       ("EKF filter" is redundant, since the F already means filter; remove the comma before "is")
+The extended Kalman filter Simultaneous Localization and Mapping, is an EKF filter,
+where the state vector holds the robot pose and every landmark position.
+% LANG: "every landmark position errors" -> "the errors of every landmark position"
+The covariance matrix holds the information about how the pose errors and
+every landmark position errors correlate. With this correlation, on landmark
+re-observation the algorithm is able to correct the pose, then through the correlations
+every other landmark's position as well~\citethrun{10}.
+% LANG: "as well" three times in two sentences -> "Everything above also holds for the standard Kalman filter; the EKF differs in that it can also handle weakly nonlinear systems, ..."
+All discussed above are true for the standard
+Kalman filter as well, the extended Kalman filter differs in that it can be used for
+weakly nonlinear systems as well, while the Kalman filter can only be used for linear-Gaussian
+systems.
+
+% LANG: "follows the $3+2N$ equation" -> "is $3+2N$"; "grows with $(3+2N)^2$" -> "has $(3+2N)^2$ entries";
+%       "becomes computationally expensive fast" -> "quickly becomes computationally expensive"
+As the filter detects more and more landmarks, each landmark is added to the
+joint state vector.
+The size of said vector follows the $3+2\cdot N$ equation where $N$ is the number
+of landmarks. The covariance matrix grows with $ (3+2\cdot N)^2$, so for maps with
+thousands of landmarks it becomes computationally expensive fast.~\citethrun{10}
+This computational complexity slows down the updating process.
+% LANG: "Anytime a new measurement is done the filter needs to calculate, through the covariances, ..."
+%       -> "Every new measurement updates, through the covariances, the robot's pose and all landmark positions."
+Anytime a new measurement is done the filter needs to calculate, through the covariances, the robot's pose,
+and the landmark positions.
+Although there are already working solutions for landmark rich mapping with EKF-SLAM~\citep{guivant2001optimization, paz2008divide},
+in this specific case, those are not needed, as in a RoboBoat course there
+are only tens of buoys.
+
+The convergence of SLAM was well reserached by Dissanayake et. al. in 2001.
+The paper proves three main points:
+
+\begin{enumerate}
+  \item{After every succesful observation, the determinant of any submatrix of the covariance matrix decreases monotonically.}
+  \item{In the limit as the number of observations increase, the landmark estimates become fully correlated}
+  \item{In the limit, the covariance associated with any single landmark location estimate is determined only by the
+        initial covariance in the vehincle location estimate }
+\end{enumerate}
+
 
 \section{Alternative Approaches}
 \label{sec:literature-review-alternative-approaches}

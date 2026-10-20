@@ -1,79 +1,2681 @@
-@book{Wettl04,
-  author    = {Ferenc Wettl and Gyula Mayer and Péter Szabó},
-  publisher = {Panem Könyvkiadó},
-  title     = {\LaTeX~kézikönyv},
+% references.bib: every source from the 15 section files in /mnt/project-files/literature/, each work once.
+% Built 2026-10-08. Duplicates matched by DOI, then by title/authors/year; one key per work across all files.
+% Where copies of a work differed, the field was settled against the DOI or catalogue record (see zotero-changes.md).
+% The "% in:" line above each entry names the sections whose .bib holds it (numbering as in the thesis body:
+% 2.1-2.8 literature review, 3.2-3.8 system design). "sim chapter" = kept only for the simulation chapter.
+% Misc entries with url need a url-aware style (plainnat, IEEEtran, biblatex). Never write an at-sign in these comments: BibTeX reads it as an entry.
+% 236 entries, sorted by key.
+
+% in: 2.7
+@techreport{agh2026tdr,
+  author      = {Vudvud, Anastasiia and Wuls, {\L}ucja and Lichota, Olivier and Nawalaniec, Filip and M{\l}ynarski, Aleksander and Domaga{\l}a, Przemys{\l}aw and Zawada, Micha{\l} and St{\k{e}}posz, Dawid and Kalandyk, Mateusz and Ja{\.z}wiecki, Mateusz and Czerniak, Martyna and Czeka{\'n}ska, Julia and Koz{\l}owski, Patryk and Kustra, Kacper and Dyksi{\'n}ski, B{\l}a{\.z}ej},
+  title       = {{RoboBoat} 2026: Technical Design Report ({AGH Solar Boat})},
+  institution = {AGH University of Krak{\'o}w},
+  type        = {Technical Design Report},
+  year        = {2026},
+  url         = {https://robonation.org/app/uploads/sites/3/2026/02/TDR_AGHSolarBoat_RB2026.pdf},
+  urldate     = {2026-10-08}
+}
+
+% in: 3.7
+@article{allan1966statistics,
+  author  = {Allan, David W.},
+  title   = {Statistics of atomic frequency standards},
+  journal = {Proceedings of the IEEE},
+  volume  = {54},
+  number  = {2},
+  pages   = {221--230},
+  year    = {1966},
+  doi     = {10.1109/PROC.1966.4634}
+}
+
+% in: 2.8
+@misc{alvarez2022software,
+  author        = {Alvarez, Andres and Denner, Nico and Feng, Zhe and Fischer, David and Gao, Yang and Harsch, Lukas and Herz, Sebastian and Le Large, Nick and Nguyen, Bach and Rosero, Carlos and Schaefer, Simon and Terletskiy, Alexander and Wahl, Luca and Wang, Shaoxiang and Yakupova, Jonona and Yu, Haocen},
+  title         = {The Software Stack That Won the {Formula Student Driverless} Competition},
+  year          = {2022},
+  eprint        = {2210.10933},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.RO},
+  note          = {Technical report, not peer reviewed}
+}
+
+% in: 2.7
+@incollection{anderson2016overview,
+  author    = {Anderson, Arthur and Fischell, Erin and Howe, Thom and Miller, Tom and Parrales-Salinas, Arturo and Rypkema, Nick and Barrett, David and Benjamin, Michael and Brennen, Alex and DeFillipo, Michael and Leonard, John J. and Paull, Liam and Schmidt, Henrik and Wang, Nick and Yaari, Alon},
+  editor    = {Wettergreen, David S. and Barfoot, Timothy D.},
+  title     = {An Overview of {MIT-Olin}'s Approach in the {AUVSI} {RobotX} Competition},
+  booktitle = {Field and Service Robotics: Results of the 10th International Conference},
+  series    = {Springer Tracts in Advanced Robotics},
+  volume    = {113},
+  pages     = {61--80},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-27702-8_5}
+}
+
+% in: 2.3, 2.8
+@article{andradecetto2005effects,
+  author  = {Andrade-Cetto, Juan and Sanfeliu, Alberto},
+  title   = {The effects of partial observability when building fully correlated maps},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {21},
+  number  = {4},
+  pages   = {771--777},
+  year    = {2005},
+  doi     = {10.1109/TRO.2004.842342}
+}
+
+% in: 3.2
+@misc{arducam2024b0495,
+  author       = {{Arducam}},
+  title        = {2.3{MP} Global Shutter {USB3.0} Camera Module ({B0495}) Datasheet},
+  howpublished = {Manufacturer datasheet, V1.0, 20 January 2024},
+  year         = {2024},
+  url          = {https://www.arducam.com/downloads/datasheet/B0495_AR0234_Global_Shutter_USB3.0_Camera_Module_Datasheet.pdf},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2
+@misc{arducam2026b0495page,
+  author       = {{Arducam}},
+  title        = {Arducam 2.3{MP} {AR0234} Color Global Shutter {USB} 3.0 Camera Module ({B0495})},
+  howpublished = {Product page},
+  url          = {https://www.arducam.com/product/arducam-2-3mp-ar0234-color-global-shutter-usb-3-0-camera-module/},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2, 3.5
+@misc{ardupilot_gps_yaw,
+  author       = {{ArduPilot Dev Team}},
+  title        = {{GPS} for Yaw (aka Moving Baseline)},
+  howpublished = {ArduPilot Rover documentation},
+  url          = {https://ardupilot.org/rover/docs/common-gps-for-yaw.html},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2, 3.5, 3.7
+@misc{ardusimple2026simplertk3bcompass,
+  author       = {{ArduSimple}},
+  title        = {{simpleRTK3B Compass} ({Unicorecomm UM982}) product specifications},
+  howpublished = {Product page},
+  url          = {https://www.ardusimple.com/product/simplertk3b-compass/},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 2.1, 2.4
+@article{arulampalam2002tutorial,
+  author  = {Arulampalam, M. Sanjeev and Maskell, Simon and Gordon, Neil and Clapp, Tim},
+  title   = {A tutorial on particle filters for online nonlinear/non-{Gaussian} {Bayesian} tracking},
+  journal = {IEEE Transactions on Signal Processing},
+  volume  = {50},
+  number  = {2},
+  pages   = {174--188},
+  year    = {2002},
+  doi     = {10.1109/78.978374}
+}
+
+% in: 2.8
+@inproceedings{aulinas2008slam,
+  author    = {Aulinas, Josep and Petillot, Yvan and Salvi, Joaquim and Llad{\'o}, Xavier},
+  editor    = {Alsinet, Teresa and Puyol-Gruart, Josep and Torras, Carme},
+  title     = {The {SLAM} problem: a survey},
+  booktitle = {Artificial Intelligence Research and Development: Proceedings of the 11th International Conference of the Catalan Association for Artificial Intelligence (CCIA 2008)},
+  series    = {Frontiers in Artificial Intelligence and Applications},
+  volume    = {184},
+  publisher = {IOS Press},
+  address   = {Amsterdam},
+  year      = {2008},
+  isbn      = {978-1-58603-925-7},
+  doi       = {10.3233/978-1-58603-925-7-363},
+  note      = {Starts on p. 363 (IOS Press encodes the first page in the DOI). End page (believed 371) not confirmed; add pages = {363--371} once checked on the IOS Press page}
+}
+
+% in: 3.8
+@phdthesis{bailey2002mobile,
+  author = {Bailey, Tim},
+  title  = {Mobile Robot Localisation and Mapping in Extensive Outdoor Environments},
+  school = {Australian Centre for Field Robotics, University of Sydney},
+  year   = {2002},
+  url    = {https://www-personal.acfr.usyd.edu.au/tbailey/techreports/phdthesis.htm}
+}
+
+% in: 2.1, 2.3, 3.6
+@inproceedings{bailey2006consistency,
+  author    = {Bailey, Tim and Nieto, Juan and Guivant, Jose and Stevens, Michael and Nebot, Eduardo},
+  title     = {Consistency of the {EKF-SLAM} Algorithm},
+  booktitle = {2006 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {3562--3568},
+  year      = {2006},
+  doi       = {10.1109/IROS.2006.281644}
+}
+
+% in: 2.4, 2.8
+@inproceedings{bailey2006fastslam,
+  author    = {Bailey, Tim and Nieto, Juan and Nebot, Eduardo},
+  title     = {Consistency of the {FastSLAM} algorithm},
+  booktitle = {Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {424--429},
+  year      = {2006},
+  doi       = {10.1109/ROBOT.2006.1641748}
+}
+
+% in: 2.2, 2.3, 3.6, 3.8
+@article{bailey2006simultaneous,
+  author  = {Bailey, Tim and Durrant-Whyte, Hugh},
+  title   = {Simultaneous localization and mapping ({SLAM}): part {II}},
+  journal = {IEEE Robotics \& Automation Magazine},
+  volume  = {13},
+  number  = {3},
+  pages   = {108--117},
+  year    = {2006},
+  doi     = {10.1109/MRA.2006.1678144}
+}
+
+% in: 2.1, 3.3
+@book{barfoot2017state,
+  author    = {Barfoot, Timothy D.},
+  title     = {State Estimation for Robotics},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {2017},
+  isbn      = {978-1-107-15939-6},
+  doi       = {10.1017/9781316671528}
+}
+
+% in: 2.3
+@misc{barrau2015ekfslam,
+  author        = {Barrau, Axel and Bonnabel, Silv{\`e}re},
+  title         = {An {EKF-SLAM} algorithm with consistency properties},
+  year          = {2015},
+  eprint        = {1510.06263},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.RO},
+  url           = {https://arxiv.org/abs/1510.06263},
+  note          = {arXiv preprint, v3 2016; not peer-reviewed}
+}
+
+% in: 3.8
+@book{barshalom1988tracking,
+  author    = {Bar-Shalom, Yaakov and Fortmann, Thomas E.},
+  title     = {Tracking and Data Association},
+  series    = {Mathematics in Science and Engineering},
+  volume    = {179},
+  publisher = {Academic Press},
+  address   = {Boston},
+  year      = {1988},
+  isbn      = {978-0-12-079760-8}
+}
+
+% in: 2.1, 2.3, 3.7, 3.8
+@book{barshalom2001estimation,
+  author    = {Bar-Shalom, Yaakov and Li, X. Rong and Kirubarajan, Thiagalingam},
+  title     = {Estimation with Applications to Tracking and Navigation: Theory, Algorithms and Software},
+  publisher = {Wiley},
+  address   = {New York},
+  year      = {2001},
+  isbn      = {978-0-471-41655-5},
+  doi       = {10.1002/0471221279}
+}
+
+% in: 3.8
+@article{barshalom2005tracking,
+  author  = {Bar-Shalom, Yaakov and Kirubarajan, Thiagalingam and Gokberk, Cenk},
+  title   = {Tracking with classification-aided multiframe data association},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {41},
+  number  = {3},
+  pages   = {868--878},
+  year    = {2005},
+  doi     = {10.1109/TAES.2005.1541436}
+}
+
+% in: 2.7
+@techreport{barunastra2026tdr,
+  author      = {Briet, D. A. and Miseridityo, M. M. and Dikairono, J. N. and others},
+  title       = {{Barunastra ITS} for {RoboBoat} 2026: {Nala Ares} and {Theseus Mark II}},
+  institution = {Institut Teknologi Sepuluh Nopember},
+  type        = {Technical Design Report},
+  address     = {Surabaya},
+  year        = {2026},
+  url         = {https://robonation.org/app/uploads/sites/3/2026/02/TDR_Barunastra-ITS_RB2026_AJGLjaP.pdf},
+  urldate     = {2026-10-08}
+}
+
+% in: 2.4
+@article{besl1992method,
+  author  = {Besl, Paul J. and McKay, Neil D.},
+  title   = {A method for registration of 3-{D} shapes},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {14},
+  number  = {2},
+  pages   = {239--256},
+  year    = {1992},
+  doi     = {10.1109/34.121791}
+}
+
+% in: 2.6, 2.7, 3.2, 3.4, 3.7
+@inproceedings{bingham2019toward,
+  author    = {Bingham, Brian and Ag{\"u}ero, Carlos and McCarrin, Michael and Klamo, Joseph and Malia, Joshua and Allen, Kevin and Lum, Tyler and Rawson, Marshall and Waqar, Rumman},
+  title     = {Toward Maritime Robotic Simulation in {Gazebo}},
+  booktitle = {OCEANS 2019 MTS/IEEE SEATTLE},
+  pages     = {1--10},
+  year      = {2019},
+  doi       = {10.23919/OCEANS40490.2019.8962724}
+}
+
+% in: 3.8
+@book{blackman1999design,
+  author    = {Blackman, Samuel S. and Popoli, Robert F.},
+  title     = {Design and Analysis of Modern Tracking Systems},
+  publisher = {Artech House},
+  address   = {Norwood, MA},
+  year      = {1999},
+  isbn      = {978-1-58053-006-4}
+}
+
+% in: 2.5
+@article{boguspayev2023comprehensive,
+  author  = {Boguspayev, Nurlan and Akhmedov, Daulet and Raskaliyev, Almat and Kim, Alexandr and Sukhenko, Anna},
+  title   = {A Comprehensive Review of {GNSS/INS} Integration Techniques for Land and Air Vehicle Applications},
+  journal = {Applied Sciences},
+  volume  = {13},
+  number  = {8},
+  pages   = {4819},
+  year    = {2023},
+  doi     = {10.3390/app13084819}
+}
+
+% in: 2.6
+@inproceedings{bovcon2019mastr1325,
+  author    = {Bovcon, Borja and Muhovi{\v{c}}, Jon and Per{\v{s}}, Janez and Kristan, Matej},
+  title     = {The {MaSTr1325} dataset for training deep {USV} obstacle detection models},
+  booktitle = {2019 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {3431--3438},
+  year      = {2019},
+  doi       = {10.1109/IROS40897.2019.8967909}
+}
+
+% in: 2.6
+@article{bovcon2022mods,
+  author  = {Bovcon, Borja and Muhovi{\v{c}}, Jon and Vranac, Du{\v{s}}ko and Mozeti{\v{c}}, Dean and Per{\v{s}}, Janez and Kristan, Matej},
+  title   = {{MODS}---A {USV}-Oriented Object Detection and Obstacle Segmentation Benchmark},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  volume  = {23},
+  number  = {8},
+  pages   = {13403--13418},
+  year    = {2022},
+  doi     = {10.1109/TITS.2021.3124192}
+}
+
+% in: 2.6
+@article{bovcon2022wasr,
+  author  = {Bovcon, Borja and Kristan, Matej},
+  title   = {{WaSR}---A Water Segmentation and Refinement Maritime Obstacle Detection Network},
+  journal = {IEEE Transactions on Cybernetics},
+  volume  = {52},
+  number  = {12},
+  pages   = {12661--12674},
+  year    = {2022},
+  doi     = {10.1109/TCYB.2021.3085856}
+}
+
+% in: 3.8
+@inproceedings{bowman2017probabilistic,
+  author    = {Bowman, Sean L. and Atanasov, Nikolay and Daniilidis, Kostas and Pappas, George J.},
+  title     = {Probabilistic data association for semantic {SLAM}},
+  booktitle = {Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {1722--1729},
+  year      = {2017},
+  doi       = {10.1109/ICRA.2017.7989203}
+}
+
+% in: 3.5, 3.7
+@book{brown2012introduction,
+  author    = {Brown, Robert Grover and Hwang, Patrick Y. C.},
+  title     = {Introduction to Random Signals and Applied {Kalman} Filtering with {MATLAB} Exercises},
+  edition   = {4th},
+  publisher = {Wiley},
+  address   = {Hoboken, NJ},
+  year      = {2012},
+  isbn      = {978-0-470-60969-9}
+}
+
+% in: 3.7
+@article{bryson1968estimation,
+  author  = {Bryson, Arthur E. and Henrikson, L. J.},
+  title   = {Estimation using sampled data containing sequentially correlated noise},
+  journal = {Journal of Spacecraft and Rockets},
+  volume  = {5},
+  number  = {6},
+  pages   = {662--665},
+  year    = {1968},
+  doi     = {10.2514/3.29327}
+}
+
+% in: 2.3
+@article{bryson2008observability,
+  author  = {Bryson, Mitch and Sukkarieh, Salah},
+  title   = {Observability analysis and active control for airborne {SLAM}},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {44},
+  number  = {1},
+  pages   = {261--280},
+  year    = {2008},
+  doi     = {10.1109/TAES.2008.4517003}
+}
+
+% in: 2.2, 2.3, 2.4
+@article{cadena2016past,
+  author  = {Cadena, Cesar and Carlone, Luca and Carrillo, Henry and Latif, Yasir and Scaramuzza, Davide and Neira, Jos{\'e} and Reid, Ian and Leonard, John J.},
+  title   = {Past, Present, and Future of Simultaneous Localization and Mapping: Toward the Robust-Perception Age},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {32},
+  number  = {6},
+  pages   = {1309--1332},
+  year    = {2016},
+  doi     = {10.1109/TRO.2016.2624754}
+}
+
+% in: 2.1
+@article{cahyadi2023performance,
+  author  = {Cahyadi, Mokhamad Nur and Asfihani, Tahiyatul and Mardiyanto, Ronny and Erfianti, Risa},
+  title   = {Performance of {GPS} and {IMU} sensor fusion using unscented {Kalman} filter for precise i-Boat navigation in infinite wide waters},
+  journal = {Geodesy and Geodynamics},
+  volume  = {14},
+  number  = {3},
+  pages   = {265--274},
+  year    = {2023},
+  doi     = {10.1016/j.geog.2022.11.005}
+}
+
+% in: 2.4
+@article{campos2021orb,
+  author  = {Campos, Carlos and Elvira, Richard and G{\'o}mez Rodr{\'i}guez, Juan J. and Montiel, Jos{\'e} M. M. and Tard{\'o}s, Juan D.},
+  title   = {{ORB-SLAM3}: An Accurate Open-Source Library for Visual, Visual-Inertial, and Multimap {SLAM}},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {37},
+  number  = {6},
+  pages   = {1874--1890},
+  year    = {2021},
+  doi     = {10.1109/TRO.2021.3075644}
+}
+
+% in: 2.5
+@article{cao2022gvins,
+  author  = {Cao, Shaozu and Lu, Xiuyuan and Shen, Shaojie},
+  title   = {{GVINS}: Tightly Coupled {GNSS}--Visual--Inertial Fusion for Smooth and Consistent State Estimation},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {38},
+  number  = {4},
+  pages   = {2004--2021},
+  year    = {2022},
+  doi     = {10.1109/TRO.2021.3133730}
+}
+
+% in: 2.3
+@article{castellanos2004limits,
+  author  = {Castellanos, Jos{\'e} A. and Neira, Jos{\'e} and Tard{\'o}s, Juan D.},
+  title   = {Limits to the consistency of {EKF}-based {SLAM}},
+  journal = {IFAC Proceedings Volumes},
+  volume  = {37},
+  number  = {8},
+  pages   = {716--721},
+  year    = {2004},
+  doi     = {10.1016/S1474-6670(17)32063-3}
+}
+
+% in: 2.3
+@article{castellanos2007robocentric,
+  author  = {Castellanos, Jos{\'e} A. and Martinez-Cantin, Ruben and Tard{\'o}s, Juan D. and Neira, Jos{\'e}},
+  title   = {Robocentric map joining: Improving the consistency of {EKF-SLAM}},
+  journal = {Robotics and Autonomous Systems},
+  volume  = {55},
+  number  = {1},
+  pages   = {21--29},
+  year    = {2007},
+  doi     = {10.1016/j.robot.2006.06.005},
+  note    = {Published online 2006}
+}
+
+% in: 3.7
+@inproceedings{chen2018weak,
+  author    = {Chen, Zhaozhong and Heckman, Christoffer and Julier, Simon and Ahmed, Nisar},
+  title     = {Weak in the {NEES}?: Auto-Tuning {Kalman} Filters with {Bayesian} Optimization},
+  booktitle = {2018 21st International Conference on Information Fusion (FUSION)},
+  pages     = {1072--1079},
+  address   = {Cambridge, UK},
+  year      = {2018},
+  doi       = {10.23919/ICIF.2018.8454982}
+}
+
+% in: 2.5, 3.6
+@inproceedings{cheng2014tightly,
+  author    = {Cheng, Jiantong and Kim, Jonghyuk and Jiang, Zhenyu and Zhang, Weihua},
+  title     = {Tightly Coupled {SLAM/GNSS} for Land Vehicle Navigation},
+  booktitle = {China Satellite Navigation Conference ({CSNC}) 2014 Proceedings: Volume {III}},
+  series    = {Lecture Notes in Electrical Engineering},
+  volume    = {305},
+  pages     = {721--733},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2014},
+  doi       = {10.1007/978-3-642-54740-9_64}
+}
+
+% in: 2.6
+@inproceedings{clunie2021development,
+  author    = {Clunie, Thomas and DeFilippo, Michael and Sacarny, Michael and Robinette, Paul},
+  title     = {Development of a Perception System for an Autonomous Surface Vehicle using Monocular Camera, {LIDAR}, and Marine {RADAR}},
+  booktitle = {2021 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {14112--14119},
+  year      = {2021},
+  doi       = {10.1109/ICRA48506.2021.9561275}
+}
+
+% in: 3.8
+@mastersthesis{cooper2005comparison,
+  author = {Cooper, Aron J.},
+  title  = {A Comparison of Data Association Techniques for Simultaneous Localization and Mapping},
+  school = {Massachusetts Institute of Technology, Dept. of Aeronautics and Astronautics},
+  year   = {2005},
+  url    = {https://dspace.mit.edu/handle/1721.1/32438}
+}
+
+% in: 2.7
+@techreport{cornell2026tdr,
+  author      = {{Cornell AutoBoat}},
+  title       = {{RoboBoat} 2026: Technical Design Report},
+  institution = {Cornell University},
+  type        = {Technical Design Report},
+  year        = {2026},
+  url         = {https://robonation.org/app/uploads/sites/3/2026/02/TDR_CornellAutoBoat_RB26.pdf},
+  urldate     = {2026-10-08}
+}
+
+% in: 2.4
+@article{davison2007monoslam,
+  author  = {Davison, Andrew J. and Reid, Ian D. and Molton, Nicholas D. and Stasse, Olivier},
+  title   = {{MonoSLAM}: Real-Time Single Camera {SLAM}},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {29},
+  number  = {6},
+  pages   = {1052--1067},
+  year    = {2007},
+  doi     = {10.1109/TPAMI.2007.1049}
+}
+
+% in: 2.4
+@article{dellaert2006square,
+  author  = {Dellaert, Frank and Kaess, Michael},
+  title   = {Square Root {SAM}: Simultaneous Localization and Mapping via Square Root Information Smoothing},
+  journal = {The International Journal of Robotics Research},
+  volume  = {25},
+  number  = {12},
+  pages   = {1181--1203},
+  year    = {2006},
+  doi     = {10.1177/0278364906072768}
+}
+
+% in: 2.4
+@article{dellaert2017factor,
+  author  = {Dellaert, Frank and Kaess, Michael},
+  title   = {Factor Graphs for Robot Perception},
+  journal = {Foundations and Trends in Robotics},
+  volume  = {6},
+  number  = {1--2},
+  pages   = {1--139},
+  year    = {2017},
+  doi     = {10.1561/2300000043}
+}
+
+% in: 2.6
+@article{deng2026wake,
+  author  = {Deng, Lihui and Wang, Hongjian and Wang, Shimin and Huang, Weiquan and Luo, Naifu and Chi, Zhikang},
+  title   = {Wake-Aware {LiDAR} Perception for Uncrewed Surface Vehicles via Physics-Informed Filtering and Adaptive Clustering},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {62},
+  pages   = {15670--15686},
+  year    = {2026},
+  doi     = {10.1109/TAES.2026.3694783}
+}
+
+% in: 3.3
+@techreport{diebel2006representing,
+  author      = {Diebel, James},
+  title       = {Representing Attitude: {Euler} Angles, Unit Quaternions, and Rotation Vectors},
+  institution = {Stanford University},
+  address     = {Stanford, CA},
+  month       = oct,
+  year        = {2006},
+  note        = {Dated 20 October 2006}
+}
+
+% in: 2.1, 2.2, 2.3, 3.6
+@article{dissanayake2001solution,
+  author  = {Dissanayake, M. W. M. Gamini and Newman, Paul and Clark, S. and Durrant-Whyte, Hugh F. and Csorba, M.},
+  title   = {A solution to the simultaneous localization and map building ({SLAM}) problem},
+  journal = {IEEE Transactions on Robotics and Automation},
+  volume  = {17},
+  number  = {3},
+  pages   = {229--241},
+  year    = {2001},
+  doi     = {10.1109/70.938381}
+}
+
+% in: 3.8
+@article{dissanayake2002map,
+  author  = {Dissanayake, Gamini and Williams, Stefan B. and Durrant-Whyte, Hugh and Bailey, Tim},
+  title   = {Map Management for Efficient Simultaneous Localization and Mapping ({SLAM})},
+  journal = {Autonomous Robots},
+  volume  = {12},
+  number  = {3},
+  pages   = {267--286},
+  year    = {2002},
+  doi     = {10.1023/A:1015217631658}
+}
+
+% in: 2.4
+@inproceedings{doucet2000rao,
+  author    = {Doucet, Arnaud and de Freitas, Nando and Murphy, Kevin P. and Russell, Stuart},
+  title     = {{Rao-Blackwellised} Particle Filtering for Dynamic {Bayesian} Networks},
+  booktitle = {Proceedings of the 16th Conference on Uncertainty in Artificial Intelligence (UAI 2000)},
+  pages     = {176--183},
+  address   = {Stanford, CA},
+  year      = {2000},
+  url       = {https://arxiv.org/abs/1301.3853}
+}
+
+% in: 3.7
+@article{dunik2017noise,
+  author  = {Dun{\'i}k, Jind{\v{r}}ich and Straka, Ond{\v{r}}ej and Kost, Oliver and Havl{\'i}k, Jind{\v{r}}ich},
+  title   = {Noise covariance matrices in state-space models: A survey and comparison of estimation methods---{Part I}},
+  journal = {International Journal of Adaptive Control and Signal Processing},
+  volume  = {31},
+  number  = {11},
+  pages   = {1505--1543},
+  year    = {2017},
+  doi     = {10.1002/acs.2783}
+}
+
+% in: 2.2, 2.3, 3.6
+@article{durrantwhyte2006simultaneous,
+  author  = {Durrant-Whyte, Hugh and Bailey, Tim},
+  title   = {Simultaneous localization and mapping: part {I}},
+  journal = {IEEE Robotics \& Automation Magazine},
+  volume  = {13},
+  number  = {2},
+  pages   = {99--110},
+  year    = {2006},
+  doi     = {10.1109/MRA.2006.1638022}
+}
+
+% in: 3.2, 3.7
+@article{elsheimy2008analysis,
+  author  = {El-Sheimy, Naser and Hou, Haiying and Niu, Xiaoji},
+  title   = {Analysis and Modeling of Inertial Sensors Using {Allan} Variance},
+  journal = {IEEE Transactions on Instrumentation and Measurement},
+  volume  = {57},
+  number  = {1},
+  pages   = {140--149},
+  year    = {2008},
+  doi     = {10.1109/TIM.2007.908635}
+}
+
+% in: 2.2, 2.4
+@article{engstrom2022lidar,
+  author  = {Engstr{\"o}m, Artur and Geiseler, Domenic and Blanch, Krister and Benderius, Ola and Garc{\'i}a Daza, Iv{\'a}n},
+  title   = {A lidar-only {SLAM} algorithm for marine vessels and autonomous surface vehicles},
+  journal = {IFAC-PapersOnLine},
+  volume  = {55},
+  number  = {31},
+  pages   = {229--234},
+  year    = {2022},
+  doi     = {10.1016/j.ifacol.2022.10.436}
+}
+
+% in: 3.2
+@misc{entinger_mid360_gazebo,
+  author       = {Entinger, Alexander},
+  title        = {How to simulate a {Livox MID-360} using {Gazebo}},
+  howpublished = {LXRobotics blog},
+  url          = {https://lxrobotics.com/blog/livox-mid-360-gazebo/},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 2.6
+@inproceedings{ester1996density,
+  author    = {Ester, Martin and Kriegel, Hans-Peter and Sander, J{\"o}rg and Xu, Xiaowei},
+  title     = {A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise},
+  booktitle = {Proceedings of the Second International Conference on Knowledge Discovery and Data Mining (KDD-96)},
+  pages     = {226--231},
+  publisher = {AAAI Press},
+  year      = {1996}
+}
+
+% in: 2.6
+@article{eustache2025marine,
+  author  = {Eustache, Yvan and Seguin, C{\'e}dric and Pecout, Antoine and Foucher, Alexandre and Laurent, Johann and Heller, Dominique},
+  title   = {Marine Object Detection Using {LiDAR} on an Unmanned Surface Vehicle},
+  journal = {IEEE Access},
+  volume  = {13},
+  pages   = {121658--121669},
+  year    = {2025},
+  doi     = {10.1109/ACCESS.2025.3587315}
+}
+
+% in: 2.4
+@article{eustice2006exactly,
+  author  = {Eustice, Ryan M. and Singh, Hanumant and Leonard, John J.},
+  title   = {Exactly Sparse Delayed-State Filters for View-Based {SLAM}},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {22},
+  number  = {6},
+  pages   = {1100--1114},
+  year    = {2006},
+  doi     = {10.1109/TRO.2006.886264}
+}
+
+% in: 2.5
+@article{falco2017loose,
+  author  = {Falco, Gianluca and Pini, Marco and Marucco, Gianluca},
+  title   = {Loose and Tight {GNSS/INS} Integrations: Comparison of Performance Assessed in Real Urban Scenarios},
+  journal = {Sensors},
+  volume  = {17},
+  number  = {2},
+  pages   = {255},
+  year    = {2017},
+  doi     = {10.3390/s17020255}
+}
+
+% in: 2.5, 3.3, 3.5
+@book{farrell2008aided,
+  author    = {Farrell, Jay A.},
+  title     = {Aided Navigation: {GPS} with High Rate Sensors},
+  publisher = {McGraw-Hill},
+  address   = {New York},
+  year      = {2008},
+  isbn      = {978-0-07-149329-1}
+}
+
+% in: 2.6
+@article{fischler1981random,
+  author  = {Fischler, Martin A. and Bolles, Robert C.},
+  title   = {Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography},
+  journal = {Communications of the ACM},
+  volume  = {24},
+  number  = {6},
+  pages   = {381--395},
+  year    = {1981},
+  doi     = {10.1145/358669.358692}
+}
+
+% in: 3.3
+@inproceedings{foote2013tf,
+  author    = {Foote, Tully},
+  title     = {tf: The transform library},
+  booktitle = {2013 IEEE Conference on Technologies for Practical Robot Applications (TePRA)},
+  pages     = {1--6},
+  publisher = {IEEE},
+  year      = {2013},
+  doi       = {10.1109/TePRA.2013.6556373}
+}
+
+% in: 3.8
+@article{fortmann1983sonar,
+  author  = {Fortmann, Thomas E. and Bar-Shalom, Yaakov and Scheffe, Molly},
+  title   = {Sonar tracking of multiple targets using joint probabilistic data association},
+  journal = {IEEE Journal of Oceanic Engineering},
+  volume  = {8},
+  number  = {3},
+  pages   = {173--184},
+  year    = {1983},
+  doi     = {10.1109/JOE.1983.1145560}
+}
+
+% in: 3.4
+@article{fossen2009kalman,
+  author  = {Fossen, Thor I. and Perez, Tristan},
+  title   = {Kalman filtering for positioning and heading control of ships and offshore rigs},
+  journal = {IEEE Control Systems Magazine},
+  volume  = {29},
+  number  = {6},
+  pages   = {32--46},
+  year    = {2009},
+  doi     = {10.1109/MCS.2009.934408}
+}
+
+% in: 2.1, 3.3, 3.4, 3.5, 3.7
+@book{fossen2021handbook,
+  author    = {Fossen, Thor I.},
+  title     = {Handbook of Marine Craft Hydrodynamics and Motion Control},
+  edition   = {2nd},
+  publisher = {Wiley},
+  address   = {Chichester},
+  year      = {2021},
+  isbn      = {978-1-119-57505-4},
+  doi       = {10.1002/9781119575016}
+}
+
+% in: 2.3
+@article{frese2006discussion,
+  author  = {Frese, Udo},
+  title   = {A Discussion of Simultaneous Localization and Mapping},
+  journal = {Autonomous Robots},
+  volume  = {20},
+  number  = {1},
+  pages   = {25--42},
+  year    = {2006},
+  doi     = {10.1007/s10514-006-5735-x}
+}
+
+% in: 2.5, 3.3, 3.5
+@article{gade2016seven,
+  author  = {Gade, Kenneth},
+  title   = {The Seven Ways to Find Heading},
+  journal = {Journal of Navigation},
+  volume  = {69},
+  number  = {5},
+  pages   = {955--970},
+  year    = {2016},
+  doi     = {10.1017/S0373463316000096}
+}
+
+% in: 3.5, 3.7
+@inproceedings{gallup2008variable,
+  author    = {Gallup, David and Frahm, Jan-Michael and Mordohai, Philippos and Pollefeys, Marc},
+  title     = {Variable baseline/resolution stereo},
+  booktitle = {2008 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {1--8},
+  year      = {2008},
+  doi       = {10.1109/CVPR.2008.4587671}
+}
+
+% in: 2.7
+@techreport{gatech2024robotx,
+  author      = {Wu, Aaron and Dey, Aayush and Chan, Alice and others},
+  title       = {Design of a Robust Autonomous Maritime System for {RobotX} 2024 and Beyond},
+  institution = {Georgia Institute of Technology},
+  type        = {{RobotX} Technical Design Report},
+  year        = {2024},
+  url         = {https://robonation.org/app/uploads/sites/2/2024/10/TDR_GeorgiaInstituteofTechnology_RX2024-compressed.pdf},
+  urldate     = {2026-10-08}
+}
+
+% in: 3.4
+@misc{gazebo2024hydrodynamics,
+  author       = {{Open Robotics}},
+  title        = {Hydrodynamics (Gazebo Sim API documentation, theory page)},
+  howpublished = {\url{https://gazebosim.org/api/sim/8/theory_hydrodynamics.html}},
+  url          = {https://gazebosim.org/api/sim/8/theory_hydrodynamics.html},
+  urldate      = {2026-10-08},
+  note         = {Gazebo Sim 8 (Harmonic); accessed 2026-10-08}
+}
+
+% in: 3.3
+@misc{gazebo2024spherical,
+  author       = {{Open Robotics}},
+  title        = {Spherical coordinates},
+  howpublished = {Gazebo Sim documentation (Harmonic, gz-sim 8)},
+  url          = {https://gazebosim.org/api/sim/8/spherical_coordinates.html},
+  urldate      = {2026-10-08}
+}
+
+% in: 3.2
+@misc{gazebo_sensors_harmonic,
+  author       = {{Open Robotics}},
+  title        = {Sensors},
+  howpublished = {Gazebo Harmonic documentation},
+  url          = {https://gazebosim.org/docs/harmonic/sensors/},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.5
+@incollection{giorgi2017attitude,
+  author    = {Giorgi, Gabriele},
+  editor    = {Teunissen, Peter J. G. and Montenbruck, Oliver},
+  title     = {Attitude Determination},
+  booktitle = {Springer Handbook of Global Navigation Satellite Systems},
+  pages     = {781--809},
+  chapter   = {27},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2017},
+  doi       = {10.1007/978-3-319-42928-1_27}
+}
+
+% in: 3.7
+@article{glennie2010static,
+  author  = {Glennie, Craig and Lichti, Derek D.},
+  title   = {Static Calibration and Analysis of the {Velodyne} {HDL-64E S2} for High Accuracy Mobile Scanning},
+  journal = {Remote Sensing},
+  volume  = {2},
+  number  = {6},
+  pages   = {1610--1624},
+  year    = {2010},
+  doi     = {10.3390/rs2061610}
+}
+
+% in: 2.6
+@book{gonzalez2018digital,
+  author    = {Gonzalez, Rafael C. and Woods, Richard E.},
+  title     = {Digital Image Processing},
+  edition   = {4th},
+  publisher = {Pearson},
+  address   = {New York},
+  year      = {2018},
+  isbn      = {978-0-13-335672-4}
+}
+
+% in: 2.1, 2.4
+@article{gordon1993novel,
+  author  = {Gordon, Neil J. and Salmond, David J. and Smith, Adrian F. M.},
+  title   = {Novel approach to nonlinear/non-{Gaussian} {Bayesian} state estimation},
+  journal = {IEE Proceedings F (Radar and Signal Processing)},
+  volume  = {140},
+  number  = {2},
+  pages   = {107--113},
+  year    = {1993},
+  doi     = {10.1049/ip-f-2.1993.0015}
+}
+
+% in: 2.1
+@article{gorska2026multisensor,
+  author  = {Gorska, Kaja and Theotokatos, Gerasimos},
+  title   = {Multi-sensor data fusion for state estimation of unmanned surface vehicles},
+  journal = {Ships and Offshore Structures},
+  year    = {2026},
+  doi     = {10.1080/17445302.2026.2727610},
+  note    = {Published online 9 September 2026; volume/issue not yet assigned}
+}
+
+% in: 2.5
+@article{grant2009gps,
+  author  = {Grant, Alan and Williams, Paul and Ward, Nick and Basker, Sally},
+  title   = {{GPS} Jamming and the Impact on Maritime Navigation},
+  journal = {Journal of Navigation},
+  volume  = {62},
+  number  = {2},
+  pages   = {173--187},
+  year    = {2009},
+  doi     = {10.1017/S0373463308005213}
+}
+
+% in: 2.1
+@article{grewal2010applications,
+  author  = {Grewal, Mohinder S. and Andrews, Angus P.},
+  title   = {Applications of {Kalman} Filtering in Aerospace 1960 to the Present},
+  journal = {IEEE Control Systems Magazine},
+  volume  = {30},
+  number  = {3},
+  pages   = {69--78},
+  year    = {2010},
+  doi     = {10.1109/MCS.2010.936465}
+}
+
+% in: 2.4
+@article{grisetti2007improved,
+  author  = {Grisetti, Giorgio and Stachniss, Cyrill and Burgard, Wolfram},
+  title   = {Improved Techniques for Grid Mapping With {Rao-Blackwellized} Particle Filters},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {23},
+  number  = {1},
+  pages   = {34--46},
+  year    = {2007},
+  doi     = {10.1109/TRO.2006.889486}
+}
+
+% in: 2.2, 2.4
+@article{grisetti2010tutorial,
+  author  = {Grisetti, Giorgio and K{\"u}mmerle, Rainer and Stachniss, Cyrill and Burgard, Wolfram},
+  title   = {A Tutorial on Graph-Based {SLAM}},
+  journal = {IEEE Intelligent Transportation Systems Magazine},
+  volume  = {2},
+  number  = {4},
+  pages   = {31--43},
+  year    = {2010},
+  doi     = {10.1109/MITS.2010.939925}
+}
+
+% in: 2.1, 3.2, 3.3, 3.5, 3.7
+@book{groves2013principles,
+  author    = {Groves, Paul D.},
+  title     = {Principles of {GNSS}, Inertial, and Multisensor Integrated Navigation Systems},
+  edition   = {2nd},
+  publisher = {Artech House},
+  address   = {Boston, MA},
+  year      = {2013},
+  isbn      = {978-1-60807-005-3}
+}
+
+% in: 2.3, 3.6
+@article{guivant2001optimization,
+  author  = {Guivant, Jose E. and Nebot, Eduardo M.},
+  title   = {Optimization of the simultaneous localization and map-building algorithm for real-time implementation},
+  journal = {IEEE Transactions on Robotics and Automation},
+  volume  = {17},
+  number  = {3},
+  pages   = {242--257},
+  year    = {2001},
+  doi     = {10.1109/70.938382}
+}
+
+% in: 3.7
+@misc{gzsensors325,
+  author       = {{gz-sensors contributors}},
+  title        = {Noise of navsat position horizontal in degree},
+  howpublished = {GitHub issue gazebosim/gz-sensors\#325},
+  url          = {https://github.com/gazebosim/gz-sensors/issues/325},
+  note         = {Related: gazebosim/sdformat\#1572; accessed 2026-10-08}
+}
+
+% in: 3.2, 3.5, 3.7
+@misc{gzsensors8,
+  author       = {{Open Robotics}},
+  title        = {gz-sensors: Gazebo sensor library, branch gz-sensors8 ({Gazebo Harmonic})},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/gazebosim/gz-sensors/tree/gz-sensors8},
+  note         = {Noise implementation in src/GaussianNoiseModel.cc; accessed 2026-10-08}
+}
+
+% in: 2.6
+@inproceedings{haghbayan2018efficient,
+  author    = {Haghbayan, Mohammad-Hashem and Farahnakian, Fahimeh and Poikonen, Jonne and Laurinen, Markus and Nevalainen, Paavo and Plosila, Juha and Heikkonen, Jukka},
+  title     = {An Efficient Multi-sensor Fusion Approach for Object Detection in Maritime Environments},
+  booktitle = {2018 21st International Conference on Intelligent Transportation Systems (ITSC)},
+  pages     = {2163--2170},
+  year      = {2018},
+  doi       = {10.1109/ITSC.2018.8569890}
+}
+
+% in: 2.6
+@inproceedings{halterman2010velodyne,
+  author    = {Halterman, Ryan and Bruch, Michael},
+  title     = {Velodyne {HDL-64E} lidar for unmanned surface vehicle obstacle detection},
+  booktitle = {Unmanned Systems Technology XII},
+  series    = {Proceedings of SPIE},
+  volume    = {7692},
+  pages     = {76920D},
+  year      = {2010},
+  doi       = {10.1117/12.850611}
+}
+
+% in: 2.4
+@article{han2015precision,
+  author  = {Han, Jungwook and Park, Jeonghong and Kim, Tae Yun and Kim, Jinwhan},
+  title   = {Precision navigation and mapping under bridges with an unmanned surface vehicle},
+  journal = {Autonomous Robots},
+  volume  = {38},
+  number  = {4},
+  pages   = {349--362},
+  year    = {2015},
+  doi     = {10.1007/s10514-015-9419-2}
+}
+
+% in: 2.2, 2.5
+@article{han2019coastal,
+  author  = {Han, Jungwook and Cho, Yonghoon and Kim, Jinwhan},
+  title   = {Coastal {SLAM} With Marine Radar for {USV} Operation in {GPS}-Restricted Situations},
+  journal = {IEEE Journal of Oceanic Engineering},
+  volume  = {44},
+  number  = {2},
+  pages   = {300--309},
+  year    = {2019},
+  doi     = {10.1109/JOE.2018.2883887}
+}
+
+% in: 2.6
+@article{han2026survey,
+  author  = {Han, Sol and Lee, Dongwook and Kim, Jonghwi and Kim, Jinwhan},
+  title   = {A survey on maritime perception datasets and technologies for autonomous surface vessels},
+  journal = {Intelligent Service Robotics},
+  volume  = {19},
+  number  = {2},
+  pages   = {25},
+  year    = {2026},
+  doi     = {10.1007/s11370-025-00689-9}
+}
+
+% in: 2.6, 3.2, 3.5, 3.7
+@book{hartley2004multiple,
+  author    = {Hartley, Richard and Zisserman, Andrew},
+  title     = {Multiple View Geometry in Computer Vision},
+  edition   = {2nd},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
   year      = {2004},
+  isbn      = {978-0-521-54051-3},
+  doi       = {10.1017/CBO9780511811685}
 }
 
-@article{Candy86,
-  author       = {James C. Candy},
-  journal      = {{IEEE} Trans.\ on Communications},
-  month        = {01},
-  note         = {\doi{10.1109/TCOM.1986.1096432}},
-  number       = {1},
-  pages        = {72--76},
-  title        = {Decimation for Sigma Delta Modulation},
-  volume       = {34},
-  year         = {1986},
+% in: 2.4
+@inproceedings{hess2016real,
+  author    = {Hess, Wolfgang and Kohler, Damon and Rapp, Holger and Andor, Daniel},
+  title     = {Real-Time Loop Closure in {2D} {LIDAR} {SLAM}},
+  booktitle = {2016 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {1271--1278},
+  year      = {2016},
+  doi       = {10.1109/ICRA.2016.7487258}
 }
 
-@inproceedings{Lee87,
-  author    = {Wai L. Lee and Charles G. Sodini},
-  booktitle = {Proc.\ of the IEEE International Symposium on Circuits and Systems},
-  location  = {Philadelphia, PA, USA},
-  month     = {05~4--7},
-  pages     = {459--462},
-  title     = {A Topology for Higher Order Interpolative Coders},
-  vol       = {2},
-  year      = {1987},
+% in: 3.3
+@book{hofmannwellenhof2008gnss,
+  author    = {Hofmann-Wellenhof, Bernhard and Lichtenegger, Herbert and Wasle, Elmar},
+  title     = {{GNSS} -- Global Navigation Satellite Systems: {GPS}, {GLONASS}, {Galileo}, and more},
+  publisher = {Springer},
+  address   = {Vienna},
+  year      = {2008},
+  isbn      = {978-3-211-73012-6},
+  doi       = {10.1007/978-3-211-73017-1}
 }
 
-@phdthesis{KissPhD,
-  author      = {Peter Kiss},
-  institution = {Technical University of Timi\c{s}oara, Romania},
-  school      = {XY School of Electrical Engineering},
-  month       = {04},
-  title       = {Adaptive Digital Compensation of Analog Circuit Imperfections for Cascaded Delta-Sigma Analog-to-Digital Converters},
-  year        = {2000},
+% in: 2.1, 2.2, 2.3, 3.6
+@article{huang2007convergence,
+  author  = {Huang, Shoudong and Dissanayake, Gamini},
+  title   = {Convergence and Consistency Analysis for Extended {Kalman} Filter Based {SLAM}},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {23},
+  number  = {5},
+  pages   = {1036--1049},
+  year    = {2007},
+  doi     = {10.1109/TRO.2007.903811}
 }
 
-@manual{Schreier00,
-  author       = {Richard Schreier},
-  month        = {01},
-  note         = {\url{http://www.mathworks.com/matlabcentral/fileexchange/}},
-  organization = {Oregon State University},
-  title        = {The Delta-Sigma Toolbox v5.2},
-  year         = {2000},
+% in: 2.3
+@inproceedings{huang2008analysis,
+  author    = {Huang, Guoquan P. and Mourikis, Anastasios I. and Roumeliotis, Stergios I.},
+  title     = {Analysis and improvement of the consistency of extended {Kalman} filter based {SLAM}},
+  booktitle = {2008 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {473--479},
+  year      = {2008},
+  doi       = {10.1109/ROBOT.2008.4543252}
 }
 
-@misc{DipPortal,
-  author       = {{Budapesti Műszaki és Gazdaságtudományi Egyetem Villamosmérnöki és Informatikai Kar}},
-  howpublished = {\url{http://diplomaterv.vik.bme.hu/}},
-  title        = {Diplomaterv portál (2011. február 26.)},
-  year         = {2011}
+% in: 2.3, 3.6
+@article{huang2010observability,
+  author  = {Huang, Guoquan P. and Mourikis, Anastasios I. and Roumeliotis, Stergios I.},
+  title   = {Observability-based Rules for Designing Consistent {EKF} {SLAM} Estimators},
+  journal = {The International Journal of Robotics Research},
+  volume  = {29},
+  number  = {5},
+  pages   = {502--528},
+  year    = {2010},
+  doi     = {10.1177/0278364909353640}
 }
 
-@incollection{Mkrtychev:1997,
-  author    = {Mkrtychev, Alexey},
-  booktitle = {Logical Foundations of Computer Science},
-  doi       = {10.1007/3-540-63045-7_27},
-  editor    = {Adian, Sergei and Nerode, Anil},
-  isbn      = {978-3-540-63045-6},
-  pages     = {266-275},
-  publisher = {Springer Berlin Heidelberg},
-  series    = {Lecture Notes in Computer Science},
-  title     = {Models for the logic of proofs},
-  url       = {http://dx.doi.org/10.1007/3-540-63045-7_27},
-  volume    = {1234},
+% in: 2.3
+@article{huang2016critique,
+  author  = {Huang, Shoudong and Dissanayake, Gamini},
+  title   = {A critique of current developments in simultaneous localization and mapping},
+  journal = {International Journal of Advanced Robotic Systems},
+  volume  = {13},
+  number  = {5},
+  year    = {2016},
+  doi     = {10.1177/1729881416669482}
+}
+
+% in: 3.2
+@techreport{ieee1588_2019,
+  author      = {{IEEE}},
+  title       = {{IEEE} Standard for a Precision Clock Synchronization Protocol for Networked Measurement and Control Systems},
+  number      = {IEEE Std 1588-2019},
+  institution = {IEEE},
+  type        = {Standard},
+  year        = {2020},
+  isbn        = {978-1-5044-6341-6},
+  doi         = {10.1109/IEEESTD.2020.9120376}
+}
+
+% in: 3.2, 3.7
+@techreport{ieee952,
+  author      = {{IEEE Aerospace and Electronic Systems Society, Gyro and Accelerometer Panel}},
+  title       = {{IEEE} Standard Specification Format Guide and Test Procedure for Single-Axis Interferometric Fiber Optic Gyros},
+  number      = {IEEE Std 952-1997},
+  institution = {IEEE},
+  type        = {Standard},
+  address     = {Piscataway, NJ},
+  year        = {1997},
+  isbn        = {978-0-7381-0554-3},
+  doi         = {10.1109/IEEESTD.1998.86153},
+  note        = {Superseded by IEEE Std 952-2020}
+}
+
+% in: 2.4, 2.8
+@article{indelman2013information,
+  author  = {Indelman, Vadim and Williams, Stephen and Kaess, Michael and Dellaert, Frank},
+  title   = {Information fusion in navigation systems via factor graph based incremental smoothing},
+  journal = {Robotics and Autonomous Systems},
+  volume  = {61},
+  number  = {8},
+  pages   = {721--738},
+  year    = {2013},
+  doi     = {10.1016/j.robot.2013.05.001}
+}
+
+% in: 2.1
+@article{johansen2017exogenous,
+  author  = {Johansen, Tor A. and Fossen, Thor I.},
+  title   = {The {eXogenous Kalman Filter} ({XKF})},
+  journal = {International Journal of Control},
+  volume  = {90},
+  number  = {2},
+  pages   = {161--167},
+  year    = {2017},
+  doi     = {10.1080/00207179.2016.1172390}
+}
+
+% in: 2.1
+@inproceedings{julier1997new,
+  author    = {Julier, Simon J. and Uhlmann, Jeffrey K.},
+  title     = {New extension of the {Kalman} filter to nonlinear systems},
+  booktitle = {Signal Processing, Sensor Fusion, and Target Recognition VI},
+  series    = {Proceedings of SPIE},
+  volume    = {3068},
+  pages     = {182--193},
   year      = {1997},
+  doi       = {10.1117/12.280797}
 }
 
-@techreport{Jeney,
-  author      = {Jeney, Gábor},
-  institution = {Budapesti Műszaki és Gazdaságtudományi Egyetem, Híradástechnikai Tanszék},
-  location    = {Budapest},
-  note        = {\url{http://www.mcl.hu/~jeneyg/kinezet.pdf}},
-  title       = {Hogyan néz ki egy igényes dokumentum? {N}éhány szóban az alapvető tipográfiai szabályokról},
+% in: 2.3
+@inproceedings{julier2001counter,
+  author    = {Julier, Simon J. and Uhlmann, Jeffrey K.},
+  title     = {A counter example to the theory of simultaneous localization and map building},
+  booktitle = {Proceedings of the 2001 IEEE International Conference on Robotics and Automation (ICRA)},
+  volume    = {4},
+  pages     = {4238--4243},
+  year      = {2001},
+  doi       = {10.1109/ROBOT.2001.933280}
+}
+
+% in: 2.1
+@article{julier2004unscented,
+  author  = {Julier, Simon J. and Uhlmann, Jeffrey K.},
+  title   = {Unscented Filtering and Nonlinear Estimation},
+  journal = {Proceedings of the IEEE},
+  volume  = {92},
+  number  = {3},
+  pages   = {401--422},
+  year    = {2004},
+  doi     = {10.1109/JPROC.2003.823141}
+}
+
+% in: 2.2, 2.8
+@article{kabzan2020amz,
+  author  = {Kabzan, Juraj and de la Iglesia Valls, Miguel and Reijgwart, Victor and Hendrikx, Hubertus Franciscus Cornelis and Ehmke, Claas and Prajapat, Manish and B{\"u}hler, Andreas and Gosala, Nikhil and Gupta, Mehak and Sivanesan, Ramya and Dhall, Ankit and Chisari, Eugenio and Karnchanachari, Napat and Brits, Sonja and Dangel, Manuel and Sa, Inkyu and Dub{\'e}, Renaud and Gawel, Abel and Pfeiffer, Mark and Liniger, Alexander and Lygeros, John and Siegwart, Roland},
+  title   = {{AMZ Driverless}: The full autonomous racing system},
+  journal = {Journal of Field Robotics},
+  volume  = {37},
+  number  = {7},
+  pages   = {1267--1294},
+  year    = {2020},
+  doi     = {10.1002/rob.21977}
+}
+
+% in: 2.4, 2.8
+@article{kaess2008isam,
+  author  = {Kaess, Michael and Ranganathan, Ananth and Dellaert, Frank},
+  title   = {{iSAM}: Incremental Smoothing and Mapping},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {24},
+  number  = {6},
+  pages   = {1365--1378},
+  year    = {2008},
+  doi     = {10.1109/TRO.2008.2006706}
+}
+
+% in: 2.4
+@article{kaess2012isam2,
+  author  = {Kaess, Michael and Johannsson, Hordur and Roberts, Richard and Ila, Viorela and Leonard, John J. and Dellaert, Frank},
+  title   = {{iSAM2}: Incremental smoothing and mapping using the {Bayes} tree},
+  journal = {The International Journal of Robotics Research},
+  volume  = {31},
+  number  = {2},
+  pages   = {216--235},
+  year    = {2012},
+  doi     = {10.1177/0278364911430419}
+}
+
+% in: 3.5, 3.7
+@article{kaipio2007statistical,
+  author  = {Kaipio, Jari and Somersalo, Erkki},
+  title   = {Statistical inverse problems: Discretization, model reduction and inverse crimes},
+  journal = {Journal of Computational and Applied Mathematics},
+  volume  = {198},
+  number  = {2},
+  pages   = {493--504},
+  year    = {2007},
+  doi     = {10.1016/j.cam.2005.09.027}
+}
+
+% in: 3.2, 3.5, 3.7
+@misc{kalibrimunoise,
+  author       = {{ETH Zurich Autonomous Systems Lab}},
+  title        = {{IMU} Noise Model},
+  howpublished = {Kalibr wiki, GitHub},
+  url          = {https://github.com/ethz-asl/kalibr/wiki/IMU-Noise-Model},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 2.1
+@article{kalman1960new,
+  author  = {Kalman, Rudolf E.},
+  title   = {A New Approach to Linear Filtering and Prediction Problems},
+  journal = {Journal of Basic Engineering},
+  volume  = {82},
+  number  = {1},
+  pages   = {35--45},
+  year    = {1960},
+  doi     = {10.1115/1.3662552}
+}
+
+% in: 2.5
+@book{kaplan2017understanding,
+  editor    = {Kaplan, Elliott D. and Hegarty, Christopher J.},
+  title     = {Understanding {GPS/GNSS}: Principles and Applications},
+  edition   = {3rd},
+  publisher = {Artech House},
+  address   = {Boston, MA},
+  year      = {2017},
+  isbn      = {978-1-63081-058-0}
+}
+
+% in: 3.4
+@article{klinger2017control,
+  author  = {Klinger, Wilhelm B. and Bertaska, Ivan R. and von Ellenrieder, Karl D. and Dhanak, Manhar R.},
+  title   = {Control of an Unmanned Surface Vehicle With Uncertain Displacement and Drag},
+  journal = {IEEE Journal of Oceanic Engineering},
+  volume  = {42},
+  number  = {2},
+  pages   = {458--476},
+  year    = {2017},
+  doi     = {10.1109/JOE.2016.2571158},
+  note    = {Published online 2016; arXiv:1702.05314}
+}
+
+% in: 3.2
+@inproceedings{koenig2004design,
+  author    = {Koenig, Nathan and Howard, Andrew},
+  title     = {Design and use paradigms for {Gazebo}, an open-source multi-robot simulator},
+  booktitle = {2004 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  volume    = {3},
+  pages     = {2149--2154},
+  year      = {2004},
+  doi       = {10.1109/IROS.2004.1389727}
+}
+
+% in: 2.6
+@article{kristan2016fast,
+  author  = {Kristan, Matej and Suli{\'c} Kenk, Vildana and Kova{\v{c}}i{\v{c}}, Stanislav and Per{\v{s}}, Janez},
+  title   = {Fast Image-Based Obstacle Detection From Unmanned Surface Vehicles},
+  journal = {IEEE Transactions on Cybernetics},
+  volume  = {46},
+  number  = {3},
+  pages   = {641--654},
+  year    = {2016},
+  doi     = {10.1109/TCYB.2015.2412251}
+}
+
+% in: 2.8
+@article{kuemmerle2009measuring,
+  author  = {K{\"u}mmerle, Rainer and Steder, Bastian and Dornhege, Christian and Ruhnke, Michael and Grisetti, Giorgio and Stachniss, Cyrill and Kleiner, Alexander},
+  title   = {On measuring the accuracy of {SLAM} algorithms},
+  journal = {Autonomous Robots},
+  volume  = {27},
+  number  = {4},
+  pages   = {387--407},
+  year    = {2009},
+  doi     = {10.1007/s10514-009-9155-6}
+}
+
+% in: 3.8
+@article{kuhn1955hungarian,
+  author  = {Kuhn, Harold W.},
+  title   = {The {Hungarian} method for the assignment problem},
+  journal = {Naval Research Logistics Quarterly},
+  volume  = {2},
+  number  = {1--2},
+  pages   = {83--97},
+  year    = {1955},
+  doi     = {10.1002/nav.3800020109}
+}
+
+% in: 2.4
+@inproceedings{kummerle2011g2o,
+  author    = {K{\"u}mmerle, Rainer and Grisetti, Giorgio and Strasdat, Hauke and Konolige, Kurt and Burgard, Wolfram},
+  title     = {g2o: A general framework for graph optimization},
+  booktitle = {2011 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {3607--3613},
+  year      = {2011},
+  doi       = {10.1109/ICRA.2011.5979949}
+}
+
+% in: 3.5, 3.8
+@article{leonard1991mobile,
+  author  = {Leonard, John J. and Durrant-Whyte, Hugh F.},
+  title   = {Mobile robot localization by tracking geometric beacons},
+  journal = {IEEE Transactions on Robotics and Automation},
+  volume  = {7},
+  number  = {3},
+  pages   = {376--382},
+  year    = {1991},
+  doi     = {10.1109/70.88147}
+}
+
+% in: 2.2
+@inproceedings{leonard1991simultaneous,
+  author    = {Leonard, John J. and Durrant-Whyte, Hugh F.},
+  title     = {Simultaneous map building and localization for an autonomous mobile robot},
+  booktitle = {Proceedings IROS '91: IEEE/RSJ International Workshop on Intelligent Robots and Systems},
+  pages     = {1442--1447},
+  address   = {Osaka, Japan},
+  year      = {1991},
+  doi       = {10.1109/IROS.1991.174711}
+}
+
+% in: 3.5
+@article{lerro1993tracking,
+  author  = {Lerro, Don and Bar-Shalom, Yaakov},
+  title   = {Tracking with debiased consistent converted measurements versus {EKF}},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {29},
+  number  = {3},
+  pages   = {1015--1022},
+  year    = {1993},
+  doi     = {10.1109/7.220948}
+}
+
+% in: 3.4, 3.7
+@article{li2003survey,
+  author  = {Li, X. Rong and Jilkov, Vesselin P.},
+  title   = {Survey of maneuvering target tracking. {Part I}: Dynamic models},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {39},
+  number  = {4},
+  pages   = {1333--1364},
+  year    = {2003},
+  doi     = {10.1109/TAES.2003.1261132}
+}
+
+% in: 3.2
+@article{liang2008analysis,
+  author  = {Liang, Chia-Kai and Chang, Li-Wen and Chen, Homer H.},
+  title   = {Analysis and Compensation of Rolling Shutter Effect},
+  journal = {IEEE Transactions on Image Processing},
+  volume  = {17},
+  number  = {8},
+  pages   = {1323--1330},
+  year    = {2008},
+  doi     = {10.1109/TIP.2008.925384}
+}
+
+% in: 2.6, 3.2
+@inproceedings{lin2020loam,
+  author    = {Lin, Jiarong and Zhang, Fu},
+  title     = {{Loam livox}: A fast, robust, high-precision {LiDAR} odometry and mapping package for {LiDARs} of small {FoV}},
+  booktitle = {2020 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {3126--3131},
+  year      = {2020},
+  doi       = {10.1109/ICRA40945.2020.9197440}
+}
+
+% in: 2.1
+@article{liu2016unmanned,
+  author  = {Liu, Zhixiang and Zhang, Youmin and Yu, Xiang and Yuan, Chi},
+  title   = {Unmanned surface vehicles: An overview of developments and challenges},
+  journal = {Annual Reviews in Control},
+  volume  = {41},
+  pages   = {71--93},
+  year    = {2016},
+  doi     = {10.1016/j.arcontrol.2016.04.018}
+}
+
+% in: 3.2
+@article{liu2022lowcost,
+  author  = {Liu, Zheng and Zhang, Fu and Hong, Xiaoping},
+  title   = {Low-Cost Retina-Like Robotic Lidars Based on Incommensurable Scanning},
+  journal = {IEEE/ASME Transactions on Mechatronics},
+  volume  = {27},
+  number  = {1},
+  pages   = {58--68},
+  year    = {2022},
+  doi     = {10.1109/TMECH.2021.3058173}
+}
+
+% in: 2.1
+@article{liu2023filtering,
+  author  = {Liu, Wenwen and Liu, Yuanchang and Bucknall, Richard},
+  title   = {Filtering based multi-sensor data fusion algorithm for a reliable unmanned surface vehicle navigation},
+  journal = {Journal of Marine Engineering \& Technology},
+  volume  = {22},
+  number  = {2},
+  pages   = {67--83},
+  year    = {2023},
+  doi     = {10.1080/20464177.2022.2031558}
+}
+
+% in: 3.2
+@misc{livox2026mid360s,
+  author       = {{Livox Technology}},
+  title        = {{Mid-360S} specifications},
+  howpublished = {Product page},
+  url          = {https://www.livoxtech.com/mid-360s/specs},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2, 3.7
+@misc{livox2026mid360specs,
+  author       = {{Livox Technology}},
+  title        = {{Mid-360} specifications},
+  howpublished = {Product page},
+  url          = {https://www.livoxtech.com/mid-360/specs},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2
+@misc{livox_laser_simulation,
+  author       = {{Livox-SDK}},
+  title        = {livox\_laser\_simulation},
+  howpublished = {GitHub repository (Gazebo Classic plugin)},
+  url          = {https://github.com/Livox-SDK/livox_laser_simulation},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2
+@misc{livoxwiki_mid360,
+  author       = {{Livox Technology}},
+  title        = {{Mid-360}: Livox wiki product page (communication protocol and time synchronization)},
+  howpublished = {Livox wiki, Read the Docs},
+  url          = {https://livox-wiki-en.readthedocs.io/en/latest/tutorials/new_product/mid360/mid360.html},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 2.4
+@article{lu1997globally,
+  author  = {Lu, Feng and Milios, Evangelos},
+  title   = {Globally Consistent Range Scan Alignment for Environment Mapping},
+  journal = {Autonomous Robots},
+  volume  = {4},
+  number  = {4},
+  pages   = {333--349},
+  year    = {1997},
+  doi     = {10.1023/A:1008854305733}
+}
+
+% in: 3.3
+@article{macenski2022ros2,
+  author  = {Macenski, Steven and Foote, Tully and Gerkey, Brian and Lalancette, Chris and Woodall, William},
+  title   = {Robot Operating System 2: Design, architecture, and uses in the wild},
+  journal = {Science Robotics},
+  volume  = {7},
+  number  = {66},
+  pages   = {eabm6074},
+  year    = {2022},
+  doi     = {10.1126/scirobotics.abm6074}
+}
+
+% in: 3.8
+@article{mahalanobis1936generalised,
+  author  = {Mahalanobis, Prasanta Chandra},
+  title   = {On the Generalised Distance in Statistics},
+  journal = {Proceedings of the National Institute of Sciences of India},
+  volume  = {2},
+  pages   = {49--55},
+  year    = {1936},
+  note    = {Reprinted in Sankhya A 80(Suppl.~1):1--7, 2018, doi:10.1007/s13171-019-00164-5}
+}
+
+% in: 2.4
+@article{maki2025novel,
+  author  = {M{\"a}ki-Leppilampi, Matias and Hyyti, Heikki and Kaartinen, Harri},
+  title   = {Novel robotic mapping system for freshwater environments},
+  journal = {ISPRS Annals of the Photogrammetry, Remote Sensing and Spatial Information Sciences},
+  volume  = {X-2/W2-2025},
+  pages   = {125--132},
+  year    = {2025},
+  doi     = {10.5194/isprs-annals-X-2-W2-2025-125-2025}
+}
+
+% in: 2.2
+@article{marchel2020optimisation,
+  author  = {Marchel, {\L}ukasz and Naus, Krzysztof and Specht, Mariusz},
+  title   = {Optimisation of the position of navigational aids for the purposes of {SLAM} technology for accuracy of vessel positioning},
+  journal = {The Journal of Navigation},
+  volume  = {73},
+  number  = {2},
+  pages   = {282--295},
+  year    = {2020},
+  doi     = {10.1017/S0373463319000584},
+  note    = {Published online 5 July 2019; print issue March 2020}
+}
+
+% in: 3.5
+@article{matthies1987error,
+  author  = {Matthies, Larry H. and Shafer, Steven A.},
+  title   = {Error modeling in stereo navigation},
+  journal = {IEEE Journal on Robotics and Automation},
+  volume  = {3},
+  number  = {3},
+  pages   = {239--248},
+  year    = {1987},
+  doi     = {10.1109/JRA.1987.1087097}
+}
+
+% in: 3.7
+@article{mehra1970identification,
+  author  = {Mehra, Raman K.},
+  title   = {On the identification of variances and adaptive {Kalman} filtering},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {15},
+  number  = {2},
+  pages   = {175--184},
+  year    = {1970},
+  doi     = {10.1109/TAC.1970.1099422}
+}
+
+% in: 3.2
+@misc{mid360_gazebo_harmonic,
+  author       = {ashduwihch},
+  title        = {mid360\_gazebo\_harmonic},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/ashduwihch/mid360_gazebo_harmonic},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 2.2, 2.7
+@techreport{mitarcturus2026tdr,
+  author      = {Bolte, Jack and Cai, Janelle and Ganesh, Ved and Jiang, Brendon and Liampas, Panagiotis and Pestano-Young, McKinley and Sullivan, Teagan},
+  title       = {{RoboBoat} 2026: Technical Design Report ({Team Arcturus})},
+  institution = {Massachusetts Institute of Technology},
+  type        = {Technical Design Report},
+  year        = {2026},
+  url         = {https://robonation.org/app/uploads/sites/3/2026/02/TDR_MITArcturus_RB2026.pdf},
+  urldate     = {2026-10-08}
+}
+
+% in: 2.5, 3.7
+@article{mohamed1999adaptive,
+  author  = {Mohamed, A. H. and Schwarz, K. P.},
+  title   = {Adaptive {Kalman} Filtering for {INS/GPS}},
+  journal = {Journal of Geodesy},
+  volume  = {73},
+  number  = {4},
+  pages   = {193--203},
+  year    = {1999},
+  doi     = {10.1007/s001900050236}
+}
+
+% in: 2.4
+@inproceedings{montemerlo2002fastslam,
+  author    = {Montemerlo, Michael and Thrun, Sebastian and Koller, Daphne and Wegbreit, Ben},
+  title     = {{FastSLAM}: A Factored Solution to the Simultaneous Localization and Mapping Problem},
+  booktitle = {Proceedings of the Eighteenth National Conference on Artificial Intelligence (AAAI-02)},
+  pages     = {593--598},
+  publisher = {AAAI Press},
+  address   = {Edmonton, Canada},
+  year      = {2002},
+  url       = {https://cdn.aaai.org/AAAI/2002/AAAI02-089.pdf}
+}
+
+% in: 2.4
+@inproceedings{montemerlo2003fastslam,
+  author    = {Montemerlo, Michael and Thrun, Sebastian and Koller, Daphne and Wegbreit, Ben},
+  title     = {{FastSLAM} 2.0: An Improved Particle Filtering Algorithm for Simultaneous Localization and Mapping That Provably Converges},
+  booktitle = {Proceedings of the 18th International Joint Conference on Artificial Intelligence (IJCAI-03)},
+  pages     = {1151--1156},
+  address   = {Acapulco, Mexico},
+  year      = {2003}
+}
+
+% in: 3.8
+@inproceedings{montemerlo2003simultaneous,
+  author    = {Montemerlo, Michael and Thrun, Sebastian},
+  title     = {Simultaneous localization and mapping with unknown data association using {FastSLAM}},
+  booktitle = {Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {1985--1991},
+  year      = {2003},
+  doi       = {10.1109/ROBOT.2003.1241885}
+}
+
+% in: 2.5
+@article{moore2008potential,
+  author  = {Moore, Terry and Hill, Chris and Norris, Andy and Hide, Chris and Park, David and Ward, Nick},
+  title   = {The Potential Impact of {GNSS/INS} Integration on Maritime Navigation},
+  journal = {Journal of Navigation},
+  volume  = {61},
+  number  = {2},
+  pages   = {221--237},
+  year    = {2008},
+  doi     = {10.1017/S0373463307004614}
+}
+
+% in: 2.5, 2.7, 3.3, 3.4, 3.5
+@inproceedings{moore2016generalized,
+  author    = {Moore, Thomas and Stouch, Daniel},
+  title     = {A Generalized Extended {Kalman} Filter Implementation for the {Robot Operating System}},
+  booktitle = {Intelligent Autonomous Systems 13},
+  series    = {Advances in Intelligent Systems and Computing},
+  volume    = {302},
+  pages     = {335--348},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-08338-4_25},
+  note      = {Presented at IAS-13, Padova, 2014; the package documentation cites it as 2014}
+}
+
+% in: 2.4
+@inproceedings{mourikis2007multi,
+  author    = {Mourikis, Anastasios I. and Roumeliotis, Stergios I.},
+  title     = {A Multi-State Constraint {Kalman} Filter for Vision-aided Inertial Navigation},
+  booktitle = {Proceedings 2007 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {3565--3572},
+  year      = {2007},
+  doi       = {10.1109/ROBOT.2007.364024}
+}
+
+% in: 2.6
+@article{muhovic2020obstacle,
+  author  = {Muhovi{\v{c}}, Jon and Mandeljc, Rok and Bovcon, Borja and Kristan, Matej and Per{\v{s}}, Janez},
+  title   = {Obstacle Tracking for Unmanned Surface Vessels Using {3-D} Point Cloud},
+  journal = {IEEE Journal of Oceanic Engineering},
+  volume  = {45},
+  number  = {3},
+  pages   = {786--798},
+  year    = {2020},
+  doi     = {10.1109/JOE.2019.2909507}
+}
+
+% in: 3.8
+@article{mullane2011random,
+  author  = {Mullane, John and Vo, Ba-Ngu and Adams, Martin D. and Vo, Ba-Tuong},
+  title   = {A Random-Finite-Set Approach to {Bayesian} {SLAM}},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {27},
+  number  = {2},
+  pages   = {268--282},
+  year    = {2011},
+  doi     = {10.1109/TRO.2010.2101370}
+}
+
+% in: 3.8
+@article{musicki1994integrated,
+  author  = {Musicki, D. and Evans, R. J. and Stankovic, S.},
+  title   = {Integrated probabilistic data association},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {39},
+  number  = {6},
+  pages   = {1237--1241},
+  year    = {1994},
+  doi     = {10.1109/9.293185}
+}
+
+% in: 2.2, 2.3, 3.8
+@article{neira2001data,
+  author  = {Neira, Jos{\'e} and Tard{\'o}s, Juan D.},
+  title   = {Data association in stochastic mapping using the joint compatibility test},
+  journal = {IEEE Transactions on Robotics and Automation},
+  volume  = {17},
+  number  = {6},
+  pages   = {890--897},
+  year    = {2001},
+  doi     = {10.1109/70.976019}
+}
+
+% in: 3.3
+@techreport{nga2014wgs84,
+  author      = {{National Geospatial-Intelligence Agency}},
+  title       = {Department of Defense World Geodetic System 1984: Its Definition and Relationships with Local Geodetic Systems},
+  number      = {NGA.STND.0036\_1.0.0\_WGS84},
+  institution = {National Geospatial-Intelligence Agency},
+  type        = {Standard},
   year        = {2014},
+  note        = {Version 1.0.0, 8 July 2014}
 }
 
+% in: 3.8
+@inproceedings{nieto2003real,
+  author    = {Nieto, Juan I. and Guivant, Jose and Nebot, Eduardo and Thrun, Sebastian},
+  title     = {Real time data association for {FastSLAM}},
+  booktitle = {Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {412--418},
+  year      = {2003},
+  doi       = {10.1109/ROBOT.2003.1241630}
+}
+
+% in: 3.4
+@article{nomoto1957steering,
+  author  = {Nomoto, K. and Taguchi, T. and Honda, K. and Hirano, S.},
+  title   = {On the steering qualities of ships},
+  journal = {International Shipbuilding Progress},
+  volume  = {4},
+  number  = {35},
+  pages   = {354--370},
+  year    = {1957},
+  doi     = {10.3233/ISP-1957-43504}
+}
+
+% in: 3.7
+@article{odelson2006new,
+  author  = {Odelson, Brian J. and Rajamani, Murali R. and Rawlings, James B.},
+  title   = {A new autocovariance least-squares method for estimating noise covariances},
+  journal = {Automatica},
+  volume  = {42},
+  number  = {2},
+  pages   = {303--308},
+  year    = {2006},
+  doi     = {10.1016/j.automatica.2005.09.006}
+}
+
+% in: 2.5, 3.2, 3.7
+@article{odolinski2017lowcost,
+  author  = {Odolinski, Robert and Teunissen, Peter J. G.},
+  title   = {Low-cost, high-precision, single-frequency {GPS}--{BDS} {RTK} positioning},
+  journal = {GPS Solutions},
+  volume  = {21},
+  number  = {3},
+  pages   = {1315--1330},
+  year    = {2017},
+  doi     = {10.1007/s10291-017-0613-x}
+}
+
+% in: 2.7
+@misc{okamoto2023ouxt,
+  author        = {Okamoto, Kenta and Nagata, Akihisa and Arai, Kyoma and Nagao, Yusei and Nishimura, Tatsuki and Hirogaki, Kento and Tanaka, Shunya and Kobayashi, Masato and Sanada, Tatsuya and Kataoka, Masaya},
+  title         = {{OUXT} {Polaris}: Autonomous Navigation System for the 2022 {Maritime RobotX Challenge}},
+  howpublished  = {arXiv preprint arXiv:2306.13894},
+  year          = {2023},
+  eprint        = {2306.13894},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.RO}
+}
+
+% in: 3.2
+@misc{onsemi_ar0234,
+  author       = {{onsemi}},
+  title        = {{AR0234CS}: 1/2.6-inch 2.3 {Mp} {CMOS} Digital Image Sensor with Global Shutter},
+  howpublished = {Product page},
+  url          = {https://www.onsemi.com/ar0234cs},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2, 3.5
+@article{ortiz2018depth,
+  author  = {Ortiz, Luis Enrique and Cabrera, Viviana Elizabeth and Gon{\c{c}}alves, Luiz M. G.},
+  title   = {Depth Data Error Modeling of the {ZED} {3D} Vision Sensor from {Stereolabs}},
+  journal = {Electronic Letters on Computer Vision and Image Analysis},
+  volume  = {17},
+  number  = {1},
+  pages   = {1--15},
+  year    = {2018},
+  doi     = {10.5565/rev/elcvia.1084}
+}
+
+% in: 2.7
+@misc{osrf_vrx,
+  author       = {{Open Source Robotics Foundation}},
+  title        = {{VRX}: Virtual {RobotX} simulation environment},
+  howpublished = {\url{https://github.com/osrf/vrx}},
+  urldate      = {2026-10-08},
+  note         = {Branch \texttt{jazzy}: Gazebo Harmonic and ROS 2 Jazzy. Apache-2.0}
+}
+
+% in: 2.7
+@article{park2017development,
+  author  = {Park, Jeonghong and Kang, Minju and Kim, Taeyun and Kwon, Sungchur and Han, Jungwook and Wang, Jeonghyeon and Yoon, Sukmin and Yoo, Byunghyun and Hong, Seonghun and Shim, Yeonjoo and Park, Jisung and Kim, Jinwhan},
+  title   = {Development of an Unmanned Surface Vehicle System for the 2014 {Maritime RobotX Challenge}},
+  journal = {Journal of Field Robotics},
+  volume  = {34},
+  number  = {4},
+  pages   = {644--665},
+  year    = {2017},
+  doi     = {10.1002/rob.21659}
+}
+
+% in: 2.3
+@article{paz2008divide,
+  author  = {Paz, Lina M. and Tard{\'o}s, Juan D. and Neira, Jos{\'e}},
+  title   = {Divide and Conquer: {EKF} {SLAM} in {$O(n)$}},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {24},
+  number  = {5},
+  pages   = {1107--1120},
+  year    = {2008},
+  doi     = {10.1109/TRO.2008.2004639}
+}
+
+% in: 3.3, 3.4
+@article{perez2007kinematic,
+  author  = {Perez, Tristan and Fossen, Thor I.},
+  title   = {Kinematic Models for Manoeuvring and Seakeeping of Marine Vessels},
+  journal = {Modeling, Identification and Control},
+  volume  = {28},
+  number  = {1},
+  pages   = {19--30},
+  year    = {2007},
+  doi     = {10.4173/mic.2007.1.3}
+}
+
+% in: 2.6
+@article{prasad2017video,
+  author  = {Prasad, Dilip K. and Rajan, Deepu and Rachmawati, Lily and Rajabally, Eshan and Quek, Chai},
+  title   = {Video Processing From Electro-Optical Sensors for Object Detection and Tracking in a Maritime Environment: A Survey},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  volume  = {18},
+  number  = {8},
+  pages   = {1993--2016},
+  year    = {2017},
+  doi     = {10.1109/TITS.2016.2634580}
+}
+
+% in: 3.2
+@misc{px4_pixhawk6x,
+  author       = {{PX4 Autopilot}},
+  title        = {Holybro {Pixhawk 6X}},
+  howpublished = {PX4 User Guide},
+  url          = {https://docs.px4.io/main/en/flight_controller/pixhawk6x},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.3
+@misc{px4ros2frames,
+  author       = {{PX4 Autopilot}},
+  title        = {{ROS} 2 User Guide: {ROS} 2 \& {PX4} Frame Conventions},
+  howpublished = {PX4 User Guide (main)},
+  url          = {https://docs.px4.io/main/en/ros2/user_guide},
+  urldate      = {2026-10-08}
+}
+
+% in: 2.4
+@article{qin2018vins,
+  author  = {Qin, Tong and Li, Peiliang and Shen, Shaojie},
+  title   = {{VINS-Mono}: A Robust and Versatile Monocular Visual-Inertial State Estimator},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {34},
+  number  = {4},
+  pages   = {1004--1020},
+  year    = {2018},
+  doi     = {10.1109/TRO.2018.2853729}
+}
+
+% in: 3.2
+@article{raj2020survey,
+  author  = {Raj, Thinal and Hashim, Fazida Hanim and Huddin, Aqilah Baseri and Ibrahim, Mohd Faisal and Hussain, Aini},
+  title   = {A Survey on {LiDAR} Scanning Mechanisms},
+  journal = {Electronics},
+  volume  = {9},
+  number  = {5},
+  pages   = {741},
+  year    = {2020},
+  doi     = {10.3390/electronics9050741}
+}
+
+% in: 2.6
+@inproceedings{redmon2016you,
+  author    = {Redmon, Joseph and Divvala, Santosh and Girshick, Ross and Farhadi, Ali},
+  title     = {You Only Look Once: Unified, Real-Time Object Detection},
+  booktitle = {2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {779--788},
+  year      = {2016},
+  doi       = {10.1109/CVPR.2016.91}
+}
+
+% in: 3.8
+@article{reid1979algorithm,
+  author  = {Reid, Donald B.},
+  title   = {An algorithm for tracking multiple targets},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {24},
+  number  = {6},
+  pages   = {843--854},
+  year    = {1979},
+  doi     = {10.1109/TAC.1979.1102177}
+}
+
+% in: 3.3
+@misc{rep103,
+  author       = {Foote, Tully and Purvis, Mike},
+  title        = {{REP} 103: Standard Units of Measure and Coordinate Conventions},
+  howpublished = {ROS Enhancement Proposal, Informational, Active},
+  year         = {2010},
+  url          = {https://www.ros.org/reps/rep-0103.html},
+  note         = {Created 7 October 2010, last post-history 31 December 2014}
+}
+
+% in: 3.3
+@misc{rep105,
+  author       = {Meeussen, Wim},
+  title        = {{REP} 105: Coordinate Frames for Mobile Platforms},
+  howpublished = {ROS Enhancement Proposal, Informational, Active},
+  year         = {2010},
+  url          = {https://www.ros.org/reps/rep-0105.html},
+  note         = {Created 27 October 2010}
+}
+
+% in: 3.2, 3.3
+@misc{rep145,
+  author       = {Bovbel, Paul},
+  title        = {{REP} 145: Conventions for {IMU} Sensor Drivers},
+  howpublished = {ROS Enhancement Proposal, Informational, Draft},
+  year         = {2015},
+  url          = {https://www.ros.org/reps/rep-0145.html},
+  urldate      = {2026-10-08},
+  note         = {Created 2 February 2015; status Draft}
+}
+
+% in: 2.3
+@article{ribas2008underwater,
+  author  = {Ribas, David and Ridao, Pere and Tard{\'o}s, Juan D. and Neira, Jos{\'e}},
+  title   = {Underwater {SLAM} in man-made structured environments},
+  journal = {Journal of Field Robotics},
+  volume  = {25},
+  number  = {11--12},
+  pages   = {898--921},
+  year    = {2008},
+  doi     = {10.1002/rob.20249}
+}
+
+% in: 2.7
+@misc{robonation2025roboboat,
+  author       = {{RoboNation}},
+  title        = {{RoboBoat} 2026 Team Handbook},
+  howpublished = {\url{https://robonation.org/app/uploads/sites/3/2025/10/RoboBoat-2026-Team-Handbook_111125.pdf}},
+  year         = {2025},
+  urldate      = {2026-10-08},
+  note         = {Initial release 11 November 2025}
+}
+
+% in: 2.6
+@inproceedings{rusu2011pcl,
+  author    = {Rusu, Radu Bogdan and Cousins, Steve},
+  title     = {{3D} is here: {Point Cloud Library} ({PCL})},
+  booktitle = {2011 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {1--4},
+  year      = {2011},
+  doi       = {10.1109/ICRA.2011.5980567}
+}
+
+% in: sim chapter (optional)
+@article{saldarriaga2025open,
+  author  = {Saldarriaga-Mesa, Brayan and Montesdeoca, Julio and B{\'a}ez, Dennys and Roberti, Flavio and Toibero, Juan Marcos},
+  title   = {Open-Access Simulation Platform and Motion Control Design for a Surface Robotic Vehicle in the {VRX} Environment},
+  journal = {Robotics},
+  volume  = {14},
+  number  = {10},
+  pages   = {147},
+  year    = {2025},
+  doi     = {10.3390/robotics14100147},
+  note    = {Optional, for the simulation chapter (removed from the 2.7 file as off-topic there)}
+}
+
+% in: 2.1
+@book{sarkka2013bayesian,
+  author    = {S{\"a}rkk{\"a}, Simo},
+  title     = {Bayesian Filtering and Smoothing},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {2013},
+  isbn      = {978-1-107-03065-7},
+  doi       = {10.1017/CBO9781139344203}
+}
+
+% in: 2.4
+@article{scaramuzza2011visual,
+  author  = {Scaramuzza, Davide and Fraundorfer, Friedrich},
+  title   = {Visual Odometry [Tutorial]},
+  journal = {IEEE Robotics \& Automation Magazine},
+  volume  = {18},
+  number  = {4},
+  pages   = {80--92},
+  year    = {2011},
+  doi     = {10.1109/MRA.2011.943233}
+}
+
+% in: 3.2
+@article{scharstein2002taxonomy,
+  author  = {Scharstein, Daniel and Szeliski, Richard},
+  title   = {A Taxonomy and Evaluation of Dense Two-Frame Stereo Correspondence Algorithms},
+  journal = {International Journal of Computer Vision},
+  volume  = {47},
+  number  = {1--3},
+  pages   = {7--42},
+  year    = {2002},
+  doi     = {10.1023/A:1014573219977}
+}
+
+% in: 2.8
+@article{schleicher2009realtime,
+  author  = {Schleicher, David and Bergasa, Luis Miguel and Oca{\~n}a, Manuel and Barea, Rafael and L{\'o}pez, Elena},
+  title   = {Real-Time Hierarchical Outdoor {SLAM} Based on Stereovision and {GPS} Fusion},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  volume  = {10},
+  number  = {3},
+  pages   = {440--452},
+  year    = {2009},
+  doi     = {10.1109/TITS.2009.2026317}
+}
+
+% in: 3.4
+@inproceedings{schubert2008comparison,
+  author    = {Schubert, Robin and Richter, Eric and Wanielik, Gerd},
+  title     = {Comparison and evaluation of advanced motion models for vehicle tracking},
+  booktitle = {2008 11th International Conference on Information Fusion (FUSION)},
+  pages     = {1--6},
+  year      = {2008},
+  url       = {https://ieeexplore.ieee.org/document/4632283},
+  note      = {No DOI confirmed; verified via dblp and IEEE Xplore document 4632283}
+}
+
+% in: 3.2, 3.7
+@misc{sdformat_noise,
+  author       = {{Open Robotics}},
+  title        = {{SDFormat} 1.11 specification: noise and navsat elements},
+  howpublished = {SDFormat source, files sdf/1.11/noise.sdf and sdf/1.11/navsat.sdf},
+  url          = {https://github.com/gazebosim/sdformat/tree/sdf14/sdf/1.11},
+  note         = {Rendered specification: http://sdformat.org/spec?ver=1.11\&elem=sensor. Accessed 2026-10-08}
+}
+
+% in: 2.7
+@techreport{seasentinel2026tdr,
+  author      = {Stroi{\'n}ski, Piotr and Jaworski, Filip and Mi{\l}osz, Wojciech and Ujazdowski, Tomasz and Pyskowacki, Sergiusz and Prudel, Paulina and Wi{\'s}niewski, Szymon and Olkowski, Szymon and Link, Jakub and Rusiecki, Igor and Wieczorkowski, Cezary and Skierkowski, Marcel and Sieklicki, Wiktor},
+  title       = {{RoboBoat} 2026: Technical Design Report ({SimLE SeaSentinel}, {ASV} {Zimorodek II})},
+  institution = {Gda{\'n}sk University of Technology},
+  type        = {Technical Design Report},
+  year        = {2026},
+  url         = {https://robonation.org/app/uploads/sites/3/2026/02/TDR_SeaSentinel_RB26.pdf},
+  urldate     = {2026-10-08}
+}
+
+% in: 2.4, 2.5
+@inproceedings{shan2020lio,
+  author    = {Shan, Tixiao and Englot, Brendan and Meyers, Drew and Wang, Wei and Ratti, Carlo and Rus, Daniela},
+  title     = {{LIO-SAM}: Tightly-coupled Lidar Inertial Odometry via Smoothing and Mapping},
+  booktitle = {2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {5135--5142},
+  year      = {2020},
+  doi       = {10.1109/IROS45743.2020.9341176}
+}
+
+% in: 2.5
+@article{shen2023lidar,
+  author  = {Shen, Wei and Yang, Zhisong and Yang, Chaoyu and Li, Xin},
+  title   = {A {LiDAR} {SLAM}-Assisted Fusion Positioning Method for {USVs}},
+  journal = {Sensors},
+  volume  = {23},
+  number  = {3},
+  pages   = {1558},
+  year    = {2023},
+  doi     = {10.3390/s23031558}
+}
+
+% in: 3.3
+@book{siciliano2009robotics,
+  author    = {Siciliano, Bruno and Sciavicco, Lorenzo and Villani, Luigi and Oriolo, Giuseppe},
+  title     = {Robotics: Modelling, Planning and Control},
+  series    = {Advanced Textbooks in Control and Signal Processing},
+  publisher = {Springer},
+  address   = {London},
+  year      = {2009},
+  isbn      = {978-1-84628-641-4},
+  doi       = {10.1007/978-1-84628-642-1}
+}
+
+% in: 3.6
+@book{simon2006optimal,
+  author    = {Simon, Dan},
+  title     = {Optimal State Estimation: {Kalman}, {H}$_\infty$, and Nonlinear Approaches},
+  publisher = {Wiley},
+  year      = {2006},
+  isbn      = {978-0-471-70858-2},
+  doi       = {10.1002/0470045345}
+}
+
+% in: 3.4
+@article{skjetne2004nonlinear,
+  author  = {Skjetne, Roger and Smogeli, {\O}yvind N. and Fossen, Thor I.},
+  title   = {A Nonlinear Ship Manoeuvering Model: Identification and adaptive control with experiments for a model ship},
+  journal = {Modeling, Identification and Control},
+  volume  = {25},
+  number  = {1},
+  pages   = {3--27},
+  year    = {2004},
+  doi     = {10.4173/mic.2004.1.1}
+}
+
+% in: 2.2, 2.3, 3.6
+@article{smith1986representation,
+  author  = {Smith, Randall C. and Cheeseman, Peter},
+  title   = {On the Representation and Estimation of Spatial Uncertainty},
+  journal = {The International Journal of Robotics Research},
+  volume  = {5},
+  number  = {4},
+  pages   = {56--68},
+  year    = {1986},
+  doi     = {10.1177/027836498600500404}
+}
+
+% in: 2.2, 2.3, 3.5, 3.6
+@incollection{smith1990estimating,
+  author    = {Smith, Randall and Self, Matthew and Cheeseman, Peter},
+  editor    = {Cox, Ingemar J. and Wilfong, Gordon T.},
+  title     = {Estimating Uncertain Spatial Relationships in Robotics},
+  booktitle = {Autonomous Robot Vehicles},
+  pages     = {167--193},
+  publisher = {Springer},
+  address   = {New York, NY},
+  year      = {1990},
+  doi       = {10.1007/978-1-4613-8997-2_14}
+}
+
+% in: 3.3
+@book{snyder1987map,
+  author    = {Snyder, John P.},
+  title     = {Map Projections: A Working Manual},
+  series    = {U.S. Geological Survey Professional Paper},
+  number    = {1395},
+  publisher = {U.S. Government Printing Office},
+  address   = {Washington, DC},
+  year      = {1987},
+  doi       = {10.3133/pp1395}
+}
+
+% in: 3.3
+@misc{sola2017quaternion,
+  author        = {Sol{\`a}, Joan},
+  title         = {Quaternion kinematics for the error-state {Kalman} filter},
+  year          = {2017},
+  doi           = {10.48550/arXiv.1711.02508},
+  eprint        = {1711.02508},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.RO}
+}
+
+% in: 3.3, 3.6
+@techreport{sola2018micro,
+  author        = {Sol{\`a}, Joan and Deray, Jeremie and Atchuthan, Dinesh},
+  title         = {A micro {Lie} theory for state estimation in robotics},
+  number        = {IRI-TR-18-01},
+  institution   = {Institut de Rob{\`o}tica i Inform{\`a}tica Industrial (IRI), CSIC-UPC},
+  year          = {2018},
+  eprint        = {1812.01537},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.RO},
+  note          = {arXiv:1812.01537, version 9 (December 2021)}
+}
+
+% in: 2.2
+@incollection{stachniss2016simultaneous,
+  author    = {Stachniss, Cyrill and Leonard, John J. and Thrun, Sebastian},
+  editor    = {Siciliano, Bruno and Khatib, Oussama},
+  title     = {Simultaneous Localization and Mapping},
+  booktitle = {Springer Handbook of Robotics},
+  pages     = {1153--1176},
+  edition   = {2nd},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-32552-1_46}
+}
+
+% in: 3.2, 3.7
+@misc{stereolabs2026zed2i,
+  author       = {{Stereolabs}},
+  title        = {{ZED 2i} stereo camera specifications},
+  howpublished = {Product page},
+  url          = {https://www.stereolabs.com/products/zed-2},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2
+@misc{stereolabs2i_datasheet,
+  author       = {{Stereolabs}},
+  title        = {{ZED 2i} Camera Overview \& Datasheet},
+  howpublished = {Manufacturer datasheet, Rev1.2},
+  url          = {https://support.stereolabs.com/hc/article_attachments/27901419901463},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2
+@misc{stereolabs_depth,
+  author       = {{Stereolabs}},
+  title        = {Depth Sensing Overview},
+  howpublished = {ZED SDK documentation},
+  url          = {https://www.stereolabs.com/docs/depth-sensing},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 3.2
+@misc{stereolabs_fov,
+  author       = {{Stereolabs}},
+  title        = {What is the camera focal length and field of view?},
+  howpublished = {Stereolabs support article},
+  url          = {https://support.stereolabs.com/hc/en-us/articles/360007395634},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 2.3, 2.4
+@article{strasdat2012visual,
+  author  = {Strasdat, Hauke and Montiel, J. M. M. and Davison, Andrew J.},
+  title   = {Visual {SLAM}: Why filter?},
+  journal = {Image and Vision Computing},
+  volume  = {30},
+  number  = {2},
+  pages   = {65--77},
+  year    = {2012},
+  doi     = {10.1016/j.imavis.2012.02.009}
+}
+
+% in: 2.5
+@article{sukkarieh1999high,
+  author  = {Sukkarieh, Salah and Nebot, Eduardo M. and Durrant-Whyte, Hugh F.},
+  title   = {A high integrity {IMU/GPS} navigation loop for autonomous land vehicle applications},
+  journal = {IEEE Transactions on Robotics and Automation},
+  volume  = {15},
+  number  = {3},
+  pages   = {572--578},
+  year    = {1999},
+  doi     = {10.1109/70.768189}
+}
+
+% in: 3.2
+@book{szeliski2022computer,
+  author    = {Szeliski, Richard},
+  title     = {Computer Vision: Algorithms and Applications},
+  series    = {Texts in Computer Science},
+  edition   = {2nd},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2022},
+  isbn      = {978-3-030-34371-2},
+  doi       = {10.1007/978-3-030-34372-9}
+}
+
+% in: 3.2
+@misc{tdk_icm45686,
+  author       = {{TDK InvenSense}},
+  title        = {{ICM-45686} High-Precision 6-Axis {MEMS} {MotionTracking} Device},
+  howpublished = {Product page; datasheet DS-000577 v1.0},
+  url          = {https://www.invensense.tdk.com/en-us/products/6-axis/icm-45686},
+  note         = {Accessed 2026-10-08}
+}
+
+% in: 2.6
+@article{terven2023comprehensive,
+  author  = {Terven, Juan and C{\'o}rdova-Esparza, Diana-Margarita and Romero-Gonz{\'a}lez, Julio-Alejandro},
+  title   = {A Comprehensive Review of {YOLO} Architectures in Computer Vision: From {YOLOv1} to {YOLOv8} and {YOLO-NAS}},
+  journal = {Machine Learning and Knowledge Extraction},
+  volume  = {5},
+  number  = {4},
+  pages   = {1680--1716},
+  year    = {2023},
+  doi     = {10.3390/make5040083}
+}
+
+% in: 2.5, 3.2
+@article{teunissen1995lambda,
+  author  = {Teunissen, Peter J. G.},
+  title   = {The least-squares ambiguity decorrelation adjustment: a method for fast {GPS} integer ambiguity estimation},
+  journal = {Journal of Geodesy},
+  volume  = {70},
+  number  = {1--2},
+  pages   = {65--82},
+  year    = {1995},
+  doi     = {10.1007/BF00863419}
+}
+
+% in: 2.5, 3.2, 3.5
+@article{teunissen2010integer,
+  author  = {Teunissen, Peter J. G.},
+  title   = {Integer least-squares theory for the {GNSS} compass},
+  journal = {Journal of Geodesy},
+  volume  = {84},
+  number  = {7},
+  pages   = {433--447},
+  year    = {2010},
+  doi     = {10.1007/s00190-010-0380-8}
+}
+
+% in: 2.5, 3.2, 3.7
+@book{teunissen2017springer,
+  editor    = {Teunissen, Peter J. G. and Montenbruck, Oliver},
+  title     = {Springer Handbook of Global Navigation Satellite Systems},
+  publisher = {Springer International Publishing},
+  address   = {Cham},
+  year      = {2017},
+  isbn      = {978-3-319-42926-7},
+  doi       = {10.1007/978-3-319-42928-1}
+}
+
+% in: 2.6, 2.7
+@mastersthesis{thompson2017maritime,
+  author  = {Thompson, David John},
+  title   = {Maritime Object Detection, Tracking, and Classification Using Lidar and Vision-Based Sensor Fusion},
+  school  = {Embry-Riddle Aeronautical University},
+  address = {Daytona Beach, FL},
+  year    = {2017},
+  url     = {https://commons.erau.edu/edt/377}
+}
+
+% in: 2.6, 2.7, 3.5
+@article{thompson2019efficient,
+  author  = {Thompson, David and Coyle, Eric and Brown, Jeremy},
+  title   = {Efficient {LiDAR}-Based Object Segmentation and Mapping for Maritime Environments},
+  journal = {IEEE Journal of Oceanic Engineering},
+  volume  = {44},
+  number  = {2},
+  pages   = {352--362},
+  year    = {2019},
+  doi     = {10.1109/JOE.2019.2898762}
+}
+
+% in: 2.3, 2.4
+@article{thrun2004seif,
+  author  = {Thrun, Sebastian and Liu, Yufeng and Koller, Daphne and Ng, Andrew Y. and Ghahramani, Zoubin and Durrant-Whyte, Hugh},
+  title   = {Simultaneous Localization and Mapping with Sparse Extended Information Filters},
+  journal = {The International Journal of Robotics Research},
+  volume  = {23},
+  number  = {7--8},
+  pages   = {693--716},
+  year    = {2004},
+  doi     = {10.1177/0278364904045479}
+}
+
+% in: 2.1, 2.2, 2.4, 3.4, 3.5, 3.6, 3.7, 3.8
+@book{thrun2005probabilistic,
+  author    = {Thrun, Sebastian and Burgard, Wolfram and Fox, Dieter},
+  title     = {Probabilistic Robotics},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2005},
+  isbn      = {978-0-262-20162-9}
+}
+
+% in: 2.4, 2.8
+@article{thrun2006graph,
+  author  = {Thrun, Sebastian and Montemerlo, Michael},
+  title   = {The Graph {SLAM} Algorithm with Applications to Large-Scale Mapping of Urban Structures},
+  journal = {The International Journal of Robotics Research},
+  volume  = {25},
+  number  = {5--6},
+  pages   = {403--429},
+  year    = {2006},
+  doi     = {10.1177/0278364906065387}
+}
+
+% in: 2.6
+@article{trinh2025comprehensive,
+  author  = {Trinh, Linh and Mercelis, Siegfried and Anwar, Ali},
+  title   = {A comprehensive review of datasets and deep learning techniques for vision in unmanned surface vehicles},
+  journal = {Ocean Engineering},
+  volume  = {334},
+  pages   = {121501},
+  year    = {2025},
+  doi     = {10.1016/j.oceaneng.2025.121501}
+}
+
+% in: 3.2
+@misc{unicore_um982,
+  author       = {{Unicore Communications}},
+  title        = {{UM982}: All-Constellation Multi-Frequency High-Precision Positioning and Heading Module},
+  howpublished = {Product brief, NebulasIV series},
+  url          = {https://en.unicore.com/uploads/file/UM982_Product_Brief_En_mail.pdf},
+  note         = {Product page: https://en.unicore.com/products/um982/. Accessed 2026-10-08}
+}
+
+% in: 3.7
+@article{vanloan1978computing,
+  author  = {Van Loan, Charles F.},
+  title   = {Computing integrals involving the matrix exponential},
+  journal = {IEEE Transactions on Automatic Control},
+  volume  = {23},
+  number  = {3},
+  pages   = {395--404},
+  year    = {1978},
+  doi     = {10.1109/TAC.1978.1101743}
+}
+
+% in: 3.2
+@misc{velodyne2015vlp16,
+  author       = {{Velodyne LiDAR}},
+  title        = {{Velodyne LiDAR PUCK} ({VLP-16}) Datasheet},
+  howpublished = {Manufacturer datasheet, 63-9229 Rev-A},
+  year         = {2015},
+  url          = {https://mrsdprojects.ri.cmu.edu/2022teami/wp-content/uploads/sites/62/2022/03/VLP-16-Puck.pdf},
+  note         = {Copy hosted by Carnegie Mellon University. Accessed 2026-10-08}
+}
+
+% in: 2.3
+@article{walter2007exactly,
+  author  = {Walter, Matthew R. and Eustice, Ryan M. and Leonard, John J.},
+  title   = {Exactly Sparse Extended Information Filters for Feature-based {SLAM}},
+  journal = {The International Journal of Robotics Research},
+  volume  = {26},
+  number  = {4},
+  pages   = {335--359},
+  year    = {2007},
+  doi     = {10.1177/0278364906075026}
+}
+
+% in: 3.7
+@article{wang2012practical,
+  author  = {Wang, Kedong and Li, Yong and Rizos, Chris},
+  title   = {Practical Approaches to {Kalman} Filtering with Time-Correlated Measurement Errors},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {48},
+  number  = {2},
+  pages   = {1669--1681},
+  year    = {2012},
+  doi     = {10.1109/TAES.2012.6178086}
+}
+
+% in: 2.4
+@inproceedings{wang2020roboat,
+  author    = {Wang, Wei and Shan, Tixiao and Leoni, Pietro and Fern{\'a}ndez-Guti{\'e}rrez, David and Meyers, Drew and Ratti, Carlo and Rus, Daniela},
+  title     = {Roboat {II}: A Novel Autonomous Surface Vessel for Urban Environments},
+  booktitle = {2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {1740--1747},
+  year      = {2020},
+  doi       = {10.1109/IROS45743.2020.9340712}
+}
+
+% in: 2.6
+@article{wang2023automatic,
+  author  = {Wang, Meishu and Qiu, Su and Jin, Weiqi and Yang, Jie},
+  title   = {Automatic Suppression Method for Water Surface Glints Using a Division of Focal Plane Visible Polarimeter},
+  journal = {Sensors},
+  volume  = {23},
+  number  = {17},
+  pages   = {7446},
+  year    = {2023},
+  doi     = {10.3390/s23177446}
+}
+
+% in: 2.8
+@article{wang2023factor,
+  author  = {Wang, Xuanbin and Li, Xingxing and Shen, Zhiheng and Li, Xin and Zhou, Yuxuan and Chang, Hanyu},
+  title   = {Factor graph optimization-based multi-{GNSS} real-time kinematic system for robust and precise positioning in urban canyons},
+  journal = {GPS Solutions},
+  volume  = {27},
+  number  = {4},
+  pages   = {200},
+  year    = {2023},
+  doi     = {10.1007/s10291-023-01538-x},
+  note    = {Article number 200}
+}
+
+% in: 2.2, 2.4
+@article{wang2024laser,
+  author  = {Wang, Yang and Liu, Chao and Liu, Jiahe and Wang, Jinzhe and Liu, Jianbin and Zheng, Kai and Zheng, Rencheng},
+  title   = {A Laser-Based {SLAM} Algorithm of the Unmanned Surface Vehicle for Accurate Localization and Mapping in an Inland Waterway Scenario},
+  journal = {Journal of Marine Science and Engineering},
+  volume  = {12},
+  number  = {12},
+  pages   = {2311},
+  year    = {2024},
+  doi     = {10.3390/jmse12122311}
+}
+
+% in: 2.8
+@article{wen2021factor,
+  author  = {Wen, Weisong and Pfeifer, Tim and Bai, Xiwei and Hsu, Li-Ta},
+  title   = {Factor graph optimization for {GNSS/INS} integration: A comparison with the extended {Kalman} filter},
+  journal = {NAVIGATION, Journal of the Institute of Navigation},
+  volume  = {68},
+  number  = {2},
+  pages   = {315--331},
+  year    = {2021},
+  doi     = {10.1002/navi.421}
+}
+
+% in: 3.8
+@article{wijesoma2006toward,
+  author  = {Wijesoma, W. S. and Perera, L. D. L. and Adams, Martin D.},
+  title   = {Toward multidimensional assignment data association in robot localization and mapping},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {22},
+  number  = {2},
+  pages   = {350--365},
+  year    = {2006},
+  doi     = {10.1109/TRO.2006.870634}
+}
+
+% in: 3.2, 3.5, 3.7
+@techreport{woodman2007introduction,
+  author      = {Woodman, Oliver J.},
+  title       = {An introduction to inertial navigation},
+  number      = {UCAM-CL-TR-696},
+  institution = {University of Cambridge, Computer Laboratory},
+  type        = {Technical Report},
+  month       = aug,
+  year        = {2007},
+  doi         = {10.48456/tr-696},
+  url         = {https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-696.pdf}
+}
+
+% in: 2.6
+@techreport{worstell2014lidar,
+  author      = {Worstell, Bruce B. and Poppenga, Sandra K. and Evans, Gayla A. and Prince, Sandra},
+  title       = {Lidar point density analysis: implications for identifying water bodies},
+  number      = {2014-5191},
+  institution = {U.S. Geological Survey},
+  type        = {Scientific Investigations Report},
+  year        = {2014},
+  doi         = {10.3133/sir20145191}
+}
+
+% in: 2.6
+@article{wu2025water,
+  author  = {Wu, Shiwen and Wang, Jianhua and Zheng, Xiang and Zeng, Xianqiang and Wu, Gongxing},
+  title   = {Water Surface Spherical Buoy Localization Based on Ellipse Fitting Using Monocular Vision},
+  journal = {Journal of Marine Science and Engineering},
+  volume  = {13},
+  number  = {4},
+  pages   = {733},
+  year    = {2025},
+  doi     = {10.3390/jmse13040733}
+}
+
+% in: 2.4
+@article{xu2021fast,
+  author  = {Xu, Wei and Zhang, Fu},
+  title   = {{FAST-LIO}: A Fast, Robust {LiDAR}-Inertial Odometry Package by Tightly-Coupled Iterated {Kalman} Filter},
+  journal = {IEEE Robotics and Automation Letters},
+  volume  = {6},
+  number  = {2},
+  pages   = {3317--3324},
+  year    = {2021},
+  doi     = {10.1109/LRA.2021.3064227}
+}
+
+% in: 2.4
+@article{xu2022fast,
+  author  = {Xu, Wei and Cai, Yixi and He, Dongjiao and Lin, Jiarong and Zhang, Fu},
+  title   = {{FAST-LIO2}: Fast Direct {LiDAR}-Inertial Odometry},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {38},
+  number  = {4},
+  pages   = {2053--2073},
+  year    = {2022},
+  doi     = {10.1109/TRO.2022.3141876}
+}
+
+% in: 2.6
+@inproceedings{yalcin2024impact,
+  author        = {Yal{\c{c}}{\i}n, Samed and Ekenel, Haz{\i}m Kemal},
+  title         = {Impact of Surface Reflections in Maritime Obstacle Detection},
+  booktitle     = {35th British Machine Vision Conference Workshop (BMVC 2024 Workshop)},
+  address       = {Glasgow, UK},
+  year          = {2024},
+  eprint        = {2410.08713},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CV}
+}
+
+% in: 2.6
+@article{yuan2021pixel,
+  author  = {Yuan, Chongjian and Liu, Xiyuan and Hong, Xiaoping and Zhang, Fu},
+  title   = {Pixel-Level Extrinsic Self Calibration of High Resolution {LiDAR} and Camera in Targetless Environments},
+  journal = {IEEE Robotics and Automation Letters},
+  volume  = {6},
+  number  = {4},
+  pages   = {7517--7524},
+  year    = {2021},
+  doi     = {10.1109/LRA.2021.3098923}
+}
+
+% in: 3.2
+@article{zhang2000flexible,
+  author  = {Zhang, Zhengyou},
+  title   = {A flexible new technique for camera calibration},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {22},
+  number  = {11},
+  pages   = {1330--1334},
+  year    = {2000},
+  doi     = {10.1109/34.888718}
+}
+
+% in: 2.4
+@inproceedings{zhang2014loam,
+  author    = {Zhang, Ji and Singh, Sanjiv},
+  title     = {{LOAM}: Lidar Odometry and Mapping in Real-time},
+  booktitle = {Robotics: Science and Systems X},
+  address   = {Berkeley, CA},
+  year      = {2014},
+  doi       = {10.15607/RSS.2014.X.007}
+}
+
+% in: 2.3
+@article{zhang2017convergence,
+  author  = {Zhang, Teng and Wu, Kanzhi and Song, Jingwei and Huang, Shoudong and Dissanayake, Gamini},
+  title   = {Convergence and Consistency Analysis for a {3-D} Invariant-{EKF} {SLAM}},
+  journal = {IEEE Robotics and Automation Letters},
+  volume  = {2},
+  number  = {2},
+  pages   = {733--740},
+  year    = {2017},
+  doi     = {10.1109/LRA.2017.2651376}
+}
+
+% in: 3.7
+@article{zhang2020identification,
+  author  = {Zhang, Lingyi and Sidoti, David and Bienkowski, Adam and Pattipati, Krishna R. and Bar-Shalom, Yaakov and Kleinman, David L.},
+  title   = {On the Identification of Noise Covariances and Adaptive {Kalman} Filtering: A New Look at a 50 Year-Old Problem},
+  journal = {IEEE Access},
+  volume  = {8},
+  pages   = {59362--59388},
+  year    = {2020},
+  doi     = {10.1109/ACCESS.2020.2982407}
+}
+
+% in: 2.5
+@inproceedings{zhang2026impact,
+  author    = {Zhang, Yan-Yun and Billet, Jef and Swevers, Jan and Slaets, Peter},
+  title     = {Impact of {RTK} Augmentation and {INS} Integration on {GNSS} Positioning Accuracy and Continuity: A Benchmarking Study on Inland Waterways},
+  booktitle = {2026 IEEE Conference on Control Technology and Applications (CCTA)},
+  pages     = {551--558},
+  address   = {Vancouver},
+  year      = {2026},
+  doi       = {10.1109/CCTA62090.2026.11684164},
+  note      = {Preprint: arXiv:2606.06358}
+}

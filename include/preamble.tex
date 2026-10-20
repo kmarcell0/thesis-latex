@@ -135,6 +135,18 @@
 \DeclareMathOperator{\sign}{sgn}
 \DeclareMathOperator{\rot}{rot}
 
+% Vectors: single underline, matrices: double underline
+% (\smash[b] hides the underline's depth, so subscripts are not pushed down)
+\newcommand{\vect}[1]{{\smash[b]{\underline{#1}}}}
+\newcommand{\mat}[1]{{\smash[b]{\underline{\underline{#1}}}}}
+
+% Bayes filter belief and predicted belief (Thrun's notation)
+\newcommand{\bel}{\mathit{bel}}
+\newcommand{\belbar}{\overline{\mathit{bel}}}
+
+% Chapter citation of Thrun et al., Probabilistic Robotics: \citethrun{3}
+\newcommand{\citethrun}[1]{\citep[ch.~#1]{thrun2005probabilistic}}
+
 
 %--------------------------------------------------------------------------------------
 % Setup captions
