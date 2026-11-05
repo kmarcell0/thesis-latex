@@ -10,8 +10,7 @@
 % - Make every subsection follow the same three parts: (1) the assumption,
 %   (2) why it is justified (a number with a source), (3) where it is met,
 %   deliberately broken or tested in this thesis (forward reference to
-%   Evaluation). Planar Motion now has (1) and most of (2); (3) is still
-%   missing everywhere.
+%   Evaluation).
 % - Say in each subsection whether it is an assumption of the ESTIMATOR or a
 %   simplification of the SIMULATION, and whether it holds exactly or is
 %   broken on purpose (the intro promises this distinction).
@@ -46,7 +45,7 @@ Section~\ref{sec:system-design-ekf-slam-formulation}.
 
 Limiting the pose to these three values helps keep the state small and the Jacobians
 relatively simple. Being a catamaran, the ASV is relatively resistant to roll.
-This natural resistance to roll and the calm, sheltered waters of RoboBoat courses
+This natural resistance to roll and the calm, sheltered waters of the RoboBoat course~\cite{TODO-roboboat-handbook}
 justify the assumption of planar motion. The environment of a RoboBoat course is
 described in detail in Section~\ref{sec:assumption-environment}.
 % TODO Wave study numbers
@@ -54,103 +53,66 @@ described in detail in Section~\ref{sec:assumption-environment}.
 % - Give a number for the roll resistance: the model has GM_roll = 3.29 m,
 %   GM_pitch = 6.48 m, roll period about 0.3 s (asv_report.json, model
 %   values, not measured on the real boat).
-% - "calm, sheltered waters of RoboBoat courses" needs a source: name the
-%   venue (Nathan Benderson Park, Sarasota, a rowing lake) and cite the
-%   RoboBoat handbook. Not every possible course is sheltered; say "the
-%   RoboBoat 2026 course".
+% - The citation is a placeholder (same key as in chapter 1); the source
+%   should name the venue (Nathan Benderson Park, Sarasota, a rowing lake).
 % - For the wave TODO: the nominal setting is VRX gain 0.1, period 4 s,
-%   steepness 0; the wave study uses gains 0, 0.1 and 0.3. The best number to
-%   quote is the boat's measured roll/pitch amplitude at each gain (wave
-%   study, M6.2). That wave study is also part (3) for this assumption: it is
-%   where planar motion is deliberately stressed; add a forward reference.
+%   steepness 0; the wave study uses gains 0, 0.1 and 0.3. Quote the boat's
+%   measured roll/pitch amplitude at each gain (M6.2), and add a forward
+%   reference: the wave study is where this assumption is tested.
 
 Like every assumption, the planar-motion assumption comes with a cost.
 The unhandled roll and pitch tilt the boat, which in turn moves the LiDAR mast
-and the GNSS antennas. At only $5^\circ$ of roll or pitch, the GNSS antenna, being 18.5~cm
-above the body origin, would move by 1.5--1.7~cm; this is larger than the RTK-fixed
-noise. The GNSS covariance is chosen large enough to cover it. The gyroscope would
-also differ slightly. An unleveled LiDAR at the same $5^\circ$ of tilt would
-misplace its points by about 5.4~cm.
+and the GNSS antennas. At only $5^\circ$ of roll or pitch, the GNSS antennas, being 18.5~cm
+above the body origin, would move by 1.3--1.9~cm, and by up to 2.8~cm when both are present.
+This is larger than the RTK-fixed noise (5~mm white and 6~mm slowly varying error per axis).
+The filter does not model this error; it is covered by the GNSS measurement covariance,
+and remains a limitation. The gyroscope would also differ slightly, as it measures
+the yaw rate of the tilted body, not $\dot{\psi}$. An unleveled LiDAR at the same $5^\circ$ of tilt would
+misplace its origin by about 5.4~cm, and distant points by up to $r \sin 5^\circ$ in
+height, which is about 0.87~m at 10~m.
 However, the landmark detector used in the experiments (Section~\ref{TODO reference simulations environment chapter relevant section})
 provides already-leveled measurements, so roll and pitch need not enter the filter.
 Leveling would be needed when extracting the landmarks from real
 LiDAR points (Section~\ref{TODO}).
-% REVIEW:
-% - FACTUAL (small): 1.3-1.9 cm is the range for 5 deg of roll OR pitch
-%   alone, over both antennas. For roll alone it is about 1.5-1.7 cm, for
-%   pitch alone 1.3-1.9 cm, and up to 2.8 cm when both are 5 deg. e.g.
-%   "At 5 deg of roll or pitch, the antennas ... move by 1.3--1.9~cm (up to
-%   2.8~cm when both are present)".
-% - Wording: the lever arm does not move, the ANTENNA does; e.g. "the GNSS
-%   antenna, mounted 18.5 cm above the body origin, ...".
-% - "larger than the RTK-fixed noise": give the number (RTK fixed:
-%   5 mm white + 6 mm slowly varying, 1 sigma per axis, Noise Models).
-% - "absorbed by the GNSS measurement covariance": this is an unmodeled
-%   error, not something the filter knows about. Say that the covariance is
-%   chosen large enough to cover it (or is not, see D6), and list it as a
-%   limitation.
-% - "The gyroscope would also differ slightly" is too vague: say WHAT
-%   differs. The z-axis gyro measures the yaw rate of the tilted body frame,
-%   not d(psi)/dt; with a few degrees of roll/pitch the two differ slightly.
-% - LiDAR, FACTUAL (precision): 5.4 cm is how far the LiDAR's own origin
-%   (0.62 m above the body origin) is misplaced at 5 deg tilt. For points far
-%   away the main effect is in height: r * sin(5 deg) is about 0.87 m at
-%   10 m. That matters because points are filtered by height (water, the
-%   boat's own hull). Say "the sensor origin is misplaced by 5.4 cm, and
-%   distant points by up to r sin 5 deg in height".
-% - The two \ref{TODO}s probably point to different places (the detector in
-%   the Simulation Environment chapter, the LiDAR pipeline in
-%   Implementation). Fine as placeholders; check that the leveling equations
-%   end up in exactly one section.
+% REVIEW: the two \ref{TODO}s point to different places (detector in the
+% Simulation Environment chapter, LiDAR pipeline in Implementation). Make
+% sure the leveling equations end up in exactly one section.
 
 \subsection{Static Landmarks}
 \label{sec:assumption-static-landmarks}
 
-Buoys are handled as stationary.
+Buoys are handled as 2D points $\vect{m}_j$, the center of buoy $j$ on the water plane,
+as the height of the buoys does not help SLAM.
+A LiDAR only sees the side of a buoy facing the boat, so a center computed from its
+points is biased towards the boat by up to the buoy's radius (0.10--0.23~m on the course).
+% REVIEW: say how this bias is handled in the experiments (the detector gives
+% the true center, with an optional centroid bias) once the detector section
+% exists.
+
+Buoys are handled as stationary, so for every landmark $j$:
+
+\begin{equation}
+\vect{m}_{j,t}=\vect{m}_{j,t-1}.
+\end{equation}
+
 In practice, buoys move in a circular pattern centered on their anchor points and up and down with waves.
 This movement greatly depends on the anchoring of the buoys and the weather
-conditions; both of these conditions could only be estimated in the simulation.
-As the real-world course is in a sheltered lake with small waves, these motions do not
-have a great effect on the simulation.
-% REVIEW (not yet addressed):
-% - Write the assumption as an equation, as in the EKF-SLAM literature:
-%   m_j,t = m_j,t-1 for every landmark j, i.e. the landmark part of the motion
-%   model is the identity with zero process noise.
-% - FACTUAL: "could only be estimated in the simulation" is wrong. The
-%   simulation does not model moorings at all. Since M2.7 (decision D7 a) all
-%   buoys and vessels are made static in Gazebo, so in the experiments the
-%   assumption holds EXACTLY. Before that they floated freely without a
-%   mooring. e.g. "In the simulation the buoys are fixed in place, so the
-%   assumption holds exactly; mooring motion is not modeled and remains a
-%   limitation (Section~\ref{...})."
-% - FACTUAL / logic: "these motions do not have a great effect on the
-%   simulation" - the real lake cannot affect the simulation. What you mean is
-%   that on the real course the motion is expected to be small compared to the
-%   measurement noise. That needs a number: either an estimated watch-circle
-%   radius (from the RoboBoat buoy/anchor setup, cite it) compared to the
-%   detector's range noise, or say it is not quantified.
-% - Add the measured number: in a 305.7 s run with the floating (unmoored)
-%   course at wave gain 0.1, the buoys did not drift horizontally and heaved by
-%   at most 3.4 cm (M2.7). Heave does not matter for a 2D map.
-% - Say what would break if the assumption fails: a moving landmark is treated
-%   as noise; a systematic offset makes the filter overconfident (NEES too
-%   high). Optional test: slow buoy offsets in the detector (M7.5).
-% - Also state that the course contains no other moving objects the filter
-%   could map (vessels are also static, D19 a).
-
-Buoys are handled as 2D points, as the height of the buoys only aids classification
-and does not help SLAM.
+conditions. The simulation does not model the anchoring; the buoys and the
+vessels of the course are fixed in place, so in the experiments this assumption holds exactly.
+As the real-world course is in a sheltered lake with small waves, these motions are expected
+to be small on the real course as well, but they are not quantified in this thesis and remain a limitation.
+If a landmark does move, the filter treats the motion as noise, and a systematic
+offset makes the filter overconfident.
 % REVIEW:
-% - Good that it moved here. Consider putting it right after "Buoys are
-%   handled as stationary", so the subsection opens with the full landmark
-%   model: each buoy is a static 2D point m_j = [m_j,x  m_j,y]^T.
-% - Say WHICH 2D point: the buoy's centre (vertical axis) on the water plane.
-%   A LiDAR sees only the near surface of the buoy, so a cluster centroid is
-%   biased towards the boat by up to about the buoy radius (A-0 0.10 m, A-2
-%   0.18 m, Sur-Mark 0.23 m). Mention that this bias exists and how it is
-%   handled (optional centroid bias in the detector).
-% - "only aids classification": in this thesis colour does the classification,
-%   not height. Rephrase so it does not suggest a height-based classifier.
+% - The earlier suggestion to quote the floating-buoy drift run (no
+%   horizontal drift, 3.4 cm heave) is withdrawn: with wave steepness 0 all
+%   wave forces are vertical, so that run cannot show horizontal drift. It
+%   says nothing about real moored buoys.
+% - If you find a watch-circle size for the RoboBoat buoys (handbook, anchor
+%   line length), add it and compare with the detector's range noise; then
+%   "not quantified" can go.
+% - Optional test: slow buoy offsets in the detector (M7.5). If it is done,
+%   reference it here.
 
 % ---------------------------------------------------------------------------
 % MISSING SUBSECTIONS (stubs). Notes are facts from the simulation repository.
