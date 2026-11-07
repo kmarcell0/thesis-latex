@@ -128,17 +128,17 @@
 % Some new commands and declarations
 %--------------------------------------------------------------------------------------
 \newcommand{\code}[1]{{\upshape\ttfamily\scriptsize\indent #1}}
-\newcommand{\doi}[1]{DOI: \href{http://dx.doi.org/\detokenize{#1}}{\raggedright{\texttt{\detokenize{#1}}}}} % A hivatkozások közt így könnyebb DOI-t megadni.
+\newcommand{\doi}[1]{DOI: \href{https://doi.org/\detokenize{#1}}{\raggedright{\texttt{\detokenize{#1}}}}} % A hivatkozások közt így könnyebb DOI-t megadni.
 
 \DeclareMathOperator*{\argmax}{arg\,max}
 %\DeclareMathOperator*[1]{\floor}{arg\,max}
 \DeclareMathOperator{\sign}{sgn}
 \DeclareMathOperator{\rot}{rot}
 
-% Vectors: single underline, matrices: double underline
+% Vectors: single underline, matrices: upright bold
 % (\smash[b] hides the underline's depth, so subscripts are not pushed down)
 \newcommand{\vect}[1]{{\smash[b]{\underline{#1}}}}
-\newcommand{\mat}[1]{{\smash[b]{\underline{\underline{#1}}}}}
+\newcommand{\mat}[1]{{\mathbf{#1}}}
 
 % Bayes filter belief and predicted belief (Thrun's notation)
 \newcommand{\bel}{\mathit{bel}}
@@ -155,8 +155,8 @@
 	width=.75\textwidth,
 	aboveskip=10pt}
 
-\renewcommand{\captionlabelfont}{\it}
-\renewcommand{\captionfont}{\footnotesize\it}
+\renewcommand{\captionlabelfont}{\itshape}
+\renewcommand{\captionfont}{\footnotesize\itshape}
 
 %--------------------------------------------------------------------------------------
 % Hyphenation exceptions

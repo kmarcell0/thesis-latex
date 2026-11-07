@@ -70,13 +70,56 @@ and remains a limitation. The gyroscope would also differ slightly, as it measur
 the yaw rate of the tilted body, not $\dot{\psi}$. An unleveled LiDAR at the same $5^\circ$ of tilt would
 misplace its origin by about 5.4~cm, and distant points by up to $r \sin 5^\circ$ in
 height, which is about 0.87~m at 10~m.
-However, the landmark detector used in the experiments (Section~\ref{TODO reference simulations environment chapter relevant section})
-provides already-leveled measurements, so roll and pitch need not enter the filter.
-Leveling would be needed when extracting the landmarks from real
-LiDAR points (Section~\ref{TODO}).
-% REVIEW: the two \ref{TODO}s point to different places (detector in the
-% Simulation Environment chapter, LiDAR pipeline in Implementation). Make
-% sure the leveling equations end up in exactly one section.
+
+The filter itself never needs roll and pitch, because every landmark detection reaches
+it as a range $r$ and bearing $\beta$ in the level frame $\mathcal{H}$: the frame that
+shares the body origin and yaw, but has its $z$ axis pointing up.
+The fake detector (Section~\ref{TODO}) computes these directly from ground truth.
+The LiDAR detector used for the comparison of LiDARs (Section~\ref{TODO}) has to level
+the points itself, before it keeps the points above the water and clusters them.
+Every point $\vect{p}_\mathcal{S}$ of the scan is first moved into the body frame
+$\mathcal{B}$, then the whole body-frame point is tilted:
+
+\begin{equation}
+\vect{p}_\mathcal{H} = \mat{R}_y(\tilde{\theta})\,\mat{R}_x(\tilde{\phi})
+  \left(\mat{R}_{\mathcal{B}\mathcal{S}}\,\vect{p}_\mathcal{S} + \vect{t}_{\mathcal{B}\mathcal{S}}\right),
+\label{eq:leveling}
+\end{equation}
+
+where $\mat{R}_{\mathcal{B}\mathcal{S}}$ and $\vect{t}_{\mathcal{B}\mathcal{S}}$ are the
+rotation and position of the LiDAR in the body frame
+(Section~\ref{sec:assumption-extrinsics}). The translation has to stay inside the brackets:
+adding it after the tilt would misplace every point by up to about 5.4~cm at $5^\circ$ of tilt.
+The range and bearing are then taken from the body origin, so the detections need no lever arm.
+
+The roll $\tilde{\phi}$ and pitch $\tilde{\theta}$ are not estimated in this thesis.
+They are taken from ground truth, plus the tilt that the accelerometer bias
+$\vect{b}_a$ would cause in an attitude estimate leveled by gravity:
+
+\begin{equation}
+\tilde{\phi} = \phi + \frac{b_{a,y}}{g}, \qquad
+\tilde{\theta} = \theta - \frac{b_{a,x}}{g},
+\label{eq:leveling-tilt}
+\end{equation}
+
+where $\vect{b}_a$ is the same bias that corrupts the simulated IMU in the same run, so
+the tilt error is consistent with the IMU error. For the 0.02~m/s$^2$ turn-on bias this is
+about 2~mrad ($0.12^\circ$), which moves the points horizontally by only about 1.3~mm and the height
+of a point 10~m away by about 2~cm. The levelling therefore matters mainly for keeping the
+points above the water; for the range and bearing even $5^\circ$ of tilt would only cause
+about 3.8~cm at 10~m. Accelerations in turns and waves, which a real attitude estimator
+partly mistakes for tilt, are not modeled, and remain a limitation.
+% REVIEW:
+% - \ref{TODO}s: fake detector and LiDAR detector (Implementation /
+%   Simulation Environment). The leveling equations now live here; the
+%   detector section should reference eq. \eqref{eq:leveling}, not repeat it.
+% - Bias sizes are estimates (M2.6a), the datasheet only gives the noise
+%   density, so the tilt error is [EST]. 1.3 mm = 0.62 m * sin(0.12 deg);
+%   3.8 cm = 10 m * (1 - cos 5 deg).
+% - The turn example (1.5 m/s * 0.3 rad/s = 0.45 m/s^2 -> 2.6 deg if not
+%   compensated) could be quoted; ArduPilot's EKF compensates most of it.
+% - Check the signs of eq. (leveling-tilt) against the tilt-sign unit test
+%   (M5.1b) once it exists.
 
 \subsection{Static Landmarks}
 \label{sec:assumption-static-landmarks}
@@ -85,9 +128,12 @@ Buoys are handled as 2D points $\vect{m}_j$, the center of buoy $j$ on the water
 as the height of the buoys does not help SLAM.
 A LiDAR only sees the side of a buoy facing the boat, so a center computed from its
 points is biased towards the boat by up to the buoy's radius (0.10--0.23~m on the course).
-% REVIEW: say how this bias is handled in the experiments (the detector gives
-% the true center, with an optional centroid bias) once the detector section
-% exists.
+The fake detector gives the true center, optionally shifted by this bias. The LiDAR
+detector computes the center from the points it actually sees, so its detections carry
+the bias, and it is measured for each LiDAR in the experiments.
+% REVIEW: forward reference to the per-LiDAR calibration (M5.4) once it has
+% a section. The detector has an optional centroid-bias correction; say
+% whether it was used.
 
 Buoys are handled as stationary, so for every landmark $j$:
 
@@ -103,55 +149,112 @@ As the real-world course is in a sheltered lake with small waves, these motions 
 to be small on the real course as well, but they are not quantified in this thesis and remain a limitation.
 If a landmark does move, the filter treats the motion as noise, and a systematic
 offset makes the filter overconfident.
-% REVIEW:
-% - The earlier suggestion to quote the floating-buoy drift run (no
-%   horizontal drift, 3.4 cm heave) is withdrawn: with wave steepness 0 all
-%   wave forces are vertical, so that run cannot show horizontal drift. It
-%   says nothing about real moored buoys.
-% - If you find a watch-circle size for the RoboBoat buoys (handbook, anchor
-%   line length), add it and compare with the detector's range noise; then
-%   "not quantified" can go.
-% - Optional test: slow buoy offsets in the detector (M7.5). If it is done,
-%   reference it here.
-
-% ---------------------------------------------------------------------------
-% MISSING SUBSECTIONS (stubs). Notes are facts from the simulation repository.
-% Order roughly follows the filter: frames ->
-% sensors -> noise -> availability -> map.
-% ---------------------------------------------------------------------------
 
 \subsection{Local Flat-Earth Navigation Frame}
 \label{sec:assumption-local-frame}
-% TODO (notes):
-% - GNSS gives WGS84 latitude/longitude; the filter works in a local ENU
-%   tangent plane around a fixed reference point (the world's origin), not
-%   around the first fix (that would shift everything by the lever arm,
-%   about 0.83 m).
-% - Assumption: over a course of a few hundred metres, Earth curvature and the
-%   difference between the tangent plane and the ellipsoid are negligible.
-%   Give the order of magnitude (curvature drop d^2 / (2 R_E) is about 0.8 mm
-%   at 100 m; check and cite).
-% - map frame = world frame (same origin, same axes).
+
+The GNSS receiver gives the position of its antenna as latitude, longitude and
+height on the WGS84 ellipsoid~\cite{TODO-wgs84}. Doing SLAM directly in these
+coordinates would be impractical, as latitude and longitude are angles, not distances,
+so the filter works in a local East-North-Up (ENU) frame instead. This frame is a plane
+tangent to the ellipsoid at a fixed reference point, with $x$ pointing east, $y$ north
+and $z$ up. The map frame of the filter is the same as this world frame, with the same
+origin and axes.
+
+The reference point is the origin of the simulated world ($27.367256^\circ$\,N,
+$82.451120^\circ$\,W), and not the first GNSS fix. As the antenna is 0.83~m away from
+the body origin, using the first fix would shift the whole map and trajectory by the
+lever arm.
+
+Treating the Earth as flat around this point is an assumption of the estimator.
+The further the boat gets from the reference point, the more the tangent plane departs
+from the real surface; at a distance $d$, the surface drops below the plane by about
+
+\begin{equation}
+\Delta h \approx \frac{d^2}{2R_E},
+\end{equation}
+
+where $R_E \approx 6371$~km is the radius of the Earth. The buoys of the course are all
+within about 50~m of the origin, where this is about 0.2~mm, and even at 100~m it is only
+0.8~mm. The horizontal distortion is even smaller. This is far below the RTK-fixed noise,
+so the flat-Earth assumption holds for the whole course. The conversion between WGS84
+and ENU is the same as the one Gazebo uses, so in the simulation it adds no error;
+it is described in Section~\ref{sec:system-design-coordinate-frames}.
+% REVIEW: \cite{TODO-wgs84} is a placeholder (e.g. the NIMA TR8350.2 WGS84
+% definition). The course is within 50.4 m of the origin (buoys_gt.yaml);
+% 100 m is a safe bound for the boat's path, check it once the trajectories
+% are recorded.
 
 \subsection{Rigid Mounting and Known Extrinsics}
 \label{sec:assumption-extrinsics}
-% TODO (notes, A1):
-% - All sensors are rigidly attached to the hull; their positions and
-%   orientations relative to base_link (extrinsics) are known and constant.
-% - Key values: GNSS antennas at (-0.76, -0.33, 0.185) m and (0.76, 0.33,
-%   0.185) m, IMU (-0.12, 0, 0.19) m, lidar (0.25, 0, 0.62) m mounted upside
-%   down.
-% - In the simulation this holds exactly (same file for model and filter). On
-%   the real boat it requires calibration; extrinsic errors are not studied.
+
+All sensors are assumed to be rigidly attached to the hull, so their positions and
+orientations relative to the body frame, the extrinsics, are known and do not change
+during a run. The bending of the LiDAR mast and vibrations of the hull are not modeled.
+
+Not every extrinsic matters equally for the filter. The position of the IMU does not
+matter for the gyroscope, as every point of a rigid body turns with the same angular
+rate; only its alignment with the body frame does. The primary GNSS antenna gives the
+position, so its lever arm enters the GNSS observation model
+(Section~\ref{sec:system-design-observation-models}). The two antennas sit on the tips
+of diagonally opposite hulls, giving a 1.657~m baseline, which points $23.5^\circ$ left
+of the bow. This offset is assumed to be configured in the receiver, so the measured
+heading refers to the bow of the boat. The LiDAR detector uses the LiDAR extrinsics
+to level the points with Equation~\eqref{eq:leveling}. Of the camera extrinsics, only the
+position and yaw are used, to decide whether a buoy is in a camera's view.
+
+In the simulation this assumption holds exactly, as the Gazebo model and the frames
+used by the filter are generated from the same configuration file. On the real boat the
+extrinsics have to be measured or calibrated, and their errors are not studied in this
+thesis. The heading offset is the most sensitive one: an error of $0.5^\circ$ in it
+would bias the heading by $0.5^\circ$, which is about eight times the standard deviation
+of the heading measurement.
+% REVIEW:
+% - Placement-dependent numbers (from config/asv_frames.yaml): baseline
+%   1.657 m, 23.5 deg offset, "tips of diagonally opposite hulls", and the
+%   heading sigma derived from the baseline. Update them once the sensor
+%   placement study is done. Planar Motion also uses the antenna height
+%   (18.5 cm) and the LiDAR height (0.62 m, via the 5.4 cm).
+% - Heading sigma: 0.1 deg / 1.657 m baseline -> 1.05 mrad = 0.06 deg
+%   (Noise Models); 0.5 / 0.06 = 8.3.
 
 \subsection{Common Time Base}
 \label{sec:assumption-time}
-% TODO (notes, A2):
-% - All measurements are stamped on one clock (simulation time) at the time
-%   of measurement; latency is known/zero; the filter processes measurements in
-%   timestamp order (measurement queue).
-% - Holds exactly in the simulation. Real hardware: clock sync and transport
-%   delays (e.g. ArduPilot publish-time stamps) are not modeled.
+
+All measurements are assumed to be stamped on one common clock, at the time they were
+measured, and not at the time they arrive at the filter. In the simulation this clock is
+the simulation time of Gazebo, which every node uses, so the assumption holds exactly.
+This also makes the results independent of how fast the simulation runs: a headless
+run is slower than real time, at a real-time factor of about 0.85, but the
+measurements and their timestamps are the same.
+
+The filter takes every time step from the timestamps, and never from the nominal rate of
+a sensor. For example, the IMU samples land on the 4~ms physics steps of the simulation,
+so their intervals repeat as 8, 4, 4 and 4~ms; this gives 200~Hz on average, but not a
+steady 5~ms.
+
+Measurements do not always arrive in the order they were taken. The GNSS velocity, for
+example, is computed from the fixes before and after the current one, so it is sent one
+epoch (0.1~s) late, but with the timestamp of the current fix. To handle this, the filter
+puts every measurement into a queue sorted by timestamp, and only processes it after a
+short fixed delay. A measurement that arrives later than this delay is counted and
+reported, instead of being applied to the wrong pose. The queue is described in
+Section~\ref{TODO}.
+
+On the real boat this assumption does not hold by itself. The sensors have their own
+clocks that have to be synchronized, and transport and processing delays have to be known.
+The IMU data from ArduPilot, for example, is stamped when it is published, after its
+low-pass filters have added about 56~ms of delay to the gyroscope. At a yaw rate of
+0.15~rad/s this would mean a heading error of about $0.5^\circ$. These effects are not
+modeled in this thesis.
+% REVIEW:
+% - The queue delay L is not fixed yet (design.md 7: e.g. 0.2 s). Add the
+%   value once M3.2 is done, and point \ref{TODO} to its Implementation
+%   section.
+% - 56 ms: ArduPilot Rover default 4 Hz gyro low-pass [SRC ArduPilot
+%   AP_InertialSensor]; cite it. 0.15 rad/s is the turn rate measured in the
+%   actuator check; 0.15 * 0.056 = 0.0084 rad = 0.48 deg.
+% - RTF 0.85: measured headless (design.md 13), with the corruptor 0.857.
 
 \subsection{Sensor Noise Model}
 \label{sec:assumption-noise}
@@ -182,18 +285,34 @@ offset makes the filter overconfident.
 % TODO (notes, A7 + simulation simplification):
 % - Correspondences are unknown: the filter is not told which buoy it sees;
 %   it associates by Mahalanobis gate and colour (known colour must match).
-% - Simulation simplification: detections come from a detector built on
-%   ground truth (range, bearing, true colour) with controlled noise, misses
-%   and false alarms, not from the real lidar/camera pipeline (D8 a). Its
-%   errors have exactly the shape the filter assumes, so results are
-%   optimistic. State this clearly; it is one of the main limitations.
+% - Two detectors (D8 a, D21):
+%   * Fake detector: built on ground truth (range, bearing, true colour)
+%     with controlled noise, misses and false alarms. Used for the noise
+%     sweeps. Its errors have exactly the shape the filter assumes, so its
+%     results are optimistic (inverse crime). Main limitation, state it.
+%   * LiDAR detector (D21): range and bearing come from the real (simulated)
+%     LiDAR points: crop own hits, level (eq. leveling), height band,
+%     clustering, cluster centre -> r, beta. Only the COLOUR is an oracle
+%     (camera stand-in): the cluster is placed in the world with the true
+%     pose, matched to the nearest true buoy within a gate g, and gets that
+%     buoy's colour from the map if it is in a camera's view and range, else
+%     UNKNOWN. The true id is only logged; the filter associates on its own.
+%   * Leak: false alarms are always UNKNOWN, so a coloured detection is
+%     always a real buoy (D21 q12: random colour or a stated limitation).
+%   * Calibration (M5.4): the LiDAR detector's sigma_r, sigma_beta, centroid
+%     bias, P_miss and false-alarm rate are measured per LiDAR, and the fake
+%     detector is set to them, so both give comparable results.
+% - The LiDAR comparison runs on a course with only the big buoys (Sur-Mark,
+%   A-2, optionally the indicators; no A-0, no vessels), because the
+%   detector has no size estimate. Results hold for big buoys only.
 
 \subsection{Map Size}
 \label{sec:assumption-map-size}
 % TODO (notes, A6):
 % - The map stays small (the course has 32 objects in total), so the
 %   quadratic cost of the EKF update in the state dimension is acceptable and
-%   no submapping or sparsification is needed.
+%   no submapping or sparsification is needed. The big-buoy course of the
+%   LiDAR comparison is smaller still (9 buoys, 13 with the indicators).
 % - Cost is not benchmarked in this thesis (D16); say so.
 
 \subsection{Environment}
@@ -204,6 +323,9 @@ offset makes the filter overconfident.
 %   over ground differ from its velocity through the water; the filter uses
 %   GNSS velocity over ground, so say whether it matters.
 % - No lidar returns from the water surface or spray; no GNSS multipath.
+%   The simulated LiDAR (gpu_lidar) has no reflectivity or wet-surface
+%   dropouts, and is a regular grid, so the Mid-360's non-repetitive pattern
+%   is only approximated (D21). Each LiDAR needs its own recordings.
 % - Decide whether this goes here or in Simulation Environment, and reference
 %   the other one.
 
@@ -211,6 +333,8 @@ offset makes the filter overconfident.
 \section{Sensor Configuration}
 \label{sec:system-design-sensor-configuration}
 % TODO: LiDAR/camera resolution analysis
+% - The 2-3 candidate LiDARs of the comparison (D21, not chosen yet) and the
+%   >= 2-beam detection range per buoy class for each (asv_report.json).
 
 \section{Coordinate Frames and Transformations}
 \label{sec:system-design-coordinate-frames}
