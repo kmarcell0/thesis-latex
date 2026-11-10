@@ -2,23 +2,140 @@
 \chapter{Simulation Environment}
 \label{chap:simulation-environment}
 %----------------------------------------------------------------------------
+% TODO (chapter as a whole):
+% - Rule for the split with Chapter 3: Chapter 3 = what the ESTIMATOR assumes,
+%   Chapter 4 = what the SIMULATOR generates. Refer back to Chapter 3 instead
+%   of repeating it, and say where the simulated truth deliberately differs
+%   from the filter's model (e.g. Gauss-Markov GNSS error, mode switches) and
+%   where it matches (white_only profile).
+% - Short chapter intro: why simulation (link to scope in Chapter 1), and a
+%   one-paragraph overview of the data flow: Gazebo -> clean topics ->
+%   corruptor / simulated detector -> filter; ground truth -> evaluation.
+%   A block diagram would help.
 
 \section{Toolchain}
 \label{sec:simulation-environment-toolchain}
-% TODO: ROS 2, Gazebo, VRX
+% TODO:
+% - ROS 2, Gazebo (gz-sim 8), VRX, ros_gz_bridge; give the exact versions used.
+% - Docker container; workspace packages (asv_core, asv_sim, asv_sensor_sim,
+%   asv_eval, asv_msgs, asv_slam) and what each one does.
+% - asv_core has no ROS dependency, so the same code runs live and in replay.
+% - Simulation time everywhere, 4 ms physics step, measured real-time factor.
 
-\section{World and Course Elements}
+The simulation is done in Gazebo <<versionNum>> and ROS 2 <<versionNum>>. Gazebo
+handles the simulation of sensors, the environment and boat model, while ROS 2
+is the sensor data and actuators, it handles sensor evaulation, and calculations.
+The ros\_gz\_bridge handles the communication between Gazebo and the ROS 2 code.
+Sensor data and ground truth are published via topics from Gazebo. Asv\_core
+has all the maths for the model, it has no ROS 2 dependency for standalone testing.
+Gazebo's simulation time step is 4~ms.
+Furthermore the same code can run live and when assessing pre-recorded sensor data.
+pre-recording of sensor data speeds up the testing of multiple noise levels.
+Separate sensor configurations need separate runs of Gazebo, to collect the sensor
+data. The collected sensor data gets saved in a ROS bag, for replay.
+
+The simulation utalizes the Virtual RobotX (VRX) simultaion environment, which makes it
+easier to simulate ASV's, it gives bouy, environment, and boat models. It also
+includes Roboboat courses, and task specific elements.
+
+As with any project, it's good practice to pin the versions of the dependencies,
+this is done with Docker. Docker makes a virtual machine for the project with only
+the specified programs at their specified versions installed. Docker makes the
+project be reproducible, and deterministic.
+
+
+\section{World and Course Layout}
 \label{sec:simulation-environment-world}
-% TODO: Describe the simulated world and course elements
+% TODO:
+% - roboboat_course.sdf: geographic reference point (Nathan Benderson Park,
+%   27.367256 N, 82.451120 W), ENU world frame, spawn pose.
+% - Buoy models (A-0, A-2, Sur-Mark, indicator, vessels): size, colour;
+%   true map from buoys_gt.yaml.
+% - Three courses: full (RoboBoat tasks), big and mixed (lidar test layouts,
+%   close pairs 0.8-4.0 m, test loop). Explain why the test layouts were
+%   built (stress data association).
+% - Figure: top-down view of each course.
 
 \section{Vehicle and Sensor Models}
 \label{sec:simulation-environment-vehicle-sensors}
-% TODO: Vehicle and sensor models in simulation
+% TODO:
+% - Catamaran: VRX hydrodynamics, two steerable thrusters and their limits
+%   (-40..+50 N, +-90 deg pod angle, 2 rad/s turn rate), mass and trim.
+% - Model generator (make_asv.py): one asv.yaml produces the SDF, bridge
+%   config and frames (reproducibility).
+% - Per sensor: rate, field of view, range. Extrinsics: refer to Chapter 3.
+% - Lidar variants table (Mid-360, VLP-16, OS1-64, L2, L1): FOV, grid, range,
+%   noise, 2-beam detection ranges per buoy class, share of beams hitting
+%   the boat itself. Needed for the lidar comparison in Chapter 6.
+% - Limitations of Gazebo's own sensors and the workarounds: NavSat noise
+%   applied in degrees, no dual-antenna heading sensor, perfect IMU
+%   orientation, lidar cannot see the water, IMU rate vs physics step
+%   (200 Hz on 4 ms steps skipped every 4th step -> heading drift; fixed by
+%   moving to 250 Hz). These motivate the separate error layer below.
 
-\section{Ground Truth and Data Recording}
+\section{Sensor Error Models}
+\label{sec:simulation-environment-sensor-errors}
+% TODO:
+% - Design: Gazebo publishes clean data, the corruptor publishes realistic
+%   data on /asv/sensors/...; the filter never reads clean or ground-truth
+%   topics.
+% - IMU: white noise sigma = eta/sqrt(dt) from the noise density, turn-on
+%   bias, time-varying bias.
+% - GNSS position: fix modes (RTK fixed, RTK float, standalone, outage),
+%   slow correlated error, antenna lever arm.
+% - Dual-antenna heading and GNSS velocity.
+% - Lidar: range noise along each ray; what is not modelled (angular noise,
+%   dropout, intensity).
+% - One seeded random stream per noise source -> reproducible runs.
+% - Verification: check_corruptor.py (residuals zero-mean with the
+%   configured sigma, message counts, mode schedule).
+
+\section{Simulated Buoy Detector}
+\label{sec:simulation-environment-detector}
+% TODO:
+% - Stand-in for the camera (and, before the lidar detector, the lidar):
+%   range and bearing from ground truth, limited by each buoy class's lidar
+%   range (2-beam limit).
+% - Colour only inside a camera's FOV and range, otherwise UNKNOWN.
+% - Configurable noise, misses, false alarms, colour confusion, centroid bias.
+% - Scan timing (10 Hz, ground-truth pose at the scan stamp).
+% - Coordinate with Chapter 5: if "Camera-Based Classification" stays there,
+%   say that the cameras are replaced by this detector.
+
+\section{Vehicle Guidance for Experiments}
+\label{sec:simulation-environment-guidance}
+% TODO:
+% - Control is out of scope, but the experiments need repeatable
+%   trajectories.
+% - Waypoint follower (drives on ground truth on purpose) and maneuver
+%   player; routes used (task1_route, lidar_route).
+% - State clearly that these are test tools, not contributions.
+
+\section{Ground Truth, Timing and Data Recording}
 \label{sec:simulation-environment-ground-truth}
-% TODO: Ground truth extraction and data recording setup
+% TODO:
+% - Ground truth: 50 Hz odometry and the true buoy map. Caveat: Gazebo
+%   smooths the twist over 10 samples; ground truth is interpolated to each
+%   estimate's stamp.
+% - Time rules: use_sim_time everywhere, header.stamp is the only measure of
+%   when something was taken, bags recorded with --use-sim-time.
+% - Recording profiles (nav, nav_lidar, perception) with data rates; rate
+%   checks (check_bag_rates.py).
+% - Record-then-replay workflow (slam_replay, run folder): one recorded
+%   trajectory, many noise seeds -> makes the Chapter 6 statistics feasible.
 
-\section{Environmental Conditions}
+\section{Environmental Conditions and Noise Profiles}
 \label{sec:simulation-environment-conditions}
-% TODO: Waves, noise levels
+% TODO:
+% - Waves: VRX wavefield parameters (default gain 0.1, period 4 s,
+%   steepness 0) and the levels tested; sheltered lake.
+% - Noise profiles in noise_profiles/: nominal, white_only, standalone_only,
+%   rtk_float_only, slow_gnss_*, mode_check; GNSS outage schedules.
+% - Name these here so Chapter 6 (sensitivity analysis) can refer to them.
+
+\section{Limitations of the Simulation}
+\label{sec:simulation-environment-limitations}
+% TODO:
+% - No wind or current, no spray or water returns in the lidar, no camera
+%   image realism, idealised time synchronisation.
+% - What this means for transferring the results to the real boat.
