@@ -16,8 +16,9 @@
 \section{Toolchain}
 \label{sec:simulation-environment-toolchain}
 
-The simulation runs in Gazebo Harmonic (gz-sim~8), and all other software
-runs in ROS~2 Jazzy~\cite{macenski2022ros2}. Gazebo simulates the physics of
+The simulation runs in Gazebo Harmonic (gz-sim~8)~\cite{koenig2004design}, and
+all other software runs in ROS~2 Jazzy~\cite{macenski2022ros2}; the exact
+versions are listed in Table~\ref{tab:software-versions}. Gazebo simulates the physics of
 the boat and the water, the course elements and the sensors. ROS~2 is the
 middleware that connects the rest of the system: the sensor error models, the
 simulated buoy detector, the filter and the tools that drive the boat and
@@ -30,8 +31,11 @@ The water and the vessel dynamics come from the Virtual RobotX (VRX)
 simulation environment~\cite{bingham2019toward,osrf_vrx}, which was built for
 ASV competitions. VRX provides the wave field, the buoyancy and hydrodynamic
 plugins that move the boat, and the visual water surface. The thrusters use
-Gazebo's own thruster plugin. The RoboBoat course elements and the boat model
-itself were built for this work; they are described in
+Gazebo's own thruster plugin. The VRX boat and course models are not used:
+the boat model and the RoboBoat 2026 course elements were built for this work,
+the latter by a script that places the buoys and markers with the dimensions
+given in the RoboBoat 2026 handbook~\cite{robonation2025roboboat}. Both are
+described in
 Sections~\ref{sec:simulation-environment-world}
 and~\ref{sec:simulation-environment-vehicle-sensors}.
 
@@ -39,7 +43,8 @@ Gazebo advances the physics in fixed steps of 4~ms. Every node runs on the
 simulation clock published by Gazebo rather than on the computer's clock, so
 the results do not depend on how fast the computer runs the simulation. This
 matters because the simulation does not run in real time: without a display,
-the measured real-time factor was about 0.85.
+the measured real-time factor was about 0.85 (30~s of simulation took 35.4~s
+on the computer used, with no other load).
 
 The software is split into ROS~2 packages, listed in
 Table~\ref{tab:simulation-environment-packages}. The mathematics of the sensor
@@ -77,28 +82,18 @@ a different LiDAR, the wave conditions or a different course, needs a new
 recording. The recording and replay workflow is described in
 Section~\ref{sec:simulation-environment-ground-truth}.
 
-The whole toolchain runs in a Docker container built on the official ROS~2
-Jazzy image, with Gazebo Harmonic and the other dependencies installed from
-the ROS~2 package repository. Unlike a virtual machine, a container shares the
+The whole toolchain runs in a Docker container~\cite{merkel2014docker} built
+on the official ROS~2 Jazzy image, with Gazebo Harmonic and the other
+dependencies installed from the ROS~2 package repository. Unlike a virtual machine, a container shares the
 host's operating system kernel, but it has its own set of installed software.
-The container fixes the ROS~2 distribution and the Gazebo release, so the
-experiments can be repeated on another computer with the same software. It
+The container fixes the operating system, the ROS~2 distribution and the
+Gazebo release, so the experiments can be repeated on another computer with
+the same software. The packages are installed at the versions current when
+the image is built, so the versions used in this work are recorded in
+Table~\ref{tab:software-versions}, together with the VRX revision. The container
 does not make the runs deterministic: the random sensor errors are made
 repeatable by fixed random seeds
 (Section~\ref{sec:simulation-environment-sensor-errors}).
-% REVIEW:
-% - RTF 0.848 is from design.md 14 (headless, 30 s run); 0.93 was measured
-%   with the lidar variants (M5.0a). Pick one and say how it was measured,
-%   or drop the number.
-% - "built for this work": the rb26_* course models are in asv_sim (RoboBoat
-%   2026 handbook). VRX also ships roboboat01/02 boats and an nbpark world,
-%   which are not used. Confirm, and cite the handbook for the dimensions.
-% - The image is not pinned to exact package versions (FROM ros:jazzy-ros-base,
-%   apt without versions). Either pin the image digest and the VRX commit
-%   (7609d1bd, branch jazzy) and say so, or keep the wording as is.
-% - Cite Gazebo and Docker if the template's style expects software citations
-%   (gazebo_sensors_harmonic exists in the bib; no Docker entry yet).
-
 
 \section{World and Course Layout}
 \label{sec:simulation-environment-world}

@@ -3,3 +3,28 @@
 \label{chap:software}
 %----------------------------------------------------------------------------
 % TODO: Repository overview
+
+\section{Software Versions}
+\label{sec:software-versions}
+
+Table~\ref{tab:software-versions} lists the versions of the main software
+used for all experiments. They were read from the Docker image used in this
+work, built on 28 September 2026.
+
+\begin{table}[ht]
+  \centering
+  \caption{Versions of the main software in the Docker image.}
+  \label{tab:software-versions}
+  \begin{tabular}{ll}
+    \hline
+    Component & Version \\
+    \hline
+    Operating system (container)       & Ubuntu 24.04.5 LTS \\
+    ROS~2                              & Jazzy (\texttt{ros-base} 0.11.0, \texttt{rclcpp} 28.1.22) \\
+    Gazebo                             & Harmonic: gz-sim 8.15.0, gz-sensors 8.2.2 \\
+    \texttt{ros\_gz} bridge            & 1.0.24 \\
+    VRX                                & branch \texttt{jazzy}, commit \texttt{7609d1bd} (26 January 2026) \\
+    Docker (host)                      & 29.9.2 \\
+    \hline
+  \end{tabular}
+\end{table}
