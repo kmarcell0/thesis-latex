@@ -15,33 +15,89 @@
 
 \section{Toolchain}
 \label{sec:simulation-environment-toolchain}
-% TODO:
-% - ROS 2, Gazebo (gz-sim 8), VRX, ros_gz_bridge; give the exact versions used.
-% - Docker container; workspace packages (asv_core, asv_sim, asv_sensor_sim,
-%   asv_eval, asv_msgs, asv_slam) and what each one does.
-% - asv_core has no ROS dependency, so the same code runs live and in replay.
-% - Simulation time everywhere, 4 ms physics step, measured real-time factor.
 
-The simulation is done in Gazebo <<versionNum>> and ROS 2 <<versionNum>>. Gazebo
-handles the simulation of sensors, the environment and boat model, while ROS 2
-is the sensor data and actuators, it handles sensor evaulation, and calculations.
-The ros\_gz\_bridge handles the communication between Gazebo and the ROS 2 code.
-Sensor data and ground truth are published via topics from Gazebo. Asv\_core
-has all the maths for the model, it has no ROS 2 dependency for standalone testing.
-Gazebo's simulation time step is 4~ms.
-Furthermore the same code can run live and when assessing pre-recorded sensor data.
-pre-recording of sensor data speeds up the testing of multiple noise levels.
-Separate sensor configurations need separate runs of Gazebo, to collect the sensor
-data. The collected sensor data gets saved in a ROS bag, for replay.
+The simulation runs in Gazebo Harmonic (gz-sim~8), and all other software
+runs in ROS~2 Jazzy~\cite{macenski2022ros2}. Gazebo simulates the physics of
+the boat and the water, the course elements and the sensors. ROS~2 is the
+middleware that connects the rest of the system: the sensor error models, the
+simulated buoy detector, the filter and the tools that drive the boat and
+record data each run as separate nodes, which exchange messages over topics.
+The \texttt{ros\_gz\_bridge} translates between the two: it publishes the
+sensor data, the ground-truth odometry and the simulation clock from Gazebo as
+ROS~2 topics, and passes the thruster commands from ROS~2 to Gazebo.
 
-The simulation utalizes the Virtual RobotX (VRX) simultaion environment, which makes it
-easier to simulate ASV's, it gives bouy, environment, and boat models. It also
-includes Roboboat courses, and task specific elements.
+The water and the vessel dynamics come from the Virtual RobotX (VRX)
+simulation environment~\cite{bingham2019toward,osrf_vrx}, which was built for
+ASV competitions. VRX provides the wave field, the buoyancy and hydrodynamic
+plugins that move the boat, and the visual water surface. The thrusters use
+Gazebo's own thruster plugin. The RoboBoat course elements and the boat model
+itself were built for this work; they are described in
+Sections~\ref{sec:simulation-environment-world}
+and~\ref{sec:simulation-environment-vehicle-sensors}.
 
-As with any project, it's good practice to pin the versions of the dependencies,
-this is done with Docker. Docker makes a virtual machine for the project with only
-the specified programs at their specified versions installed. Docker makes the
-project be reproducible, and deterministic.
+Gazebo advances the physics in fixed steps of 4~ms. Every node runs on the
+simulation clock published by Gazebo rather than on the computer's clock, so
+the results do not depend on how fast the computer runs the simulation. This
+matters because the simulation does not run in real time: without a display,
+the measured real-time factor was about 0.85.
+
+The software is split into ROS~2 packages, listed in
+Table~\ref{tab:simulation-environment-packages}. The mathematics of the sensor
+error models, the simulated detector and the filter is in \texttt{asv\_core},
+which does not depend on ROS~2. It can therefore be unit tested on its own,
+and the same code is used both by the nodes that run alongside Gazebo and by
+the offline replay tool.
+
+\begin{table}[ht]
+  \centering
+  \caption{ROS~2 packages of the simulation and the estimator.}
+  \label{tab:simulation-environment-packages}
+  \begin{tabular}{lp{10cm}}
+    \hline
+    Package & Contents \\
+    \hline
+    \texttt{asv\_core}       & ROS-free mathematics: angle and geodesy helpers, sensor error models, simulated detector, EKF-SLAM \\
+    \texttt{asv\_msgs}       & message types: buoy detections, landmarks, GNSS heading and status \\
+    \texttt{asv\_sim}        & Gazebo models and worlds, bridge configuration, launch files, live nodes \\
+    \texttt{asv\_sensor\_sim} & conversion between ROS~2 messages and the error models and detector of \texttt{asv\_core} \\
+    \texttt{asv\_slam}       & filter configuration and the replay tool \\
+    \texttt{asv\_eval}       & evaluation of the replayed runs: localization and map error, NEES, NIS \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Running Gazebo is the slowest part of an experiment, so the experiments are
+split into two stages. First, the boat is driven through the course in Gazebo,
+and the clean sensor data and the ground truth are recorded into a ROS bag.
+Then the replay tool reads the bag, adds the sensor errors, runs the simulated
+detector and the filter, and writes the results for the evaluation. The same
+recording can thus be replayed with many noise levels and random seeds without
+running Gazebo again. Only a change that alters the clean data itself, such as
+a different LiDAR, the wave conditions or a different course, needs a new
+recording. The recording and replay workflow is described in
+Section~\ref{sec:simulation-environment-ground-truth}.
+
+The whole toolchain runs in a Docker container built on the official ROS~2
+Jazzy image, with Gazebo Harmonic and the other dependencies installed from
+the ROS~2 package repository. Unlike a virtual machine, a container shares the
+host's operating system kernel, but it has its own set of installed software.
+The container fixes the ROS~2 distribution and the Gazebo release, so the
+experiments can be repeated on another computer with the same software. It
+does not make the runs deterministic: the random sensor errors are made
+repeatable by fixed random seeds
+(Section~\ref{sec:simulation-environment-sensor-errors}).
+% REVIEW:
+% - RTF 0.848 is from design.md 14 (headless, 30 s run); 0.93 was measured
+%   with the lidar variants (M5.0a). Pick one and say how it was measured,
+%   or drop the number.
+% - "built for this work": the rb26_* course models are in asv_sim (RoboBoat
+%   2026 handbook). VRX also ships roboboat01/02 boats and an nbpark world,
+%   which are not used. Confirm, and cite the handbook for the dimensions.
+% - The image is not pinned to exact package versions (FROM ros:jazzy-ros-base,
+%   apt without versions). Either pin the image digest and the VRX commit
+%   (7609d1bd, branch jazzy) and say so, or keep the wording as is.
+% - Cite Gazebo and Docker if the template's style expects software citations
+%   (gazebo_sensors_harmonic exists in the bib; no Docker entry yet).
 
 
 \section{World and Course Layout}
