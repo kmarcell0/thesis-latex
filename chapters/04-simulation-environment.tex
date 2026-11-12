@@ -17,8 +17,7 @@
 \label{sec:simulation-environment-toolchain}
 
 The simulation runs in Gazebo Harmonic (gz-sim~8)~\cite{koenig2004design}, and
-all other software runs in ROS~2 Jazzy~\cite{macenski2022ros2}; the exact
-versions are listed in Table~\ref{tab:software-versions}. Gazebo simulates the physics of
+all other software runs in ROS~2 Jazzy~\cite{macenski2022ros2}. Gazebo simulates the physics of
 the boat and the water, the course elements and the sensors. ROS~2 is the
 middleware that connects the rest of the system: the sensor error models, the
 simulated buoy detector, the filter and the tools that drive the boat and
@@ -39,20 +38,16 @@ described in
 Sections~\ref{sec:simulation-environment-world}
 and~\ref{sec:simulation-environment-vehicle-sensors}.
 
-Gazebo advances the physics in fixed steps of 4~ms. Every node runs on the
-simulation clock published by Gazebo rather than on the computer's clock, so
-the results do not depend on how fast the computer runs the simulation. This
-matters because the simulation does not run in real time: without a display,
-the measured real-time factor was about 0.85 (30~s of simulation took 35.4~s
-on the computer used, with no other load).
+Gazebo advances the physics in fixed steps of 4~ms. The simulation does not
+run in real time: without a display, the measured real-time factor was about
+0.85 (30~s of simulation took 35.4~s on the computer used, with no other
+load). Every node therefore runs on the simulation clock published by Gazebo
+(Section~\ref{sec:simulation-environment-time}).
 
 The software is split into ROS~2 packages, listed in
 Table~\ref{tab:simulation-environment-packages}. The mathematics of the sensor
 error models, the simulated detector and the filter is in \texttt{asv\_core},
-which does 
-not depend on ROS~2. It can therefore be unit tested on its own,
-and the same code is used both by the nodes that run alongside Gazebo and by
-the offline replay tool.
+which does not depend on ROS~2, so it can be unit tested on its own.
 
 \begin{table}[ht]
   \centering
@@ -72,29 +67,19 @@ the offline replay tool.
   \end{tabular}
 \end{table}
 
-Running Gazebo is the slowest part of an experiment, so the experiments are
-split into two stages. First, the boat is driven through the course in Gazebo,
-and the clean sensor data and the ground truth are recorded into a ROS bag.
-Then the replay tool reads the bag, adds the sensor errors, runs the simulated
-detector and the filter, and writes the results for the evaluation. The same
-recording can thus be replayed with many noise levels and random seeds without
-running Gazebo again. Only a change that alters the clean data itself, such as
-a different LiDAR, the wave conditions or a different course, needs a new
-recording. The recording and replay workflow is described in
-Section~\ref{sec:simulation-environment-ground-truth}.
+Running Gazebo is the slowest part of an experiment, so every experiment is
+split into two stages: the boat is first driven through the course in Gazebo
+while the clean sensor data and the ground truth are recorded, and the
+recording is then replayed offline with the sensor errors, the detector and
+the filter (Section~\ref{sec:simulation-environment-replay}).
 
 The whole toolchain runs in a Docker container~\cite{merkel2014docker} built
-on the official ROS~2 Jazzy image, with Gazebo Harmonic and the other
-dependencies installed from the ROS~2 package repository. Unlike a virtual machine, a container shares the
-host's operating system kernel, but it has its own set of installed software.
-The container fixes the operating system, the ROS~2 distribution and the
-Gazebo release, so the experiments can be repeated on another computer with
-the same software. The packages are installed at the versions current when
-the image is built, so the versions used in this work are recorded in
-Table~\ref{tab:software-versions}, together with the VRX revision. The container
-does not make the runs deterministic: the random sensor errors are made
-repeatable by fixed random seeds
-(Section~\ref{sec:simulation-environment-sensor-errors}).
+on the official ROS~2 Jazzy image. The container fixes the operating system,
+the ROS~2 distribution and the Gazebo release, so the experiments can be
+repeated on another computer with the same software. As the packages are
+installed at the versions current when the image is built, the versions used
+in this work are recorded in Table~\ref{tab:software-versions}, together with
+the VRX revision.
 
 \break
 
@@ -102,8 +87,8 @@ repeatable by fixed random seeds
 \label{sec:simulation-environment-world}
 Two courses were built for validating the SLAM system, \texttt{big} and
 \texttt{mixed}, shown in Figure~\ref{fig:courses}.
-Both share the same layout, which is built around a rectangular loop of
-36~m $\times$ 16~m that the ASV drives around twice. The \texttt{big} course
+Both share the same layout, built around the route of the ASV
+(Section~\ref{sec:simulation-environment-guidance}). The \texttt{big} course
 contains only the larger buoys: 13 Polyform A-2 buoys, 10 Sur-Mark buoys and
 7 indicator buoys. The \texttt{mixed} course is the \texttt{big} course with
 20 additional small Polyform A-0 buoys. The sizes of the buoy classes are
@@ -148,11 +133,8 @@ together, 0.8 to 4.0~m apart, while every other pair of large buoys is at least
 next to larger ones. The positions were randomly perturbed from a regular grid,
 so that the buoys do not stand in straight rows.
 
-The buoys are red, green, black or yellow. The colour is used in the data
-association: a detection can only be associated with a landmark of the same
-colour, or with any landmark when its colour is unknown
-(Section~\ref{sec:system-design-data-association}). All buoys are static,
-in line with the static landmark assumption
+The colours of the buoys are used by the data association
+(Section~\ref{sec:system-design-data-association}), and all buoys are static
 (Section~\ref{sec:assumption-static-landmarks}).
 
 The simulated GNSS receivers need a geographic reference point, which maps the
@@ -265,15 +247,11 @@ run. Some of the noise models are also not suitable: the GNSS horizontal noise
 is applied in degrees instead of metres~\cite{gzsensors325}, the IMU's
 orientation output has no noise at all, and there is no dual-antenna heading
 sensor. Gazebo's own sensor noise is therefore switched off: Gazebo only
-produces clean data, and the sensor errors are added afterwards by a separate
-node (Section~\ref{sec:simulation-environment-sensor-errors}). This also makes
-it possible to replay the same recording with many noise levels.
-
-The simulated LiDAR does not see the water surface at all. Reflections from
-the water, spray and water drops on the sensor window, which scatter the
-beams of a real LiDAR on a boat, are not modelled, as Gazebo's LiDAR has no
-model for these effects. Only the range noise is added
+produces clean data, and the sensor errors are added afterwards
 (Section~\ref{sec:simulation-environment-sensor-errors}).
+
+The simulated LiDAR does not see the water surface at all: reflections from
+the water, spray and water drops on the sensor window are not modelled.
 
 A sensor in Gazebo can only take a sample at the end of a physics step, which
 is 4~ms long (250~Hz). The IMU was first simulated at 200~Hz, the rate of the
@@ -287,11 +265,9 @@ therefore simulated at 250~Hz, one sample per physics step.
 \section{Sensor Error Models}
 \label{sec:simulation-environment-sensor-errors}
 
-As mentioned in Section~\ref{sec:simulation-environment-vehicle-sensors},
-Gazebo only publishes clean sensor data. It is the job of the corruptor node to
-make these clean measurements realistic, by adding noise, biases and changes of
-the GNSS receiver mode. The filter can never access the clean data or the
-ground truth, only the corrupted measurements. The error models below follow
+The corruptor turns the clean data of Gazebo into realistic measurements, by
+adding noise, biases and changes of the GNSS receiver mode. The filter only
+ever receives these corrupted measurements. The error models below follow
 the datasheets of the sensors in Table~\ref{tab:simulation-environment-sensors}
 where these give a value; the remaining values are estimates. The corruptor
 publishes the true value of every error that it adds, such as the IMU biases or
@@ -308,9 +284,7 @@ time step $\Delta t$ between two measurements,
 \end{equation}
 where $T_c$ is the correlation time and $\sigma_{ss}$ the steady-state standard
 deviation. The first value $b_0$ is drawn from $\mathcal{N}(0, \sigma_{ss}^2)$,
-so the process is stationary from the first sample. The time step is always
-computed from the time stamps of the messages, not from the nominal rate of
-the sensor.
+so the process is stationary from the first sample.
 
 The filter does not model all of these errors: the slowly varying GNSS error,
 for example, is not part of its state. This mismatch is deliberate, as a real
@@ -447,24 +421,14 @@ measurements of the real hardware.
 
 \section{Vehicle Guidance for Experiments}
 \label{sec:simulation-environment-guidance}
-Control and route planning are outside the scope of this thesis. The ASV
-still has to move through the course, however, so that its sensors see the
-buoys from different ranges and directions. If the boat were steered by its own
-estimated position, every sensor setup would produce a slightly different
-trajectory: a less accurate LiDAR would give a less accurate position, and the
-boat would drive a different path. The difference between two runs would then
-mix the effect of the sensors with the effect of the changed path, and the
-sensor setups could not be compared fairly.
-
-The boat is therefore steered on the ground-truth odometry of Gazebo, on
-purpose. Since the guidance never sees the estimate, the trajectory does not
-depend on the sensors or on the filter, and every sensor setup is tested on the
-same path. Moreover, as the sensor errors are only added later, in the replay
-(Section~\ref{sec:simulation-environment-toolchain}), a single recorded run can
-serve every noise level and random seed. The boat is moved by its thrusters
-and not by setting its pose directly, so its motion, including the roll and
-pitch in the waves, stays physically consistent, and the LiDAR scans are taken
-from a moving, rocking platform as on the real boat.
+Control and route planning are outside the scope of this thesis, but the ASV
+still has to move through the course. If it were steered by its own estimate,
+every sensor setup would drive a slightly different path, and the effect of
+the sensors could not be separated from the effect of the path. The boat is
+therefore steered on the ground-truth odometry, on purpose, so the trajectory
+is independent of the sensors and the filter. It is moved by its thrusters
+rather than by setting its pose directly, so its motion, including the roll
+and pitch in the waves, stays physically consistent.
 
 \subsection{Waypoint Follower}
 
@@ -474,12 +438,10 @@ guidance~\cite{fossen2021handbook}: on the current segment, the boat steers
 towards a point that lies a fixed lookahead distance $\Delta$ ahead of its
 projection onto the segment. The follower moves on to the next segment when the
 boat is within the switching radius $R_\mathrm{switch}$ of the end waypoint.
-The desired heading is tracked by a PD controller that turns the thrusters, and
-the speed by a PI controller on the thrust; for large heading errors, such as
-at the start, the boat first turns in place by differential thrust. The
-follower runs at 20~Hz, and stops the boat when the route is finished, when the
-odometry stops arriving or when the run takes too long. Its main parameters
-are listed in Table~\ref{tab:simulation-environment-follower}.
+The heading is tracked by a PD controller that turns the thrusters, and the
+speed by a PI controller on the thrust; for large heading errors the boat
+first turns in place by differential thrust. The main parameters are listed in
+Table~\ref{tab:simulation-environment-follower}.
 
 \begin{table}[!htb]
   \centering
@@ -500,14 +462,12 @@ are listed in Table~\ref{tab:simulation-environment-follower}.
   \end{tabular}
 \end{table}
 
-On both LiDAR courses the same route is used, shown in
-Figure~\ref{fig:courses}. From the spawn point the boat drives east to
-$(12, 0)$~m, then goes twice counter-clockwise around the 36~m $\times$ 16~m
-rectangle, and returns to $(12, 0)$~m. At 1.0~m/s the boat overshot the
-square corners by up to 1.5~m, which brought it within a few centimetres of a
-buoy on the \texttt{mixed} course, so each corner is cut at $45^\circ$, 3~m
-from the corner on both legs. One lap is about 97~m long, and the whole route
-about 206~m.
+Both courses use the same route, shown in Figure~\ref{fig:courses}. From the
+spawn point the boat drives east to $(12, 0)$~m, goes twice counter-clockwise
+around a 36~m $\times$ 16~m rectangle, and returns to $(12, 0)$~m, about 206~m
+in total. The corners are cut at $45^\circ$, 3~m from the corner on both legs,
+as the boat overshot the square corners by up to 1.5~m and came within a few
+centimetres of a buoy.
 
 \subsection{Maneuver Player}
 
@@ -516,71 +476,53 @@ route, for example to check the IMU and GNSS part of the filter without any
 buoys. For these, a maneuver player sends a fixed sequence of thruster commands,
 each held for a set time, without any feedback. Three maneuvers are defined: a
 straight run, a zigzag with alternating steering steps, and a turn in place
-followed by circles of about 20~m diameter in open water. As the commands are
-fixed, the motion is the same in every run with the same wave conditions.
+followed by circles of about 20~m diameter in open water.
 
-Both tools are test equipment only and are not contributions of this thesis.
-They rely on the ground truth, which does not exist on the real boat, so
-they cannot be used there. Autonomous guidance and control of the real ASV,
-which would steer on the estimate of the filter, is a separate problem.
+Both tools are test equipment only, not contributions of this thesis. They
+rely on the ground truth, so they cannot be used on the real boat.
 
 \section{Ground Truth, Timing and Data Recording}
 \label{sec:simulation-environment-ground-truth}
 
 \subsection{Ground Truth}
 
-The main advantage of a simulation is that the true state of everything is
-known. Gazebo publishes the true pose of the boat as odometry at 50~Hz: its
-position and orientation in the world frame, and its velocity in the body
-frame. The true positions and colours of all buoys are published once, at the
-start of the run, as the true map. Together with the true errors published by
-the corruptor (Section~\ref{sec:simulation-environment-sensor-errors}), these
-are the reference against which the filter's estimates are evaluated. The
-filter itself never reads any of them.
+Gazebo publishes the true pose of the boat as odometry at 50~Hz, and the true
+positions and colours of all buoys once, as the true map. Together with the
+true errors published by the corruptor
+(Section~\ref{sec:simulation-environment-sensor-errors}), these are the
+reference for the evaluation; the filter never reads them.
 
-Two details matter when the ground truth is compared with the estimates.
-First, the estimates are not produced at the instants of the ground-truth
-samples, so the true pose is interpolated to the timestamp of every estimate:
-linearly for the position, and along the shorter way round for the heading.
-Taking the nearest sample instead could be up to 10~ms off, which at 2~m/s is
-about 2~cm, more than the noise of the RTK position. Second, Gazebo smooths the
-velocity of the odometry over 10 samples. This is good enough as feedback for
-the waypoint follower, but not as the true velocity; where the evaluation needs
-the true velocity, it is computed from differences of the true positions.
+As the estimates do not fall on the ground-truth samples, the true pose is
+interpolated to the timestamp of every estimate: linearly for the position,
+and the shorter way round for the heading. Taking the nearest sample instead
+could be up to 10~ms off, about 2~cm at 2~m/s, which is more than the RTK
+noise. The velocity in the odometry is smoothed by Gazebo over 10 samples, so
+where the evaluation needs the true velocity, it is computed from differences
+of the true positions.
 
 \subsection{Time}
+\label{sec:simulation-environment-time}
 
-Every node runs on the simulation clock, as described in
-Section~\ref{sec:simulation-environment-toolchain}, and a few rules make sure
-that this holds everywhere. All timers run on the simulation clock, never on
-the computer's clock. The time at which a measurement was taken is given only
-by the timestamp in its header, never by the time it arrived at a node. The
-corruptor keeps the timestamp of each clean message, and every time step, such
-as that of a Gauss--Markov process, is computed from the timestamps. The ROS
-bags are also recorded with the simulation time, so a recording holds the same
-times as the live run did.
-
-As the timestamps, and not the order of arrival, decide when a measurement was
-taken, the filter can sort the measurements before processing them. This is
-done by the measurement queue described in Section~\ref{sec:assumption-time}.
-When two measurements have exactly the same timestamp, each sensor has a fixed
-rank that decides the order: the inputs of the prediction, the IMU and the
-GNSS velocity, come before the updates, the GNSS fix, the heading and the buoy
-detections.
+All nodes and timers run on the simulation clock, never on the computer's
+clock, so the results do not depend on how fast the simulation runs. The time
+of a measurement is given only by the timestamp in its header, not by when it
+arrives at a node. The corruptor keeps the timestamp of each clean message,
+every time step, such as that of a Gauss--Markov process, is computed from
+the timestamps rather than from the nominal rate, and the recordings are also
+made in simulation time. The filter sorts the measurements by timestamp in its
+measurement queue (Section~\ref{sec:assumption-time}); measurements with equal
+timestamps are ordered by a fixed rank per sensor, with the inputs of the
+prediction (IMU, GNSS velocity) before the updates (GNSS fix, heading, buoy
+detections).
 
 \subsection{Data Recording}
 
-The clean data is recorded with \texttt{ros2 bag}. Recording every topic of
-the simulation, including all camera images and the depth cloud, would produce
-more than 10~GB per minute, so only the topics needed for a given experiment
-are recorded. These are grouped into three recording profiles, each of which
-extends the previous one (Table~\ref{tab:simulation-environment-recording}).
-The \texttt{nav} profile holds everything the replay needs with the simulated
-detector: the clean IMU and GNSS data, the ground-truth odometry, the true map,
-the thruster commands and the status of the guidance. The \texttt{nav\_lidar}
-profile adds the clean LiDAR point cloud, which is needed by the LiDAR
-detector. The \texttt{perception} profile also adds the left image of the
-stereo camera, for camera-based perception.
+Recording every topic, including all camera images and the depth cloud, would
+produce more than 10~GB per minute, so only the topics an experiment needs are
+recorded, grouped into three nested recording profiles
+(Table~\ref{tab:simulation-environment-recording}): \texttt{nav} for the
+simulated detector, \texttt{nav\_lidar} for the LiDAR detector and
+\texttt{perception} for camera-based perception.
 
 \begin{table}[!htb]
   \centering
@@ -607,38 +549,27 @@ because its frames land on the 4~ms physics steps, so it runs at 15.15~Hz
 instead of the nominal 15~Hz.
 
 \subsection{Replay and Run Folders}
+\label{sec:simulation-environment-replay}
 
-As explained in Section~\ref{sec:simulation-environment-toolchain}, the
-experiments are split into a recording and a replay. The replay tool reads a
-recording in the order it was recorded, and runs the corruptor, the detector
-and the filter on it, without any ROS timing: the replay runs as fast as the
-computer allows, and the time is taken from the recording alone. The corruptor
-and the detector in the replay are the same code as the live nodes, so a replay
-and a live run with the same seed see the same noise.
+The replay tool reads a recording in its recorded order and runs the
+corruptor, the detector and the filter on it, as fast as the computer allows,
+with the time taken from the recording alone. It uses the same
+\texttt{asv\_core} code as the live nodes, so a replay and a live run with the
+same seed see the same noise. Driving the LiDAR route takes about 4~minutes in
+Gazebo, but a single recording can then be replayed with many noise profiles
+and seeds without running Gazebo again; only a change to the clean data
+itself, such as a different LiDAR, course or wave condition, needs a new
+recording. This is what makes the statistical evaluation of
+Chapter~\ref{chap:evaluation} feasible.
 
-One replay, that is one recording with one filter configuration, one noise
-profile and one seed, writes one run folder. The folder contains:
-\begin{itemize}
-  \item a manifest, with the version of the code, the recording used, the
-    command line, the seeds and the number of processed, late and dropped
-    measurements;
-  \item the filter, noise and detector settings exactly as used;
-  \item the estimated trajectory with its covariance and the interpolated
-    ground truth;
-  \item the final map with the covariance of each landmark;
-  \item every innovation with its covariance and NIS, and every detection as
-    reported by the detector.
-\end{itemize}
-The evaluation (Chapter~\ref{chap:evaluation}) reads only the run folder and
-the true map. Running the same replay twice gives byte-identical output files,
-so every result in this thesis can be reproduced from its recording and its
-run folder.
-
-This workflow is what makes the statistical evaluation feasible. Driving the
-LiDAR route once takes about 4~minutes in Gazebo, but a replay without the
-LiDAR runs much faster than real time. A single recording can therefore be
-replayed with many seeds and noise profiles, and the spread of the results
-over the seeds shows how much of a difference is due to chance.
+Each replay, that is one recording with one filter configuration, noise
+profile and seed, writes one run folder. It holds a manifest (code version,
+recording, command line, seeds, and the counts of processed, late and dropped
+measurements), the settings as used, the estimated trajectory with its
+covariance and the interpolated ground truth, the final map, and every
+innovation and detection. The evaluation reads only the run folder and the
+true map. Running the same replay twice gives byte-identical files, so every
+result can be reproduced from its recording.
 
 
 \section{Environmental Conditions and Noise Profiles}
