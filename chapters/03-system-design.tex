@@ -229,9 +229,11 @@ run is slower than real time, at a real-time factor of about 0.85, but the
 measurements and their timestamps are the same.
 
 The filter takes every time step from the timestamps, and never from the nominal rate of
-a sensor. For example, the IMU samples land on the 4~ms physics steps of the simulation,
-so their intervals repeat as 8, 4, 4 and 4~ms; this gives 200~Hz on average, but not a
-steady 5~ms.
+a sensor, as the two can differ. In the simulation, for example, a sensor can only take a
+sample at the end of a 4~ms physics step. The IMU was first simulated at 200~Hz, the rate
+of the real IMU, which gave intervals of 8, 4, 4 and 4~ms instead of a steady 5~ms. To fix
+this, the IMU rate was raised to 250~Hz, one sample per physics step
+(Section~\ref{sec:simulation-environment-vehicle-sensors}).
 
 Measurements do not always arrive in the order they were taken. The GNSS velocity, for
 example, is computed from the fixes before and after the current one, so it is sent one
