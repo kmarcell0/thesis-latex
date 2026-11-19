@@ -5,7 +5,57 @@
 
 \section{Metrics}
 \label{sec:evaluation-metrics}
-% TODO: ATE, NEES, NIS
+% TODO: ATE, NIS
+
+\subsection{Normalized Estimation Error Squared}
+\label{sec:evaluation-nees}
+
+Accuracy alone does not show whether the filter knows how accurate it is. A
+filter is consistent when its errors have zero mean and its covariance
+matches the actual size of the errors~\citep{barshalom2001estimation}. An
+overconfident filter
+(Section~\ref{sec:literature-review-probabilistic-state-estimation}) reports
+a covariance that is smaller than its errors, so it trusts its own estimate
+too much and gives too little weight to new measurements. The normalized
+estimation error squared (NEES) measures this~\citep{barshalom2001estimation,
+bailey2006consistency}.
+
+At each time step $t$ the error of the pose estimate is
+$\vect{e}_t = \vect{x}_t - \vect{\mu}_t$, where the true pose $\vect{x}_t$
+comes from the ground truth of the simulation
+(Section~\ref{sec:simulation-environment-ground-truth}) and the heading error
+is wrapped to $(-\pi, \pi]$. The error is weighted by the inverse of the
+covariance that the filter reports for it:
+\begin{equation}
+  \mathrm{NEES}_t = \vect{e}_t^\top \mat{\Sigma}_t^{-1} \vect{e}_t,
+  \label{eq:nees}
+\end{equation}
+where $\mat{\Sigma}_t$ is the pose block of the covariance. Only the pose
+($x$, $y$, $\psi$) is evaluated, so the error has $n_e = 3$ components. If the
+filter is consistent and the errors are Gaussian, $\mathrm{NEES}_t$ follows a
+$\chi^2$ distribution with $n_e$ degrees of freedom, so its mean is $n_e$. A
+larger value means that the filter is overconfident, a smaller one that it is
+underconfident.
+
+The NEES of a single run scatters strongly: even for a consistent filter, its
+95\,\% interval is 0.22--9.35. Every setting is therefore run $N_r$ times with
+different noise seeds, and the NEES is averaged over the runs at each time
+step:
+\begin{equation}
+  \mathrm{ANEES}_t = \frac{1}{N_r} \sum_{i=1}^{N_r} \mathrm{NEES}_t^{(i)}.
+  \label{eq:anees}
+\end{equation}
+For a consistent filter, $N_r \cdot \mathrm{ANEES}_t$ follows a $\chi^2$
+distribution with $N_r n_e$ degrees of freedom, which gives the 95\,\% band
+\begin{equation}
+  \left[ \frac{\chi^2_{N_r n_e}(0.025)}{N_r},\;
+         \frac{\chi^2_{N_r n_e}(0.975)}{N_r} \right].
+  \label{eq:anees-band}
+\end{equation}
+For $N_r = 50$ runs this is 2.36--3.72. As the band holds at each time step
+separately, even a perfect filter is outside it at about 5\,\% of the steps.
+The filter is therefore accepted as consistent when its ANEES is inside the
+band at about 95\,\% of the time steps, and at least 90\,\%.
 
 \section{Experimental Scenarios}
 \label{sec:evaluation-scenarios}
@@ -18,10 +68,21 @@
 \section{Filter Consistency}
 \label{sec:evaluation-consistency}
 % TODO: Filter consistency analysis
+% - Pointed to from Sensor Noise Model (Ch. 3): matched check (white_only
+%   profile, ANEES in band), and slow GNSS error in the state vs treated as
+%   white with inflated covariance (kappa_G).
 
 \section{Sensitivity Analysis}
 \label{sec:evaluation-sensitivity}
 % TODO: Noise, waves, GNSS outage
+% - Pointed to from Sensor Noise Model (Ch. 3): noise sweep at nominal, 2x
+%   and 5x (gyro white noise and bias together), filter kept at the nominal
+%   tuning, plus a matched run at 5x; expected ANEES rise (5x: about 10).
+% - Pointed to from GNSS Availability (Ch. 3): float / standalone runs and
+%   the six outages (10 / 30 / 60 s, lap 1 / lap 2); position, heading and
+%   map RMSE, error at the end of the outage, outage ANEES. Explain the
+%   outage overconfidence (LiDAR detector errors treated as white; the
+%   fake-detector check is consistent).
 
 \section{Discussion and Limitations}
 \label{sec:evaluation-discussion}

@@ -1,74 +1,317 @@
-\newcommand{\tss}{\textsuperscript}     % tss = felső index
 %----------------------------------------------------------------------------
 \chapter*{\jelolesek}\addcontentsline{toc}{chapter}{\jelolesek}
 %----------------------------------------------------------------------------
 
-A táblázatban a többször előforduló jelölések magyar és angol nyelvű elnevezése, 
-valamint a fizikai mennyiségek esetén annak mértékegysége található. Az egyes 
-mennyiségek jelölése – ahol lehetséges – megegyezik hazai és a nemzetközi 
-szakirodalomban elfogadott jelölésekkel. A ritkán alkalmazott jelölések 
-magyarázata első előfordulási helyüknél található.
+The tables list the symbols that are used more than once, with their meaning
+and, for physical quantities, their unit. Where possible, the symbols follow
+the notation of the literature, in particular that of Thrun et
+al.~\cite{thrun2005probabilistic}. Symbols used only once are explained where
+they appear.
 
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% A táblázatokat ABC rendben kell feltölteni, először mindig a kisbetűvel
-% kezdve. Ha egyazon betűjelnek több értelmezése is van, akkor mindegyiket kü-
-% lön sorban kell feltüntetni. Konstansok esetén az értéket is a táblázatba
-% kell írni.
-% Dimenzió nélküli mennyiségek mértékegysége 1 és nem: – !
-% A jelölésjegyzékben csak SI vagy SI-n kívüli engedélyezett mértékegységeket
-% szabad feltüntetni. Egy dokumentumon belül az SI és pl. az angolszász
-% mértékrendszer nem keverhető!
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Vectors are set in upright bold lowercase letters ($\vect{x}$, $\vect{\mu}$),
+matrices in upright bold uppercase letters ($\mat{A}$, $\mat{\Sigma}$), and
+scalars in italic letters ($x$, $\psi$). Dimensionless quantities have the
+unit 1; a dash marks vectors, matrices and functions whose
+unit differs from component to component.
 
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% A Jelölés oszlop alapvetően kurzív betűváltozattal szedendő, a Mértékegység
-% oszlopot álló betűkkel kell szedni. Felső indexhez használható a \tss{}
-% parancs.
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+% Source: docker-sym/docs/glossary.md (Symbols table, 2026-11). Where the
+% glossary and the chapters differ, the chapters win (e.g. Sigma instead of P
+% for the covariance, t instead of k for the time step, K_p/K_i as in Ch. 4).
+%
+% Notation decisions (2026-11-19): information vector y (not xi); noise
+% density N_d (not eta); dimensions n_x, n_u, n_z; t = filter step, k = sensor
+% sample or table bin; distance from the origin rho (Ch. 3); number of runs
+% N_r; tilde = measured or corrupted value, heading error e_psi.
+% Glossary symbols left out because they clash with Ch. 2:
+%   P (state covariance; the thesis uses \Sigma), A = df_c/dxi and
+%   G = df_c/d(inputs) (the thesis uses A_t, G_t for Thrun's matrices),
+%   R_k (discrete process noise; the thesis uses R_t).
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-\def\arraystretch{1.5}%  vertical cell padding
+% Symbol table: symbol, meaning, unit. Breaks across pages.
+\newenvironment{symboltable}{%
+  \def\arraystretch{1.3}%
+  \begin{longtable}[l]{@{}l p{0.55\textwidth} l@{}}
+    \toprule
+    Symbol & Meaning & Unit \\
+    \midrule
+    \endfirsthead
+    \toprule
+    Symbol & Meaning & Unit \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+}{%
+  \end{longtable}%
+}
 
-\subsubsection*{Latin betűk}
-\begin{center}
-    \begin{tabular}{lp{10cm}l}
-        \hline
-        Jelölés & Megnevezés, megjegyzés, érték & Mértékegység \\ 
-        \hline
-        $g$     & gravitációs gyorsulás (9.81)  & m/s\tss{2}     \\
-        $p$     & nyomás                        & bar           \\
-        $s$     & fajlagos entrópia             & J/(kg$\cdot$K)\\
-        \hline
-    \end{tabular}    
-\end{center}
+%----------------------------------------------------------------------------
+\subsubsection*{Latin letters}
+%----------------------------------------------------------------------------
+\begin{symboltable}
+  $a$, $b$ & semi-major and semi-minor axis of the WGS84 ellipsoid & m \\
+  $\vect{b}_a$ & accelerometer bias; $b_{a,x}$ forward, $b_{a,y}$ sideways
+    & m/s\textsuperscript{2} \\
+  $b_c$ & centroid range bias of buoy class $c$ & m \\
+  $b_g$ & gyroscope bias (yaw axis) & rad/s \\
+  $b_k$ & slowly varying (Gauss--Markov) error at sample $k$; $b_0$ is the
+    first value & unit of the signal \\
+  $b_r[k]$, $b_\beta[k]$ & range and bearing bias of the fake detector in
+    distance bin $k$ & m, rad \\
+  $b_w$ & half width of the boat (half hull spacing plus hull radius) & m \\
+  $c$ & switch of the centroid bias in the fake detector, $c \in \{0, 1\}$
+    & 1 \\
+  $c_j$ & clearance: shortest distance from the boat's outline to the surface
+    of buoy $j$ ($< 0$: overlap) & m \\
+  $\vect{d}$ & buoy offset, $\vect{d} = \vect{m}_j - [x, y]^\top$ & m \\
+  $d_c$ & cluster distance, $d_c(r) = \max(d_\mathrm{min}, \kappa_c\, r\,
+    \Delta\varphi_h)$, with floor $d_\mathrm{min}$ & m \\
+  $d_\mathrm{end}$ & distance left to the last waypoint, along the route
+    & m \\
+  $d_m$ & gate margin: required gap between the boat's side and a buoy & m \\
+  $d_M^2$ & squared Mahalanobis distance,
+    $d_M^2 = \vect{\nu}^\top \mat{S}^{-1} \vect{\nu}$ & 1 \\
+  $e$ & cross-track error ($> 0$: boat left of the path) & m \\
+  $e^2$, $e'^2$ & first and second eccentricity squared of the WGS84
+    ellipsoid & 1 \\
+  $e_\psi$ & heading error, $e_\psi = \operatorname{wrap}(\psi_d - \chi)$
+    & rad \\
+  $e_r$, $e_\beta$ & detection error: measured minus true range and
+    bearing & m, rad \\
+  $f_c$ & continuous motion model of the filter,
+    $\dot{\vect{\xi}} = f_c(\vect{\xi}, \text{inputs})$ & -- \\
+  $g$ & gravitational acceleration (9.80665) & m/s\textsuperscript{2} \\
+  $g(\vect{u}_t, \vect{x}_{t-1})$ & nonlinear motion model & -- \\
+  $g(\vect{\xi}, \vect{z})$ & initial position of a new landmark from a
+    detection $\vect{z} = [r, \beta]^\top$ & m \\
+  $g_c$ & colour gate of the LiDAR detector & m \\
+  $h(\vect{x}_t)$ & nonlinear measurement model & -- \\
+  $h_G$, $h_0$ & height above the WGS84 ellipsoid; of the world's reference
+    point & m \\
+  $h_\mathrm{lo}$, $h_\mathrm{hi}$ & lower and upper edge of the LiDAR
+    height band above the waterline & m \\
+  $I$ & integral of the speed error & m \\
+  $\mat{I}$ & identity matrix & 1 \\
+  $K_\psi$, $K_\omega$ & heading-control gains on the heading error and on
+    the yaw rate & 1, s \\
+  $K_p$, $K_i$ & proportional and integral gain of the speed controller
+    & 1/(m/s), 1/m \\
+  $K_s$, $K_\mathrm{spin}$ & proportional gain and ramp gain of the spin
+    assist & 1/rad \\
+  $K_\mathrm{stop}$ & gain that slows the boat near the end,
+    $u_\mathrm{cmd} \le K_\mathrm{stop}\, d_\mathrm{end}$ & 1/s \\
+  $\mat{K}_t$ & Kalman gain & -- \\
+  $\vect{l}$ & lever arm of the primary GNSS antenna in the body frame & m \\
+  $\ell_i$ & length of route segment $i$ & m \\
+  $L$ & length of the boat (hull length) & m \\
+  $L$ & fixed delay of the measurement queue & s \\
+  $m$, $m^*$ & GNSS mode; the mode recognised by the filter & 1 \\
+  $\vect{m}_j$ & position of buoy $j$ on the water plane & m \\
+  $M$ & number of particles & 1 \\
+  $n_x$, $n_u$, $n_z$ & dimension of the state, control and measurement
+    vector; $n_z$ is also the degrees of freedom of NIS & 1 \\
+  $n_e$ & number of evaluated pose components ($x$, $y$, $\psi$), the
+    degrees of freedom of NEES, $n_e = 3$ & 1 \\
+  $n_\mathrm{conf}$ & sightings needed to confirm a tentative landmark & 1 \\
+  $n_\mathrm{min}$ & fewest points of a cluster that counts as a detection
+    & 1 \\
+  $n_r$, $n_\beta$ & white range and bearing noise of the fake detector
+    & m, rad \\
+  $n_R$, $n_{RR}$ & linear and quadratic yaw drag coefficient
+    & N\,m\,s/rad, N\,m\,s\textsuperscript{2}/rad\textsuperscript{2} \\
+  $n_w$ & number of waypoints after the start, equal to the number of route
+    segments & 1 \\
+  $N$ & number of landmarks (buoys) in the map & 1 \\
+  $N_d$ & white-noise density of a sensor & e.g.\ rad/s/$\sqrt{\text{Hz}}$ \\
+  $N_r$ & number of repeated runs (seeds) per setting & 1 \\
+  $N_G$ & prime-vertical radius of curvature of the WGS84 ellipsoid & m \\
+  $o$ & gate offset: crossing point of the boat's centre on the gate line,
+    from the gate centre, $> 0$ towards the red buoy & m \\
+  $\vect{p}$ & true position of the boat & m \\
+  $\vect{p}_\mathcal{S}$, $\vect{p}_\mathcal{B}$, $\vect{p}_\mathcal{H}$
+    & a LiDAR point in the sensor, body and level frame & m \\
+  $\vect{p}_0$ & ECEF position of the world's reference point & m \\
+  $\vect{p}_\mathrm{LOS}$ & line-of-sight target point & m \\
+  $p_c$ & probability that a seen colour is swapped for another & 1 \\
+  $P_\mathrm{miss}$ & probability that a seen buoy is missed & 1 \\
+  $P_d[k]$ & detection probability of the fake detector in distance bin $k$
+    & 1 \\
+  $q$ & squared distance to a buoy, $q = \vect{d}^\top \vect{d}$
+    & m\textsuperscript{2} \\
+  $q_a$ & growth density of the velocity error during a GNSS velocity
+    outage & m\textsuperscript{2}/s\textsuperscript{3} \\
+  $q_b$ & random-walk density of the gyroscope bias
+    & rad\textsuperscript{2}/s\textsuperscript{3} \\
+  $\mat{Q}_t$ & measurement noise covariance & -- \\
+  $\mat{Q}_c$ & detection noise covariance of buoy class $c$,
+    $\operatorname{diag}(\sigma_{r,c}^2, \sigma_{\beta,c}^2)$ & -- \\
+  $r$ & range to a buoy & m \\
+  $r_b$, $r_{b,j}$ & buoy radius (of buoy $j$): the largest horizontal radius
+    of the body & m \\
+  $\mat{R}_t$ & motion (process) noise covariance & -- \\
+  $\mat{R}_c$ & continuous process noise density of the filter & -- \\
+  $\mat{R}_x$, $\mat{R}_y$ & elementary rotations about the $x$ and $y$
+    axis & 1 \\
+  $\mat{R}_{\mathcal{B}\mathcal{S}}$ & rotation from the sensor frame to the
+    body frame & 1 \\
+  $R_E$ & radius of the Earth ($\approx 6371$~km) & m \\
+  $R_\mathrm{switch}$ & switch distance to the next route segment & m \\
+  $s$ & along-track progress on the current segment & m \\
+  $\mat{S}$ & innovation covariance,
+    $\mat{S} = \mat{H}\bar{\mat{\Sigma}}\mat{H}^\top + \mat{Q}$ & -- \\
+  $\vect{t}_{\mathcal{B}\mathcal{S}}$ & position of the sensor in the body
+    frame & m \\
+  $t_0$ & start time of the filter & s \\
+  $t_\mathrm{drop}$ & a tentative landmark not seen for longer is removed
+    & s \\
+  $T_c$ & correlation time of a Gauss--Markov error & s \\
+  $T_\mathrm{ff}$ & feedforward thrust that holds a speed against the drag
+    & N \\
+  $T_G$ & GNSS epoch (0.1~s) & s \\
+  $T_L$, $T_R$ & left and right thrust & N \\
+  $u$, $v$ & surge and sway speed (forward and sideways, body frame) & m/s \\
+  $u_\mathrm{cmd}$, $u_\mathrm{ref}$ & commanded forward speed and the
+    segment's speed & m/s \\
+  $u_\mathrm{min}$ & low-speed guard of the course & m/s \\
+  $\vect{u}_t$ & control input & -- \\
+  $\vect{v}_A$ & GNSS velocity of the primary antenna, $[v_E, v_N]^\top$
+    & m/s \\
+  $w$ & watermark of the measurement queue, $w = \text{now} - L$ & s \\
+  $w_b$ & driving noise of the gyroscope-bias random walk
+    & rad/s/$\sqrt{\text{s}}$ \\
+  $w_g$ & gate width: distance between a gate's red and green buoy & m \\
+  $w_k$ & standard normal sample, $w_k \sim \mathcal{N}(0, 1)$ & 1 \\
+  $W_i$ & waypoint $i$ of the route ($W_0$: start) & m \\
+  $x$, $y$ & position of the boat, east and north & m \\
+  $\vect{x}_t$ & state at time step $t$ & -- \\
+  $\vect{y}$ & information vector, $\vect{y} = \mat{\Sigma}^{-1}
+    \vect{\mu}$ & -- \\
+  $X_u$, $X_{uu}$ & linear and quadratic surge drag coefficient
+    & N\,s/m, N\,s\textsuperscript{2}/m\textsuperscript{2} \\
+  $z$ & vertical axis (heave) & m \\
+  $z_w$ & height of the waterline in the body frame & m \\
+  $\vect{z}_t$ & measurement & -- \\
+\end{symboltable}
 
+%----------------------------------------------------------------------------
+\subsubsection*{Greek letters}
+%----------------------------------------------------------------------------
+\begin{symboltable}
+  $\alpha$ & GNSS azimuth of the bow, clockwise from north,
+    $\psi = \pi/2 - \alpha$ & rad \\
+  $\beta$ & bearing to a buoy, counter-clockwise from the bow & rad \\
+  $\beta_G$ & slowly varying (Gauss--Markov) part of the GNSS position error,
+    per ENU axis & m \\
+  $\hat{\vect{\beta}}_G$ & the filter's estimate of $\beta_G$,
+    $[\beta_E, \beta_N]^\top$ & m \\
+  $\gamma_a$, $\gamma_\mathrm{new}$ & association gate and new-landmark
+    threshold on $d_M^2$ & 1 \\
+  $\gamma_i$ & direction of route segment $i$, counter-clockwise from east
+    & rad \\
+  $\delta$ & pod (steering) angle, $> 0$ turns the boat right & rad \\
+  $\Delta$ & lookahead distance of the line-of-sight guidance & m \\
+  $\Delta h$ & drop of the Earth's surface below the world plane & m \\
+  $\Delta t$ & time step & s \\
+  $\Delta\varphi_h$ & angle between two LiDAR columns & rad \\
+  $\varepsilon_G$ & GNSS position error added by the corruptor,
+    $\varepsilon_G = \beta_G + \text{white part}$ & m \\
+  $\eta$ & normaliser of the Bayes filter & 1 \\
+  $\theta$ & pitch & rad \\
+  $\tilde{\theta}$, $\tilde{\phi}$ & pitch and roll used for levelling: true
+    value plus the tilt of the accelerometer bias & rad \\
+  $\kappa_c$ & factor of the cluster distance $d_c$ & 1 \\
+  $\kappa_G$ & factor per GNSS mode on the reported covariance,
+    $\mat{Q} = \kappa_G \mat{\Sigma}_\mathrm{fix}$ & 1 \\
+  $\lambda$ & mean number of false alarms per scan (Poisson) & 1/scan \\
+  $\lambda_G$, $\lambda_0$ & geodetic longitude; of the world's reference
+    point & rad \\
+  $\vect{\mu}_t$ & mean of the belief & -- \\
+  $\vect{\nu}$ & innovation, $\vect{\nu} = \vect{z} - h(\bar{\vect{\mu}})$
+    & -- \\
+  $\vect{\xi}$ & state of the ASV: pose $[x, y, \psi]^\top$, in the filter
+    extended with $b_g$ and the buoys & -- \\
+  $\rho$ & horizontal distance from the origin of the world frame & m \\
+  $\sigma_\alpha$ & standard deviation of the white GNSS azimuth error
+    & rad \\
+  $\sigma_{b0}$ & standard deviation of the gyroscope bias at the start
+    & rad/s \\
+  $\sigma_m^2$ & variance a GNSS fix reports in mode $m$ & m\textsuperscript{2} \\
+  $\sigma_r$, $\sigma_\beta$ & standard deviation of the fake detector's
+    white range and bearing noise & m, rad \\
+  $\sigma_{r,c}$, $\sigma_{\beta,c}$ & range and bearing noise of buoy class
+    $c$ used by the filter & m, rad \\
+  $\sigma_r[k]$, $\sigma_\beta[k]$ & spread of the fake detector's range and
+    bearing in distance bin $k$ & m, rad \\
+  $\sigma_{ss}$ & steady-state standard deviation of a Gauss--Markov error
+    & unit of the signal \\
+  $\sigma_v$ & standard deviation of the white GNSS velocity error, per ENU
+    axis & m/s \\
+  $\sigma_w$ & standard deviation of a white error per sample,
+    $\sigma_w = \eta / \sqrt{\Delta t}$ & unit of the signal \\
+  $\mat{\Sigma}_t$ & covariance of the belief & -- \\
+  $\mat{\Sigma}_\mathrm{fix}$ & east--north covariance reported by a GNSS
+    fix & m\textsuperscript{2} \\
+  $\tau$ & averaging time of the Allan deviation & s \\
+  $\phi$ & roll & rad \\
+  $\phi_G$, $\phi_0$ & geodetic latitude; of the world's reference point
+    & rad \\
+  $\mat{\Phi}$ & exact transition matrix of one prediction step,
+    $\exp(\mat{A}\,\Delta t)$ & 1 \\
+  $\chi$ & course: direction of the boat's velocity & rad \\
+  $\psi$ & yaw, counter-clockwise from east, $\psi \in (-\pi, \pi]$ & rad \\
+  $\psi_d$ & desired heading & rad \\
+  $\psi_\mathrm{spin}$ & threshold of the spin assist & rad \\
+  $\psi_\mathrm{turn}$ & turn threshold: while $|e_\psi| >
+    \psi_\mathrm{turn}$ the throttle may not be negative & rad \\
+  $\omega$ & yaw rate & rad/s \\
+  $\omega_m$, $\hat{\omega}$ & measured gyroscope $z$ rate (bias included)
+    and its bias-corrected value, $\hat{\omega} = \omega_m - b_g$ & rad/s \\
+  $\mat{\Omega}$ & information matrix, $\mat{\Omega} = \mat{\Sigma}^{-1}$
+    & -- \\
+\end{symboltable}
 
+%----------------------------------------------------------------------------
+\subsubsection*{Frames, sets and functions}
+%----------------------------------------------------------------------------
+\begin{symboltable}
+  $\mathcal{W}$ & world frame (ENU), also the map frame of the filter & -- \\
+  $\mathcal{B}$ & body frame of the boat & -- \\
+  $\mathcal{S}$ & sensor frame & -- \\
+  $\mathcal{H}$ & level frame: body origin and yaw, $z$ axis pointing up
+    & -- \\
+  $\mathcal{N}(\mu, \sigma^2)$ & normal distribution & -- \\
+  $\mathbb{R}^n$ & $n$-dimensional real vector space & -- \\
+  $\bel(\vect{x}_t)$, $\belbar(\vect{x}_t)$ & belief and predicted belief
+    & -- \\
+  $\operatorname{wrap}(\cdot)$ & wraps an angle to $(-\pi, \pi]$ & -- \\
+\end{symboltable}
 
-\subsubsection*{Görög betűk}
-\begin{center}
-    \begin{tabular}{lp{10cm}l}
-        \hline
-        Jelölés & Megnevezés, megjegyzés, érték & Mértékegység \\ 
-        \hline
-        $\eta$  & hatásfok                      & 1             \\      
-        $\rho$  & sűrűség                       & kg/m\tss{3}    \\
-        \hline
-    \end{tabular}
-\end{center}
-
-
-
-\subsubsection*{Indexek, kitevők}
-\begin{center}
-    \begin{tabular}{lp{12.8cm}}
-        \hline
-        Jelölés & Megnevezés, értelmezés\\ 
-        \hline
-        $i$     & általános futóindex (egész szám)  \\
-        nom     & névleges (nominális) érték        \\
-        opt     & legkedvezőbb (optimális) érték    \\
-        \hline
-    \end{tabular}    
-\end{center}
-
-
-\def\arraystretch{1}%  vertical cell padding
+%----------------------------------------------------------------------------
+\subsubsection*{Indices and accents}
+%----------------------------------------------------------------------------
+\def\arraystretch{1.3}%
+\begin{longtable}[l]{@{}l p{0.8\textwidth}@{}}
+  \toprule
+  Symbol & Meaning \\
+  \midrule
+  $t$ & time step of the filter; $\vect{z}_{1:t}$ all measurements up to $t$
+    \\
+  $k$ & sample of a sensor process, which runs at the sensor's own rate, not
+    at the filter's; also the distance bin of the fake detector \\
+  $i$ & route segment index; segment $i$ runs from $W_i$ to $W_{i+1}$ \\
+  $j$ & buoy (landmark) index \\
+  $c$ & buoy class \\
+  $E$, $N$ & east and north component \\
+  $G$ & GNSS quantity \\
+  $0$ & initial or reference value \\
+  $\bar{(\cdot)}$ & predicted value, e.g.\ $\bar{\vect{\mu}}_t$ \\
+  $\hat{(\cdot)}$ & estimated or corrected value \\
+  $\tilde{(\cdot)}$ & measured or corrupted value, e.g.\ $\tilde{r}$,
+    $\tilde{\phi}$ \\
+  $\dot{(\cdot)}$ & time derivative \\
+  $(\cdot)^\top$ & transpose \\
+  \bottomrule
+\end{longtable}
+\def\arraystretch{1}%

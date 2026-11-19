@@ -21,7 +21,8 @@ all other software runs in ROS~2 Jazzy~\cite{macenski2022ros2}. Gazebo simulates
 the boat and the water, the course elements and the sensors. ROS~2 is the
 middleware that connects the rest of the system: the sensor error models, the
 simulated buoy detector, the filter and the tools that drive the boat and
-record data each run as separate nodes, which exchange messages over topics.
+record data, each running as a separate node, which exchange messages over
+topics.
 The \texttt{ros\_gz\_bridge} translates between the two: it publishes the
 sensor data, the ground-truth odometry and the simulation clock from Gazebo as
 ROS~2 topics, and passes the thruster commands from ROS~2 to Gazebo.
@@ -81,6 +82,8 @@ installed at the versions current when the image is built, the versions used
 in this work are recorded in Table~\ref{tab:software-versions}, together with
 the VRX revision.
 
+% REVIEW: manual page break; remove it and fix the layout only in the final
+%   version (with \clearpage if still needed).
 \break
 
 \section{World and Course Layout}
@@ -110,6 +113,8 @@ listed in Table~\ref{tab:simulation-environment-buoys}.
   \caption{Buoy classes used in the test courses. The diameter is the largest
     horizontal diameter of the collision shape in the simulation.}
   \label{tab:simulation-environment-buoys}
+  % REVIEW: tables in this chapter use \hline, Chapter 2 uses booktabs
+  %   (\toprule, \midrule, \bottomrule); use one style everywhere.
   \begin{tabular}{lll}
     \hline
     Class & Diameter [m] & Colours \\
@@ -139,7 +144,8 @@ The colours of the buoys are used by the data association
 
 The simulated GNSS receivers need a geographic reference point, which maps the
 local world frame to latitude and longitude. The reference point is the same as
-in the Nathan Benderson Park world of VRX (27.367256°~N, 82.451120°~W), the
+in the Nathan Benderson Park world of VRX ($27.367256^\circ$\,N,
+$82.451120^\circ$\,W), the
 venue of the RoboBoat competition. The world frame is East-North-Up (ENU),
 with its origin at the reference point. The ASV spawns at the origin, heading
 east, so at the start its body frame is aligned with the world frame.
@@ -176,9 +182,16 @@ by the estimator always match the simulated boat
 
 The sensors of the ASV are listed in Table~\ref{tab:simulation-environment-sensors}.
 Their positions on the boat are given in Section~\ref{sec:assumption-extrinsics}.
+% FIXME: that section gives only the GNSS baseline and offset, not the sensor
+%   positions; add a table of the mounting positions (asv.yaml) here or there.
 The two GNSS antennas are on diagonally opposite hull tips, which gives the
 longest possible baseline on the boat, 1.66~m, for the heading measurement.
-The boat model also carries a stereo camera, but camera-based perception is
+% FIXME: the antennas are 4 cm in from the hull ends (x = +-0.76 m); tip to
+%   tip would be 1.73 m. Say "near the tips" and "nearly the longest".
+The boat model also carries a stereo camera,
+% FIXME: asv.yaml also has a wide-angle front camera (cam_wide_front,
+%   Arducam AR0234), and Chapter 1 says "two cameras"; list it in
+%   Table tab:simulation-environment-sensors or remove it from the model. but camera-based perception is
 outside the scope of this thesis: the camera images are not processed, and
 the buoy colours are given by the simulated detector instead
 (Section~\ref{sec:simulation-environment-detector}).
@@ -265,6 +278,8 @@ therefore simulated at 250~Hz, one sample per physics step.
 \section{Sensor Error Models}
 \label{sec:simulation-environment-sensor-errors}
 
+% REVIEW: first use of "corruptor"; introduce it (the ROS 2 node that adds
+%   the sensor errors), best in the chapter intro or the Toolchain section.
 The corruptor turns the clean data of Gazebo into realistic measurements, by
 adding noise, biases and changes of the GNSS receiver mode. The filter only
 ever receives these corrupted measurements. The error models below follow
@@ -286,6 +301,9 @@ where $T_c$ is the correlation time and $\sigma_{ss}$ the steady-state standard
 deviation. The first value $b_0$ is drawn from $\mathcal{N}(0, \sigma_{ss}^2)$,
 so the process is stationary from the first sample.
 
+% FIXME: since D22 b (M3.6d) the slow GNSS error IS in the filter's state
+%   (Sensor Noise Model, Ch. 3). Pick another example, e.g. the accelerometer
+%   biases (the accelerometer is not used) or the planar lever arm.
 The filter does not model all of these errors: the slowly varying GNSS error,
 for example, is not part of its state. This mismatch is deliberate, as a real
 sensor does not follow the filter's model either
@@ -295,10 +313,10 @@ sensor does not follow the filter's model either
 
 The gyroscope and the accelerometer get the same error model on each of their
 three axes: white noise, a constant turn-on bias, and a slowly wandering bias.
-The white noise of a single sample follows from the noise density $\eta$ given
+The white noise of a single sample follows from the noise density $N_d$ given
 in the datasheet:
 \begin{equation}
-  \sigma_w = \frac{\eta}{\sqrt{\Delta t}}.
+  \sigma_w = \frac{N_d}{\sqrt{\Delta t}}.
 \end{equation}
 At 250~Hz this gives $1.05 \cdot 10^{-3}$~rad/s for the gyroscope and
 $1.71 \cdot 10^{-2}$~m/s$^2$ for the accelerometer. The turn-on bias is drawn
@@ -409,15 +427,66 @@ measurements of the real hardware.
 
 \section{Simulated Buoy Detector}
 \label{sec:simulation-environment-detector}
-% TODO:
-% - Stand-in for the camera (and, before the lidar detector, the lidar):
-%   range and bearing from ground truth, limited by each buoy class's lidar
-%   range (2-beam limit).
-% - Colour only inside a camera's FOV and range, otherwise UNKNOWN.
-% - Configurable noise, misses, false alarms, colour confusion, centroid bias.
-% - Scan timing (10 Hz, ground-truth pose at the scan stamp).
-% - Coordinate with Chapter 5: if "Camera-Based Classification" stays there,
-%   say that the cameras are replaced by this detector.
+
+The filter does not process point clouds or images: it receives every buoy as
+a detection, a range $r$ and bearing $\beta$ in the level frame with a colour
+(Section~\ref{sec:assumption-planar-motion}). The simulated detector produces
+these detections directly from the ground truth and the true map, without any
+perception. It stands in for the camera entirely, and for the LiDAR in the
+experiments that vary the noise; the LiDAR detector that works on the
+simulated point cloud is described in
+Section~\ref{sec:implementation-lidar-processing}.
+
+A scan is taken at 10~Hz, the rate of the LiDAR, using the true pose at the
+time of the scan. A buoy is detected if it is within the detection range of its
+class for the LiDAR on the boat (Table~\ref{tab:simulation-environment-lidars}),
+in any direction.
+% FIXME: the table has no detection range for the indicator buoys, and the
+%   camera distances below list no indicator buoy either, but both courses
+%   hold 7 of them. Add the indicator column / value. For buoy $j$ at $\vect{m}_j$, seen from the true position
+$\vect{p}$ and heading $\psi$, the detection is
+\begin{equation}
+  \tilde{r} = \lVert \vect{m}_j - \vect{p} \rVert - c\,\tfrac{\pi}{4} r_{b,j} + n_r,
+  \qquad
+  \tilde{\beta} = \operatorname{wrap}\!\left(\operatorname{atan2}(\Delta y, \Delta x) - \psi + n_\beta\right),
+  \label{eq:simulated-detector}
+\end{equation}
+where $[\Delta x, \Delta y]^\top = \vect{m}_j - \vect{p}$,
+$n_r \sim \mathcal{N}(0, \sigma_r^2)$ and $n_\beta \sim \mathcal{N}(0,
+\sigma_\beta^2)$. The term $c\,\tfrac{\pi}{4} r_{b,j}$, with $c \in \{0, 1\}$,
+optionally shifts the detection towards the boat by the centroid bias of a
+buoy of radius $r_{b,j}$ (Section~\ref{sec:assumption-static-landmarks}).
+
+The colour is the true colour of the buoy, but only if the buoy is inside the
+horizontal field of view of a camera and close enough to appear at least
+20~pixels wide; for the ZED camera this is 8.9, 16.2 and 20.1~m for the A-0,
+A-2 and Sur-Mark buoys. Elsewhere the colour is reported as unknown. With a
+given probability a seen colour is swapped for one of the other three colours.
+
+Further errors can be switched on: a buoy can be missed with probability
+$P_\mathrm{miss}$, and false alarms appear as a Poisson process with $\lambda$
+detections per scan, uniform in bearing and in range up to 18.75~m, always
+with unknown colour. The detections of a scan are sorted by bearing, and the
+true identity of each buoy is only logged for the evaluation, so the filter has
+to find the correspondences itself. Each of these effects has its own random
+number stream (Section~\ref{sec:simulation-environment-sensor-errors}).
+Occlusion of a buoy by another is not modelled.
+
+In the nominal setting, $\sigma_r = 0.10$~m and $\sigma_\beta = 0.02$~rad
+(about $1.1^\circ$), estimated from the range precision and the angular
+resolution of the Mid-360, with no misses, false alarms or colour errors. As
+an alternative, the detector can replace the constant values with a table
+per buoy class and 3~m distance bin, holding the detection probability and the
+bias and standard deviation of the range and bearing. These tables are measured
+from the output of the LiDAR detector, one for each LiDAR of
+Table~\ref{tab:simulation-environment-lidars}, so the simulated detector can
+reproduce the errors of a given LiDAR while keeping its speed.
+
+The simulated detector is the main simplification of the simulation. Its
+errors have exactly the shape that the filter assumes: zero-mean Gaussian
+noise, independent from scan to scan and from buoy to buoy. Results obtained
+with it are therefore optimistic, and are checked against the LiDAR detector
+where possible.
 
 \section{Vehicle Guidance for Experiments}
 \label{sec:simulation-environment-guidance}
@@ -438,6 +507,10 @@ guidance~\cite{fossen2021handbook}: on the current segment, the boat steers
 towards a point that lies a fixed lookahead distance $\Delta$ ahead of its
 projection onto the segment. The follower moves on to the next segment when the
 boat is within the switching radius $R_\mathrm{switch}$ of the end waypoint.
+% FIXME: the code (guidance.hpp) switches on the along-track progress,
+%   s >= l_i - R_switch, not on a circle around the waypoint. Say "when its
+%   along-track distance to the end waypoint is below R_switch", and rename
+%   "switching radius" to "switch distance" (also in the table).
 The heading is tracked by a PD controller that turns the thrusters, and the
 speed by a PI controller on the thrust; for large heading errors the boat
 first turns in place by differential thrust. The main parameters are listed in
@@ -469,12 +542,12 @@ in total. The corners are cut at $45^\circ$, 3~m from the corner on both legs,
 as the boat overshot the square corners by up to 1.5~m and came within a few
 centimetres of a buoy.
 
-\subsection{Maneuver Player}
+\subsection{Manoeuvre Player}
 
 Some tests need a motion that is simpler, or more aggressive, than following a
 route, for example to check the IMU and GNSS part of the filter without any
-buoys. For these, a maneuver player sends a fixed sequence of thruster commands,
-each held for a set time, without any feedback. Three maneuvers are defined: a
+buoys. For these, a manoeuvre player sends a fixed sequence of thruster commands,
+each held for a set time, without any feedback. Three manoeuvres are defined: a
 straight run, a zigzag with alternating steering steps, and a turn in place
 followed by circles of about 20~m diameter in open water.
 
@@ -506,8 +579,8 @@ of the true positions.
 All nodes and timers run on the simulation clock, never on the computer's
 clock, so the results do not depend on how fast the simulation runs. The time
 of a measurement is given only by the timestamp in its header, not by when it
-arrives at a node. The corruptor keeps the timestamp of each clean message,
-every time step, such as that of a Gauss--Markov process, is computed from
+arrives at a node. The corruptor keeps the timestamp of each clean message.
+Every time step, such as that of a Gauss--Markov process, is computed from
 the timestamps rather than from the nominal rate, and the recordings are also
 made in simulation time. The filter sorts the measurements by timestamp in its
 measurement queue (Section~\ref{sec:assumption-time}); measurements with equal
@@ -580,6 +653,14 @@ result can be reproduced from its recording.
 % - Noise profiles in noise_profiles/: nominal, white_only, standalone_only,
 %   rtk_float_only, slow_gnss_*, mode_check; GNSS outage schedules.
 % - Name these here so Chapter 6 (sensitivity analysis) can refer to them.
+% - Pointed to from Sensor Noise Model (Ch. 3): white_only is the reference
+%   that matches the filter's assumptions; the noise sweep multiplies the
+%   nominal profile by 2 and 5.
+% - Pointed to from GNSS Availability (Ch. 3): the GNSS schedules, float and
+%   standalone for the whole run, and outages (no fix, velocity or heading)
+%   of 10 / 30 / 60 s from 40 s (lap 1) or 140 s (lap 2) after the first
+%   fix, RTK fixed around them.
+
 
 \section{Limitations of the Simulation}
 \label{sec:simulation-environment-limitations}

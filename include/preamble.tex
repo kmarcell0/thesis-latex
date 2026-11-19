@@ -135,10 +135,22 @@
 \DeclareMathOperator{\sign}{sgn}
 \DeclareMathOperator{\rot}{rot}
 
-% Vectors: single underline, matrices: upright bold
-% (\smash[b] hides the underline's depth, so subscripts are not pushed down)
-\newcommand{\vect}[1]{{\smash[b]{\underline{#1}}}}
-\newcommand{\mat}[1]{{\mathbf{#1}}}
+% Vectors and matrices: upright bold. Vectors are lowercase (\vect{x}),
+% matrices uppercase (\mat{A}). Greek letters work too (\vect{\mu},
+% \mat{\Sigma}): inside the macros the lowercase Greek letters are swapped
+% for the upright ones of newpxmath (\muup, ...), so they are not italic.
+\makeatletter
+\newcommand{\upgreek@names}{alpha,beta,gamma,delta,epsilon,varepsilon,zeta,%
+  eta,theta,vartheta,iota,kappa,lambda,mu,nu,xi,pi,varpi,rho,varrho,sigma,%
+  varsigma,tau,upsilon,phi,varphi,chi,psi,omega}
+\newcommand{\upgreek@use}{%
+  \@for\upgreek@n:=\upgreek@names\do{%
+    \@ifundefined{\upgreek@n up}{}{%
+      \expandafter\let\csname\upgreek@n\expandafter\endcsname
+        \csname\upgreek@n up\endcsname}}}
+\newcommand{\vect}[1]{{\upgreek@use\boldsymbol{\mathrm{#1}}}}
+\newcommand{\mat}[1]{{\upgreek@use\boldsymbol{\mathrm{#1}}}}
+\makeatother
 
 % Bayes filter belief and predicted belief (Thrun's notation)
 \newcommand{\bel}{\mathit{bel}}
