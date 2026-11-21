@@ -27,16 +27,15 @@ The \texttt{ros\_gz\_bridge} translates between the two: it publishes the
 sensor data, the ground-truth odometry and the simulation clock from Gazebo as
 ROS~2 topics, and passes the thruster commands from ROS~2 to Gazebo.
 
-The water and the vessel dynamics come from the Virtual RobotX (VRX)
-simulation environment~\cite{bingham2019toward,osrf_vrx}, which was built for
+The water and the vessel dynamics come from the Virtual RobotX (VRX) simulation
+environment~\cite{bingham2019toward}, \citedoc{osrf_vrx}, which was built for
 ASV competitions. VRX provides the wave field, the buoyancy and hydrodynamic
 plugins that move the boat, and the visual water surface. The thrusters use
-Gazebo's own thruster plugin. The VRX boat and course models are not used:
-the boat model and the RoboBoat 2026 course elements were built for this work,
-the latter by a script that places the buoys and markers with the dimensions
-given in the RoboBoat 2026 handbook~\cite{robonation2025roboboat}. Both are
-described in
-Sections~\ref{sec:simulation-environment-world}
+Gazebo's own thruster plugin. The VRX boat and course models are not used: the
+boat model and the RoboBoat 2026 course elements were built for this work, the
+latter by a script that places the buoys and markers with the dimensions given
+in the RoboBoat 2026 handbook~\citedoc{robonation2025roboboat}. Both are
+described in Sections~\ref{sec:simulation-environment-world}
 and~\ref{sec:simulation-environment-vehicle-sensors}.
 
 Gazebo advances the physics in fixed steps of 4~ms. The simulation does not
@@ -257,7 +256,7 @@ have limitations beyond the assumptions of Section~\ref{sec:system-design-assump
 The noise of a Gazebo sensor is set in the model file and is fixed for the
 whole run, so every noise level would need a new, time-consuming simulation
 run. Some of the noise models are also not suitable: the GNSS horizontal noise
-is applied in degrees instead of metres~\cite{gzsensors325}, the IMU's
+is applied in degrees instead of metres~\citedoc{gzsensors325}, the IMU's
 orientation output has no noise at all, and there is no dual-antenna heading
 sensor. Gazebo's own sensor noise is therefore switched off: Gazebo only
 produces clean data, and the sensor errors are added afterwards

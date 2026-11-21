@@ -159,6 +159,17 @@
 % Chapter citation of Thrun et al., Probabilistic Robotics: \citethrun{3}
 \newcommand{\citethrun}[1]{\citep[ch.~#1]{thrun2005probabilistic}}
 
+% Prefix the numeric labels of the next reference list, e.g. \bibprefix{T}
+% gives [T1], [T2], ... in the list and in the citations. Numbering restarts
+% at 1, because multibib does not reset natbib's counter between lists. Use
+% inside a group so that the prefix does not leak into later lists.
+\makeatletter
+\let\NAT@wrout@orig\NAT@wrout
+\newcommand{\bibprefix}[1]{%
+  \setcounter{NAT@ctr}{0}%
+  \def\NAT@wrout##1{\NAT@wrout@orig{#1##1}}}
+\makeatother
+
 
 %--------------------------------------------------------------------------------------
 % Setup captions

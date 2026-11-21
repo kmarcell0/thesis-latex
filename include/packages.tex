@@ -16,6 +16,13 @@
 \usepackage{listings} % For source code snippets
 
 \usepackage[numbers]{natbib} % Bibliography
+% Extra reference lists besides the peer-reviewed literature, cited with
+% \citeptdr/\citetdr and \citepdoc/\citedoc (labels [T1] and [D1], see
+% \bibprefix in preamble.tex). Each list needs its own BibTeX run on
+% tdr.aux and doc.aux.
+\usepackage{multibib}
+\newcites{tdr}{Competition design reports}
+\newcites{doc}{Technical documentation}
 
 %\usepackage{fancyhdr} % For easy to use headers and footers
 

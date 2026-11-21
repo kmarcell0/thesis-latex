@@ -152,11 +152,29 @@
 \include{chapters/07-conclusion}
 
 
-% Bibliográfia [Bibliography]
+% Bibliográfia [Bibliography]: one chapter with three lists, the peer-reviewed
+% literature [1], the competition design reports [T1] and the technical
+% documentation [D1] (datasheets, handbooks, software documentation)
+\chapter*{\bibname}
 \addcontentsline{toc}{chapter}{\bibname}
+\markboth{\bibname}{\bibname}
 {
     \footnotesize  % Kisebb betűméret [Smaller font size]
+    \newcommand{\bibsec}[1]{%
+        \renewcommand{\bibsection}{%
+            \section*{#1}\addcontentsline{toc}{section}{#1}}}
+    \bibsec{Literature}
     \bibliography{bib/mybib}
+    {
+        \bibsec{Competition design reports}
+        \bibprefix{T}
+        \bibliographytdr{bib/mybib}
+    }
+    {
+        \bibsec{Technical documentation}
+        \bibprefix{D}
+        \bibliographydoc{bib/mybib}
+    }
 }
 
 

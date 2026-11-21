@@ -456,7 +456,7 @@ is measured with the carrier phase of the satellite
 signals~\citep{teunissen2010integer, giorgi2017attitude}. Its accuracy depends
 on the length of the baseline: the longer the baseline, the smaller the
 heading error. For the receiver used in this thesis it is $0.1^\circ$ for a
-1~m baseline~\citep{unicore_um982}. Unlike a magnetometer, it is not affected
+1~m baseline~\citepdoc{unicore_um982}. Unlike a magnetometer, it is not affected
 by the magnetic disturbances of the motors and the electronics, and unlike a
 gyroscope, it does not drift~\citep{gade2016seven}. As the two antennas are
 on the same vehicle, the heading does not need a base station.
@@ -559,7 +559,7 @@ detector (Section~\ref{sec:simulation-environment-detector}).
 Every RoboBoat team submits a technical design report (TDR) describing its
 vessel and software. For this thesis, all 258 reports available from the
 competition's archive were reviewed, from 2011 to
-2026~\citep{roboboat_tdr_archive}. The numbers below count only the reports
+2026~\citeptdr{roboboat_tdr_archive}. The numbers below count only the reports
 that state the given property, as many reports leave out details such as the
 hull type or the localization method.
 
@@ -570,50 +570,50 @@ gives a platform for the electrical box and battery. Most of these boats are
 steered by the thrust difference of fixed thrusters (40 of 76); a growing
 number uses four thrusters in an X layout, which can also move the boat
 sideways (21 of 76), and only a few use azimuth
-thrusters~\citep{mitarcturus2026tdr, cornell2026tdr}. Nearly all recent boats
+thrusters~\citeptdr{mitarcturus2026tdr, cornell2026tdr}. Nearly all recent boats
 carry a LiDAR (57 of 63), and several teams mount it on a mast for better
-range and more field of view for the sensor~\citep{mitarcturus2026tdr}.
+range and more field of view for the sensor~\citeptdr{mitarcturus2026tdr}.
 Cameras are also carried, in some cases several. Stereo cameras are used for
 range detection at closer distances by most recent teams (53 of
-67)~\citep{agh2026tdr}.
+67)~\citeptdr{agh2026tdr}.
 
 Most teams forgo SLAM entirely in favour of GNSS-based positioning. In the
 early years of the competition, many boats simply followed GPS waypoints
 using a compass for heading, and only a few teams used SLAM: the University
 of Michigan, for example, ran feature-based EKF-SLAM from 2011 to
-2014~\citep{umich2011paper}, then moved to the iSAM smoother in
-2016~\citep{umich2016paper}. Today the usual solution is to fuse GNSS with an
+2014~\citeptdr{umich2011paper}, then moved to the iSAM smoother in
+2016~\citeptdr{umich2016paper}. Today the usual solution is to fuse GNSS with an
 IMU, often with the EKF that is built into the autopilot (such as a
-Pixhawk)~\citep{cornell2026tdr, seasentinel2026tdr}. RTK has become common,
+Pixhawk)~\citeptdr{cornell2026tdr, seasentinel2026tdr}. RTK has become common,
 used by 30 of the 74 recent boats that state their GNSS setup, and 11 use a
 dual-antenna receiver for heading. Only 6 of the 83 reports from 2024 to 2026
 describe a SLAM system running on the
-boat~\citep{galaxsea2025tdr, agh2026tdr, mhsseals2026tdr,
+boat~\citeptdr{galaxsea2025tdr, agh2026tdr, mhsseals2026tdr,
 mitarcturus2026tdr, zeronetech2026tdr, calibratorz2026tdr}. These mostly use
-existing packages, such as RTAB-Map~\citep{galaxsea2025tdr, mhsseals2026tdr}.
+existing packages, such as RTAB-Map~\citeptdr{galaxsea2025tdr, mhsseals2026tdr}.
 % FIXME: zeronetech2026tdr is counted among the 6 SLAM systems above, but
 %   the next sentence says it chose a rolling-window map over global SLAM.
 %   Check whether it belongs in the count, or say "local SLAM".
 One team deliberately chose a local, rolling-window map over global SLAM,
-because loop closure on open water was unreliable~\citep{zeronetech2026tdr},
+because loop closure on open water was unreliable~\citeptdr{zeronetech2026tdr},
 and another intentionally avoided localization and mapping altogether to
-reduce complexity~\citep{mtc2026tdr}. The buoys are usually handled at task
+reduce complexity~\citeptdr{mtc2026tdr}. The buoys are usually handled at task
 level: they are detected, placed into the world with the current GNSS pose,
 and kept in an object list or a costmap.
 
 There are a few outliers. Some teams navigate without GNSS at all: one
 tracked its position with the stereo camera's visual odometry
-alone~\citep{cornell2023tdr}, one used only cameras and sonar sensors
-relative to the course~\citep{sdmines2022tdr}, and one relies on 2D LiDAR
-SLAM~\citep{calibratorz2026tdr}. Unusual hulls also appear, such as a surface
-effect ship driven by air propellers~\citep{virginiatech2012paper}, a
-monohull with outriggers~\citep{umich2016paper} and a round, coracle-inspired
-hull~\citep{hagerty2024tdr}.
+alone~\citeptdr{cornell2023tdr}, one used only cameras and sonar sensors
+relative to the course~\citeptdr{sdmines2022tdr}, and one relies on 2D LiDAR
+SLAM~\citeptdr{calibratorz2026tdr}. Unusual hulls also appear, such as a surface
+effect ship driven by air propellers~\citeptdr{virginiatech2012paper}, a
+monohull with outriggers~\citeptdr{umich2016paper} and a round, coracle-inspired
+hull~\citeptdr{hagerty2024tdr}.
 
 None of the reviewed reports evaluates the accuracy or the consistency of its
 pose and buoy estimates against ground truth. At most, a pass or fail
-threshold on the localization drift is given~\citep{bluehomeland2026tdr}, or
-the tracking error of the controller is measured~\citep{hagerty2024tdr}. It
+threshold on the localization drift is given~\citeptdr{bluehomeland2026tdr}, or
+the tracking error of the controller is measured~\citeptdr{hagerty2024tdr}. It
 therefore remains open how much a SLAM back end adds over GNSS-based
 positioning on a RoboBoat course. This is the gap that this thesis
 addresses.
@@ -661,7 +661,7 @@ solver library, a front end that builds the graph and the marginalization of
 old nodes, which goes against the first goal.
 
 Adding GNSS is an obvious choice. The rules do not forbid GNSS on the
-boat~\citep{robonation2025roboboat}, and it is used by most of the other
+boat~\citepdoc{robonation2025roboboat}, and it is used by most of the other
 teams (Section~\ref{sec:literature-review-roboboat}). With RTK, it gives an
 accurate position throughout the tasks, and the dual-antenna receiver an
 absolute heading. As shown in
