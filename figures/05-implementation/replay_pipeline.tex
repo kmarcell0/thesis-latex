@@ -1,0 +1,107 @@
+% Replay pipeline (Chapter 5 intro). Build: pdflatex replay_pipeline.tex
+% (standalone, like figures/03-system-design/frame_tree.tex, so TikZ is not
+% loaded in the thesis).
+% Content: docker-sym/docs/design.md sections 9 (slam_replay, run folder),
+% 10-11 (asv_eval, sweeps) and 12 (packages).
+% Colours: categorical slots 1-3 of the dataviz reference palette (blue,
+% orange, aqua), checked with validate_palette.js --pairs all on white: all
+% hard checks pass; aqua is below 3:1 contrast, so every box carries a text
+% label and the legend names each colour (colour is never the only cue).
+\documentclass[tikz, border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgpagella, newpxmath}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
+
+\definecolor{core}{HTML}{2A78D6}  % C++ without ROS (asv_core)
+\definecolor{glue}{HTML}{EB6834}  % ROS glue (asv_slam, asv_sensor_sim, ...)
+\definecolor{py}{HTML}{1BAF7A}    % Python (asv_eval)
+
+% box text: name, then one or two grey lines
+\newcommand{\blk}[2]{#1\\[-1pt]{\footnotesize\color{black!60}#2}}
+\newcommand{\blkk}[3]{#1\\[-1pt]{\footnotesize\color{black!60}#2}\\[-2pt]%
+  {\footnotesize\color{black!60}#3}}
+
+\begin{document}
+\begin{tikzpicture}[>={Stealth[length=2mm]},
+    every node/.style={font=\small},
+    box/.style={draw, rounded corners=2pt, align=center, line width=0.6pt,
+      minimum width=2.2cm, minimum height=1.05cm, inner sep=3pt},
+    file/.style={box, draw=gray!70!black, fill=gray!12},
+    core/.style={box, draw=core, fill=core!12},
+    pyb/.style={box, draw=py!80!black, fill=py!12},
+    flow/.style={->, gray!70!black, line width=0.6pt},
+    lab/.style={font=\footnotesize, text=gray!70!black},
+    node distance=0.4cm]
+
+  % --- slam_replay: one process, C++ core inside ROS glue ---------------
+  \node[core] (corr) {\blk{corruptor}{IMU, GNSS, LiDAR}};
+  \node[core, right=of corr] (det)
+    {\blkk{detector}{LiDAR or simulated,}{colour stand-in}};
+  \node[core, right=of det] (queue) {\blk{measurement}{queue}};
+  \node[core, right=of queue] (ekf)
+    {\blkk{EKF-SLAM}{data association,}{map management}};
+  \draw[flow] (corr) -- (det);
+  \draw[flow] (det) -- (queue);
+  \draw[flow] (queue) -- (ekf);
+  \draw[flow, rounded corners=3pt] (corr.north) -- ++(0,0.32) -|
+    node[pos=0.25, above, lab, inner sep=1pt] {IMU, GNSS} (queue.north);
+
+  % ground truth passes the filter inside the process
+  \coordinate (gtin) at ($(corr.south west)+(-0.28,-0.38)$);
+  \coordinate (gtout) at ($(ekf.south)+(0.55,-0.38)$);
+  \coordinate (fithi) at ($(corr.north)+(0,0.62)$);
+  \begin{scope}[on background layer]
+    \node[draw=glue, fill=glue!8, rounded corners=4pt, line width=0.6pt,
+      inner xsep=5pt, inner ysep=6pt, fit=(corr) (ekf) (gtin) (fithi)]
+      (replay) {};
+  \end{scope}
+  \node[anchor=north west, font=\footnotesize, inner sep=3pt]
+    at (replay.north west) {\texttt{slam\_replay}};
+
+  % --- inputs ------------------------------------------------------------
+  \node[file, left=0.45cm of replay, minimum width=1.9cm] (bag)
+    {\blkk{recorded bag}{clean sensors,}{ground truth}};
+  \node[file, above=0.5cm of replay, minimum height=0.7cm] (cfg)
+    {\blk{settings}{filter, noise profile, detector, seed}};
+  \draw[flow] (bag.east |- corr) -- (replay.west |- corr);
+  \draw[flow] (cfg) -- (replay.north -| cfg);
+
+  % --- outputs and evaluation: the loop comes back right to left ----------
+  \node[file, below=1.3cm of replay.south -| ekf] (run)
+    {\blkk{run folder}{trajectory, map,}{innovations}};
+  \node[pyb, left=of run] (eval) {\blk{evaluate\_run}{metrics of one run}};
+  \node[pyb, left=of eval] (sweep)
+    {\blk{sweep runner}{50 seeds per setting}};
+  \node[file, left=of sweep] (out) {\blk{results}{tables, figures}};
+  \draw[flow] (run) -- (eval);
+  \draw[flow] (eval) -- (sweep);
+  \draw[flow] (sweep) -- (out);
+  \draw[flow, dashed] (sweep.north) -- node[left, lab]
+    {starts each run} (sweep.north |- replay.south);
+
+  % estimate of the filter and ground truth, both written to the run folder
+  \draw[flow, line width=0.9pt, core!80!black]
+    ($(ekf.south)+(-0.35,0)$) -- node[left, lab, text=core!80!black, pos=0.7]
+    {estimate} ($(run.north)+(-0.35,0)$);
+  \draw[flow, dashed, rounded corners=3pt] (replay.west |- gtin)
+    -- node[pos=0.5, above, lab, inner sep=1pt]
+    {ground truth, interpolated, never read by the filter}
+    (gtout) -- ($(run.north)+(0.55,0)$);
+
+  % --- legend: swatches chained left to right, from under the bag -----
+  \begin{scope}[
+      sw/.style={draw, rounded corners=1pt, minimum width=0.4cm,
+        minimum height=0.28cm, inner sep=0pt, line width=0.6pt},
+      lg/.style={font=\footnotesize, inner sep=2pt}]
+    \node[sw, draw=core, fill=core!12, below=0.55cm of out.south -| bag.west,
+      anchor=north west] (l1) {};
+    \node[lg, right=0pt of l1] (t1) {C++ without ROS (\texttt{asv\_core})};
+    \node[sw, draw=glue, fill=glue!8, right=0.35cm of t1] (l2) {};
+    \node[lg, right=0pt of l2] (t2) {ROS glue (\texttt{asv\_slam})};
+    \node[sw, draw=py!80!black, fill=py!12, right=0.35cm of t2] (l3) {};
+    \node[lg, right=0pt of l3] (t3) {Python (\texttt{asv\_eval})};
+    \node[sw, draw=gray!70!black, fill=gray!12, right=0.35cm of t3] (l4) {};
+    \node[lg, right=0pt of l4] {files};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -17,7 +17,8 @@ hence the need for a probabilistic representation of state~\citethrun{2}.
 
 A belief is a probability distribution over the state, given all the
 measurements and control inputs so far. The state is, in this case, the boat's
-position and heading~\citethrun{2}.
+position and heading~\citethrun{2}, in the following sections the state will be
+augmented.
 As all of these measurements carry uncertainty, the state cannot be known
 exactly; it should be described with a distribution whose spread is the
 uncertainty.
@@ -239,14 +240,11 @@ the whole path of the ASV and the map, from $t=1$ to $t$.
 
 Both use the measurements ($\vect{z}_{1:t}$) and control inputs
 ($\vect{u}_{1:t}$) from $t=1$ to $t$. A RoboBoat course has only a limited number
-of landmarks, so a filter that only keeps the current pose stays computationally
-cheap and simple. For this and other reasons
+of landmarks, so the joint state is kept small. A filter that keeps only the
+current pose, keeps the cost of computation constant overtime.
+For this and other reasons
 (Section~\ref{sec:literature-review-method-selection}) this thesis will mainly
 focus on online SLAM.
-% FIXME: the reasoning mixes two things. Keeping only the current pose keeps
-%   the cost constant over time (it does not grow with the path); the small
-%   number of landmarks keeps the joint state, and so the EKF update, small.
-%   Say both, or only the one that is meant.
 
 As discussed in previous paragraphs, the uncertainties in pose and landmark
 position are closely linked to each other. If the pose of the ASV is not
@@ -262,6 +260,8 @@ positions are handled together, with a single joint covariance matrix. This matr
 captures how the errors of landmarks and pose
 correlate~\citep{smith1990estimating}.
 
+% MOVING-BUOYS: these convergence results assume static landmarks; if the
+%   study shows a clear effect, a forward reference could go here.
 As successive observations are made, the uncertainty of the landmarks
 already in the map never increases.
 At the limit of infinitely many observations, the landmark estimates become fully
@@ -304,22 +304,84 @@ full covariance matrix. This makes it possible to handle the correlations
 between the pose and the landmark positions.
 
 As the filter detects more and more landmarks, each landmark is added to the
-joint state vector. The size of this vector is $3+2\cdot N$,
+joint state vector. For now the size of this vector is $3+2\cdot N$,
 where $N$ is the number of landmarks. The covariance matrix has
 $(3+2\cdot N)^2$ entries, so for maps with thousands of landmarks it quickly becomes
 computationally expensive~\citethrun{10}. This computational complexity
 slows down the updating process.
 Every new measurement updates, through the
-covariances, the vehicle's pose and all landmark positions. Although there are
+covariances, the vehicle's pose and all landmark positions, so the cost of one
+update is $O(N^2)$. Although there are
 already working solutions for landmark-rich mapping with
 EKF-SLAM~\citep{guivant2001optimization, paz2008divide}, in this specific case,
 those are not needed, as in a RoboBoat course there are only tens of buoys.
 
-% consistency
+A filter is consistent if its covariance matches the real error of the
+estimate, i.e.\ the filter is neither overconfident nor too
+pessimistic~\citep{barshalom2001estimation}. Consistency matters as much as
+accuracy, because the rest of the system relies on the covariance: data
+association and the decision of how close the boat can pass a buoy both use
+it. How consistency is measured in this thesis is described in
+Section~\ref{sec:evaluation-nees}.
 
-% Data association
+EKF-SLAM is not consistent in general. Even in simple simulated scenarios the
+filter becomes overconfident after some
+time~\citep{julier2001counter, castellanos2004limits}. The cause is the
+linearization discussed in
+Section~\ref{sec:literature-review-probabilistic-state-estimation}. The
+Jacobians are evaluated at the current estimate of the heading, which is
+different at every step. As a result, the linearized filter gains information
+about the global heading of the map that it cannot have from relative
+measurements alone, so the covariance shrinks faster than the real
+error~\citep{huang2008analysis, huang2010observability}. The effect grows with
+the heading uncertainty and with time, and once the filter is overconfident it
+does not recover on its own. Several fixes have been proposed, such as
+building the map relative to the vehicle~\citep{castellanos2007robocentric},
+evaluating the Jacobians so that the unobservable directions stay
+unobservable~\citep{huang2010observability}, or a different, invariant
+formulation of the error~\citep{barrau2015ekfslam}. All of these make the
+filter more complex. An absolute heading measurement, such as the dual-antenna
+GNSS, makes the heading observable, which removes the root of this problem
+instead of correcting for it.
 
-% belief as a simple gaussian
+The EKF-SLAM equations assume that it is known which landmark each
+measurement belongs to. In practice the detector only returns a range and a
+bearing (and in this case a colour), so this correspondence has to be decided
+before every update. This is the data association
+problem~\citethrun{10}. The simplest method is the nearest neighbour: each
+measurement is assigned to the landmark with the smallest Mahalanobis
+distance~\citep{mahalanobis1936generalised}, if the distance falls inside a
+validation gate. If no landmark is close enough, the measurement starts a new
+landmark. This works well when the landmarks are far apart compared to their
+uncertainty, but when two landmarks are close, the measurement can easily be
+assigned to the wrong one~\citep{neira2001data}.
+
+EKF-SLAM is especially sensitive to wrong associations. A wrong association
+cannot be undone: through the covariance, the false update moves the pose and
+every correlated landmark, and the filter treats the result as new
+information. A few wrong associations can be enough for the filter to
+diverge~\citep{neira2001data, bailey2006simultaneous}. The joint compatibility
+test (JCBB) addresses this by checking the associations of all measurements of
+one scan together, rather than one by one, which rejects many of the
+associations that nearest neighbour would accept, at a higher computational
+cost~\citep{neira2001data}. Multiple hypothesis tracking keeps several
+association hypotheses until the measurements decide between
+them~\citep{reid1979algorithm}, while random finite set methods avoid the
+explicit association altogether~\citep{mullane2011random}. False detections
+are a related problem: if a false alarm starts a new landmark, it stays in the
+map. The association used in this thesis is described in
+Section~\ref{sec:system-design-data-association}.
+
+Finally, the EKF represents the belief with a single Gaussian. A Gaussian has
+one peak, so the filter can only hold one hypothesis of the pose and the map at
+a time~\citethrun{3}. When the situation is ambiguous, for example when it is
+unclear which of two close buoys was measured, the filter cannot keep both
+options open; it has to decide, and if the decision is wrong, it cannot go
+back. The uncertainty of a landmark measured with range and bearing is also
+not Gaussian: a small range error and a larger bearing error give a curved,
+banana-shaped distribution, which the Gaussian only
+approximates~\citethrun{10}. Particle filters do not have this limitation, as
+discussed in Section~\ref{sec:literature-review-alternative-approaches}.
 
 \section{Alternative Approaches}
 \label{sec:literature-review-alternative-approaches}
@@ -401,7 +463,7 @@ state~\citep{walter2007exactly}.
 
 Graph-based SLAM solves the full SLAM problem
 (Equation~\eqref{eq:full-slam}). The idea goes back
-to~\citet{lu1997globally}. Every pose and landmark is a node of a graph, and
+to~\citep{lu1997globally}. Every pose and landmark is a node of a graph, and
 % TODO: \citet here and for bovcon2019mastr1325 / bovcon2022mods in the
 %   Perception section; all other citations are \citep. Keep or rephrase.
 every measurement or control input is an edge, which is a soft constraint
@@ -534,8 +596,8 @@ eustache2025marine}.
 Cameras give the colour and the type of an object, which LiDAR cannot. For
 surface vehicles, the water is often segmented first, and everything that is
 not water or sky is an obstacle~\citep{kristan2016fast, bovcon2022wasr}.
-Datasets and benchmarks for this were published by~\citet{bovcon2019mastr1325}
-and~\citet{bovcon2022mods}. Object detectors such as
+Datasets and benchmarks for this were published by~\citep{bovcon2019mastr1325}
+and~\citep{bovcon2022mods}. Object detectors such as
 YOLO~\citep{redmon2016you, terven2023comprehensive} are widely used to find
 and classify buoys in the image~\citep{trinh2025comprehensive}. The weakness
 of cameras is range: a single camera does not measure depth, and the depth
@@ -586,14 +648,11 @@ of Michigan, for example, ran feature-based EKF-SLAM from 2011 to
 IMU, often with the EKF that is built into the autopilot (such as a
 Pixhawk)~\citeptdr{cornell2026tdr, seasentinel2026tdr}. RTK has become common,
 used by 30 of the 74 recent boats that state their GNSS setup, and 11 use a
-dual-antenna receiver for heading. Only 6 of the 83 reports from 2024 to 2026
+dual-antenna receiver for heading. Only 5 of the 83 reports from 2024 to 2026
 describe a SLAM system running on the
 boat~\citeptdr{galaxsea2025tdr, agh2026tdr, mhsseals2026tdr,
 mitarcturus2026tdr, zeronetech2026tdr, calibratorz2026tdr}. These mostly use
 existing packages, such as RTAB-Map~\citeptdr{galaxsea2025tdr, mhsseals2026tdr}.
-% FIXME: zeronetech2026tdr is counted among the 6 SLAM systems above, but
-%   the next sentence says it chose a rolling-window map over global SLAM.
-%   Check whether it belongs in the count, or say "local SLAM".
 One team deliberately chose a local, rolling-window map over global SLAM,
 because loop closure on open water was unreliable~\citeptdr{zeronetech2026tdr},
 and another intentionally avoided localization and mapping altogether to
@@ -617,9 +676,6 @@ the tracking error of the controller is measured~\citeptdr{hagerty2024tdr}. It
 therefore remains open how much a SLAM back end adds over GNSS-based
 positioning on a RoboBoat course. This is the gap that this thesis
 addresses.
-% TODO: Counts come from an LLM-assisted extraction of all 258 TDRs; every
-%   SLAM, no-GNSS and outlier claim was checked against the report text, the
-%   hull/propulsion/sensor counts were not checked one by one.
 
 
 \section{Method Selection}
@@ -672,5 +728,4 @@ open lake with few buildings close to it and an open view of the sky, GNSS
 outages are expected to be few and brief. Their effect, together with the
 float and standalone modes, is still tested in the experiments of this
 thesis.
-% TODO: Check that the 2026 handbook does not restrict GNSS or RTK base
-%   stations on shore, and that the venue has no tall structures nearby.
+

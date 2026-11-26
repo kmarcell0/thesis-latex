@@ -37,9 +37,10 @@ pitch ($\theta$) are not estimated. The boat's pose is therefore:
 
 where $\vect{\xi}$ is the ASV's pose, $x$ and $y$ are the east and north
 position in the world frame, and $\psi$ is the yaw. The yaw is measured counter-clockwise from east,
-$\psi \in (-\pi, \pi]$. The point described by $x$ and $y$ lies midway between the two hulls,
+$\psi \in [-\pi, \pi]$. The point described by $x$ and $y$ lies midway between the two hulls,
 at mid hull length. Frame definitions are given in Section~\ref{sec:system-design-coordinate-frames}.
 The ASV's pose is not the whole state: besides the landmark positions, the
+% the state was augmented with other stuff, mention it briefly here aswell
 gyro bias $b_g$ is also part of it. The full state is defined in
 Section~\ref{sec:system-design-ekf-slam-formulation}.
 
@@ -187,6 +188,23 @@ the bias, and it is measured for each LiDAR in the experiments.
 % a section. The detector has an optional centroid-bias correction; say
 % whether it was used.
 
+% MOVING-BUOYS: main place to update when the study is done.
+% - The FILTER still assumes static buoys (equation below stays); only the
+%   SIMULATION changes, so the assumption is now broken on purpose.
+% - Motion model (design.md 5.4, D26): p_j(t) = a_j + w~_j(t) + s_j(t),
+%   anchor a_j, bounded Gauss-Markov wander (T_w = 60 s, |w~| < R_w =
+%   0.75 R_wc) and a wave sway (A_s = 0.25 R_wc, T_s = 4 s, random
+%   direction and phase); horizontal only, so |p_j - a_j| < R_wc. Levels
+%   R_wc = 0 / 0.1 / 0.2 / 0.4 m [EST]. Vessels stay static.
+% - Rewrite "The simulation does not model the anchoring ... holds exactly"
+%   and "not quantified in this thesis and remain a limitation": the
+%   motion is now scripted (not physical anchoring) and tested in the
+%   moving-buoys study (Section evaluation-sensitivity).
+% - Replace "If a landmark does move, ... overconfident" with the result
+%   of the study (map RMSE / ANEES against R_wc).
+% - NOTE: the sentence "so in the experiments this assumption holds
+%   exactly." is currently on the FIXME comment line below, so it is
+%   commented out and missing from the PDF.
 Buoys are handled as stationary, so for every landmark $j$:
 
 \begin{equation}
@@ -195,12 +213,10 @@ Buoys are handled as stationary, so for every landmark $j$:
 
 In practice, buoys move in a circular pattern centred on their anchor points and up and down with waves.
 This movement greatly depends on the anchoring of the buoys and the weather
-conditions. The simulation does not model the anchoring; the buoys and the
-vessels of the course are fixed in place,
-% FIXME: the courses of Chapter 4 hold only buoys, no vessels; drop
-%   "and the vessels" or add the vessels to the course description. so in the experiments this assumption holds exactly.
+conditions. The simulation does not model the anchoring; the buoys
+of the course are fixed in place,
 As the real-world course is in a sheltered lake with small waves, these motions are expected
-to be small on the real course as well, but they are not quantified in this thesis and remain a limitation.
+to be small in practice as well, but they are not quantified in this thesis and remain a limitation.
 If a landmark does move, the filter treats the motion as noise, and a systematic
 offset makes the filter overconfident.
 
@@ -249,11 +265,9 @@ Not every extrinsic matters equally for the filter. The position of the IMU does
 matter for the gyroscope, as every point of a rigid body turns with the same angular
 rate; only its alignment with the body frame does. The primary GNSS antenna gives the
 position, so its lever arm enters the GNSS observation model
-(Section~\ref{sec:system-design-observation-models}). The two antennas sit on the tips
-of diagonally opposite hulls,
-% FIXME: in asv.yaml the antennas are at x = +-0.76 m, 4 cm in from the hull
-%   ends (+-0.80 m); say "near the tips". Tip to tip would be 1.73 m. giving a 1.657~m baseline, which points $23.5^\circ$ left
-of the bow. This offset is assumed to be configured in the receiver, so the measured
+(Section~\ref{sec:system-design-observation-models}). The two antennas sit near the tips
+of diagonally opposite hulls.
+This offset is assumed to be configured in the receiver, so the measured
 heading refers to the bow of the boat. The LiDAR detector uses the LiDAR extrinsics
 to level the points with Equation~\eqref{eq:leveling}. Of the camera extrinsics, only the
 position and yaw are used, to decide whether a buoy is in a camera's view.
@@ -299,7 +313,7 @@ epoch (0.1~s) late, but with the timestamp of the current fix. To handle this, t
 puts every measurement into a queue sorted by timestamp, and only processes it after a
 short fixed delay. A measurement that arrives later than this delay is counted and
 reported, instead of being applied to the wrong pose. The queue is described in
-Section~\ref{TODO}.
+Section~\ref{TODO}. % Change this todo to the next section in your next run CLAUDE!
 
 On the real boat this assumption does not hold by itself. The sensors have their own
 clocks that have to be synchronized, and transport and processing delays have to be known.
@@ -425,94 +439,748 @@ and the filter recognizes the mode from it
 
 \subsection{Landmark Detection and Data Association}
 \label{sec:assumption-detection}
-% TODO (notes, A7 + simulation simplification):
-% - Correspondences are unknown: the filter is not told which buoy it sees;
-%   it associates by Mahalanobis gate and colour (known colour must match).
-% - Two detectors (D8 a, D21):
-%   * Fake detector: built on ground truth (range, bearing, true colour)
-%     with controlled noise, misses and false alarms. Used for the noise
-%     sweeps. Its errors have exactly the shape the filter assumes, so its
-%     results are optimistic (inverse crime). Main limitation, state it.
-%   * LiDAR detector (D21): range and bearing come from the real (simulated)
-%     LiDAR points: crop own hits, level (eq. levelling), height band,
-%     clustering, cluster centre -> r, beta. Only the COLOUR is an oracle
-%     (camera stand-in): the cluster is placed in the world with the true
-%     pose, matched to the nearest true buoy within a gate g, and gets that
-%     buoy's colour from the map if it is in a camera's view and range, else
-%     UNKNOWN. The true id is only logged; the filter associates on its own.
-%   * Leak: false alarms are always UNKNOWN, so a coloured detection is
-%     always a real buoy (D21 q12: random colour or a stated limitation).
-%   * Calibration (M5.4): the LiDAR detector's sigma_r, sigma_beta, centroid
-%     bias, P_miss and false-alarm rate are measured per LiDAR, and the fake
-%     detector is set to them, so both give comparable results.
-% - The LiDAR comparison runs on a course with only the big buoys (Sur-Mark,
-%   A-2, optionally the indicators; no A-0, no vessels), because the
-%   detector has no size estimate. Results hold for big buoys only.
+The filter does not process point clouds or images. Every buoy reaches it as
+a detection: a range $r$ and a bearing $\beta$ in the level frame
+(Section~\ref{sec:assumption-planar-motion}), and a colour, which is either
+one of the four buoy colours or unknown. The filter assumes that the errors
+of the range and bearing are zero-mean, Gaussian and white, independent from
+scan to scan and from buoy to buoy, with a known covariance for each buoy
+class. This is an assumption of the estimator.
+
+The filter is not told which buoy it sees: the correspondences are unknown,
+and the filter has to find them itself. A detection can only be matched to a
+landmark of the same colour, while a detection of unknown colour can be
+matched to any landmark. Within the colour, a detection is matched to a
+landmark if it is close to it in the Mahalanobis distance, which weighs the
+innovation by its covariance, so the gate is wide when the landmark or the
+pose is uncertain, and narrow when both are known well. A new landmark is
+only started from a coloured detection that is far from every known
+landmark, and it is only confirmed after it has been seen several times. The
+association and the map management are described in
+Section~\ref{sec:system-design-data-association}.
+
+The colour is what makes the association reliable on a RoboBoat course. The
+buoys are few, and most of them are several metres apart, so a buoy of the
+same colour is rarely close enough to be confused with another. Buoys of
+different colours can be told apart by colour alone, no matter how close they
+are. To find where the association breaks, the test courses also hold eight
+close pairs of buoys, 0.8 to 4.0~m apart, five of them of the same colour
+(Section~\ref{sec:simulation-environment-world}).
+
+Two detectors are used in this thesis, and they meet the assumption to a
+different degree. The simulated detector
+(Section~\ref{sec:simulation-environment-detector}) computes the detections
+from the ground truth and adds noise with exactly the shape that the filter
+assumes, so the assumption holds exactly. Its misses, false alarms and colour
+errors are switched on separately in the experiments
+(Section~\ref{sec:evaluation-sensitivity}). Results obtained with it are
+optimistic, as the filter is tested on the same model it was built on. The
+LiDAR detector (Section~\ref{sec:implementation-lidar-processing}) computes
+the range and bearing from the simulated point cloud, by levelling,
+filtering and clustering the points. Its errors depend on the shape of the
+buoy and on how it is seen, for example the centre of a cluster is biased
+towards the boat (Section~\ref{sec:assumption-static-landmarks}), so they
+repeat from scan to scan and break the white-noise assumption. The
+covariance that the filter uses for each LiDAR is measured from the errors of
+its detector, including this bias.
+
+Only the colour is not perceived. A camera detector is outside the scope of
+% MOVING-BUOYS: with --buoy-motion the replay moves the colour stage's
+%   objects to the table position at each scan stamp, so the gate and the
+%   camera check use where the buoy is. Ghosts (perturbation stage) and the
+%   live lidar_detector node keep the anchors. Mention if relevant.
+this thesis, so the LiDAR detector takes the colour from the true map: the
+cluster is placed in the world with the true pose, and gets the colour of the
+true buoy next to it, if a camera on the boat could see that buoy. A cluster
+with no buoy next to it, a false alarm, always has an unknown colour. As only
+coloured detections can start a landmark, false alarms of the LiDAR detector
+can never add a buoy to the map, which a real camera detector would not
+guarantee. This remains a limitation. As the LiDAR detector does not
+estimate the size of a cluster, the LiDARs are only compared on the
+\texttt{big} course, so these results hold for the large buoys only.
 
 \subsection{Map Size}
 \label{sec:assumption-map-size}
-% TODO (notes, A6):
-% FIXME (notes): the object counts below are older than Chapter 4, where
-%   the big course has 30 buoys and the mixed course 50.
-% - The map stays small (the course has 32 objects in total), so the
-%   quadratic cost of the EKF update in the state dimension is acceptable and
-%   no submapping or sparsification is needed. The big-buoy course of the
-%   LiDAR comparison is smaller still (9 buoys, 13 with the indicators).
-% - Cost is not benchmarked in this thesis (D16); say so.
+The filter assumes that the map stays small, at most a few tens of buoys.
+This is why it uses the full EKF-SLAM formulation, with one dense covariance
+matrix over the pose and every landmark, without submaps, sparsification or
+a limit on the number of landmarks
+(Section~\ref{sec:literature-review-alternative-approaches}). This is an
+assumption of the estimator.
+
+The state holds the pose ($x$, $y$, $\psi$), the gyroscope bias, the two
+components of the slow GNSS error, and two coordinates for every landmark, so
+its size is $6 + 2N$. For the 50 buoys of the \texttt{mixed} course this is
+106 values, and the covariance matrix has $106^2 = 11\,236$ entries, about
+90~kB. A buoy update only involves the pose and the one buoy that was seen,
+so it is written to use only those columns of the covariance, and its cost
+grows with the square of the state size, not with its cube. The prediction
+only changes the pose block and the cross terms between the pose and the
+landmarks, so its cost grows only linearly with $N$. As discussed in
+Section~\ref{sec:literature-review-ekf-slam-limitations}, the quadratic cost
+becomes a problem for maps with thousands of landmarks, not for a RoboBoat
+course with tens of buoys.
+
+% MOVING-BUOYS: "the buoys are static" no longer holds in the study;
+%   check the spurious-landmark count there (a moved buoy outside the gate
+%   could be mapped twice) and adjust this argument.
+The map also does not grow without limit during a run. The buoys are static
+(Section~\ref{sec:assumption-static-landmarks}), so a buoy that is seen again
+updates its landmark instead of adding a new one, and a tentative landmark
+that is not confirmed is removed again
+(Section~\ref{sec:assumption-detection}). The state can only grow beyond the
+number of buoys if the data association fails and maps a buoy twice, which
+is measured in the experiments.
+
+In the simulation, the assumption holds: the \texttt{big} course has 30 buoys
+and the \texttt{mixed} course 50
+(Section~\ref{sec:simulation-environment-world}). The computational cost of
+the filter is not measured in this thesis. All experiments are replayed
+offline from the recordings, and the results do not depend on how fast the
+filter runs (Section~\ref{sec:assumption-time}). Whether the filter, together
+with the LiDAR processing, runs in real time on the computer of the boat
+therefore remains open (Section~\ref{sec:conclusion-future-work}).
 
 \subsection{Environment}
 \label{sec:assumption-environment}
-% TODO (notes):
-% - The simulated world has no wind and no water current; only waves (VRX
-%   wavefield, gain/period as above). Currents would make the boat's velocity
-%   over ground differ from its velocity through the water; the filter uses
-%   GNSS velocity over ground, so say whether it matters.
-% - No lidar returns from the water surface or spray; no GNSS multipath.
-%   The simulated LiDAR (gpu_lidar) has no reflectivity or wet-surface
-%   dropouts, and is a regular grid, so the Mid-360's non-repetitive pattern
-%   is only approximated (D21). Each LiDAR needs its own recordings.
-% - Decide whether this goes here or in Simulation Environment, and reference
-%   the other one.
+The RoboBoat course is on a sheltered lake, with calm water, small waves and
+an open view of the sky~\citepdoc{robonation2025roboboat}. The filter assumes
+these conditions in three ways: the boat stays nearly level
+% MOVING-BUOYS: "the buoys stay in place" -> the filter assumes it; the
+%   moving-buoys study breaks it on purpose.
+(Section~\ref{sec:assumption-planar-motion}), the buoys stay in place
+(Section~\ref{sec:assumption-static-landmarks}), and GNSS is available with
+little multipath (Section~\ref{sec:assumption-gnss}). This section adds what
+the filter does not need to know about the environment, and what the
+simulation leaves out.
+
+The filter does not model wind or water current. This is not an assumption
+of calm air or still water, as the motion model is kinematic: it is driven
+by the measured GNSS velocity over ground and the gyroscope, not by the forces
+on the boat (Section~\ref{sec:system-design-motion-model}). A current or a
+wind changes the velocity over ground, which the filter measures and uses as
+it is. If the boat drifts sideways, its course differs from its heading
+(Section~\ref{sec:assumption-planar-motion}), but the filter uses the
+velocity vector, not the direction of the bow, so the drift is still
+followed. Only in a GNSS outage, when the last velocity is held, would a
+change of the wind or current go unseen. The growing position uncertainty of
+the outage has to cover this.
+
+% MOVING-BUOYS: in VRX the static buoys do not move with the waves; the
+%   buoy motion of the study is scripted (buoy_mover system), not caused by
+%   the wave field. Say so here or in Chapter 4.
+The simulated world has waves, but no wind and no current. The waves are
+generated by the VRX wave field~\citep{bingham2019toward}, with a period of
+4~s. In the nominal setting the boat rolls and pitches by about $0.1^\circ$
+(standard deviation) and heaves by about 1~cm. In the wave study, the wave
+height is raised up to a level where the roll and pitch reach about
+$0.4^\circ$ and $0.6^\circ$ and the heave about 5~cm
+(Section~\ref{sec:simulation-environment-conditions}). As the motion model
+does not depend on wind and current, leaving them out of the simulation does
+not favour the filter while GNSS is available.
+
+The simulation also leaves out the effects of the water on the sensors
+(Section~\ref{sec:simulation-environment-limitations}). The simulated LiDAR
+gets no returns from the water surface or spray, no camera images are
+simulated, so the sun's reflection on the water cannot blind a camera, and
+the GNSS has no multipath from the shore. On the real course, these effects
+would mainly reach the filter
+as false alarms and missed detections
+(Section~\ref{sec:literature-review-perception}), and as jumps or slowly
+varying errors of the GNSS position. Their effect on the filter is tested
+indirectly: the detector sweeps add misses and false alarms
+(Section~\ref{sec:assumption-detection}), and the GNSS error has a slowly
+varying part and changes of mode (Section~\ref{sec:assumption-noise}). The
+real sources of these errors are not simulated, so their size on the real
+course remains unknown.
+% TODO: Check that the 2026 handbook describes the venue (sheltered lake,
+%   calm water); same check as in Planar Motion.
 
 
 \section{Sensor Configuration}
 \label{sec:system-design-sensor-configuration}
-% TODO: LiDAR/camera resolution analysis
-% - The 2-3 candidate LiDARs of the comparison (D21, not chosen yet) and the
-%   >= 2-beam detection range per buoy class for each (asv_report.json).
+
+The sensor configuration follows the split between the sensors described in
+Section~\ref{sec:literature-review-perception}. The models, rates and main
+parameters of the sensors are listed in
+Table~\ref{tab:simulation-environment-sensors}.
+
+The basic configuration is one LiDAR on the mast of the boat. This sensor
+handles the range and bearing of the landmarks, which are the landmark
+measurements of the filter (Section~\ref{sec:assumption-detection}). Cameras
+handle the colour and size of the buoys. Cameras do not return accurate range
+measurements, so they are not used for this purpose. Stereo cameras are
+forgone, as they only return accurate measurements at close ranges, where the
+LiDAR is also accurate. The plan for the real boat is one or more cameras
+whose video is fed into a YOLO object detector, which gives the class, the
+colour and a rough position of each buoy
+(Section~\ref{sec:implementation-camera-classification}). In the simulation the
+colour is given by the simulated detector instead
+(Section~\ref{sec:simulation-environment-detector}).
+% FIXME: the simulated boat carries a ZED 2i stereo camera
+%   (Table tab:simulation-environment-sensors), which contradicts "stereo
+%   cameras are forgone"; either say the stereo camera is carried but its
+%   depth is not used, or replace it in the model.
+
+The pose is estimated from the IMU and the dual-antenna GNSS receiver. The IMU
+drives the prediction step (Section~\ref{sec:system-design-motion-model}). The
+GNSS receiver, with RTK corrections, gives the absolute position, velocity and
+heading (Section~\ref{sec:literature-review-gnss-aided-navigation}); the
+filter's assumptions about it are given in Section~\ref{sec:assumption-gnss}.
+
 
 \section{Coordinate Frames and Transformations}
 \label{sec:system-design-coordinate-frames}
-% TODO: TF tree, WGS84 to ENU
+
+The system uses four kinds of frames, following the ROS
+conventions~\citepdoc{rep103, rep105}. The world frame $\mathcal{W}$ is the
+local ENU frame of Section~\ref{sec:assumption-local-frame}, and it is also the
+map frame of the filter. The body frame $\mathcal{B}$ is fixed to the boat,
+with $x$ pointing forward, $y$ to the left and $z$ up; its origin is the point
+described by the pose (Section~\ref{sec:assumption-planar-motion}). Each sensor
+has its own frame $\mathcal{S}$, which is fixed to the body frame by the
+extrinsics (Section~\ref{sec:assumption-extrinsics}). Finally, the level frame
+$\mathcal{H}$ has the origin and yaw of the body frame, but its $z$ axis points
+up; the landmark measurements are given in this frame
+(Section~\ref{sec:assumption-planar-motion}).
+
+The frames form a tree, shown in Figure~\ref{fig:frame-tree}. The transform
+from the world to the map frame is the identity. The transform from the map
+to the body frame is the pose estimated by the filter, and the transforms from
+the body to the sensor frames are static. Each frame has exactly one parent,
+so in the simulation the body frame is attached either to the filter's
+estimate or, when the filter is not running, to the ground truth.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics{figures/03-system-design/frame_tree.pdf}
+  \caption{Frame tree of the system. Grey arrows are static transforms; the
+    blue arrow is the pose estimated by the filter. When the filter is not
+    running, the body frame is attached to the world frame by the ground truth
+    instead (dashed). The level frame $\mathcal{H}$ is computed from the body
+    frame and is not part of the tree.}
+  \label{fig:frame-tree}
+\end{figure}
+% REVIEW: the wide-angle front camera (cam_wide_front_link) is left out of
+%   the figure; add it if it stays in the model (see the FIXME in Sensor
+%   Configuration and Section 4.3).
+
+The GNSS fixes arrive as latitude $\phi_G$, longitude $\lambda_G$ and height
+$h_G$ on the WGS84 ellipsoid, and are converted to the world frame in two
+steps~\citep{groves2013principles}. First, the fix is converted to
+Earth-centred, Earth-fixed (ECEF) coordinates:
+\begin{equation}
+  \vect{p}_E =
+  \begin{bmatrix}
+    (R_N + h_G) \cos\phi_G \cos\lambda_G \\
+    (R_N + h_G) \cos\phi_G \sin\lambda_G \\
+    \left( (1 - e^2) R_N + h_G \right) \sin\phi_G
+  \end{bmatrix},
+  \qquad
+  R_N = \frac{a}{\sqrt{1 - e^2 \sin^2\phi_G}},
+  \label{eq:geo-to-ecef}
+\end{equation}
+where $R_N$ is the radius of curvature in the prime vertical. Then the
+difference from the reference point $\vect{p}_0$ is rotated into the east,
+north and up axes of the reference point:
+\begin{equation}
+  \vect{p}_\mathcal{W} =
+  \begin{bmatrix}
+    -\sin\lambda_0 & \cos\lambda_0 & 0 \\
+    -\sin\phi_0 \cos\lambda_0 & -\sin\phi_0 \sin\lambda_0 & \cos\phi_0 \\
+    \cos\phi_0 \cos\lambda_0 & \cos\phi_0 \sin\lambda_0 & \sin\phi_0
+  \end{bmatrix}
+  \left( \vect{p}_E - \vect{p}_0 \right).
+  \label{eq:ecef-to-enu}
+\end{equation}
+This is an exact rotation, not an approximation; the only approximation is
+that the filter then treats the tangent plane as flat, which is discussed in
+Section~\ref{sec:assumption-local-frame}. The simulator uses the same
+conversion in the other direction to generate the fixes
+(Section~\ref{sec:simulation-environment-sensor-errors}). The GNSS velocity is
+already given in ENU, and the heading is converted from azimuth to yaw with
+Equation~\eqref{eq:yaw-azimuth}.
 
 \section{Vehicle Motion Model}
 \label{sec:system-design-motion-model}
-% TODO: Derive the vehicle motion model
+
+The motion model of the filter is kinematic: it does not model the forces on
+the boat, only how the pose changes with the measured velocities. A dynamic
+model would need the mass, the added mass, the drag and the thrust of the
+boat~\citep{fossen2021handbook}, which are not known accurately for the real
+boat, and are not calibrated in the simulation either
+(Section~\ref{sec:simulation-environment-vehicle-sensors}). The kinematic model
+needs none of these. It also means that wind and current do not have to be
+modelled, as they are already contained in the measured velocity
+(Section~\ref{sec:assumption-environment}).
+
+The control input of the filter, $\vect{u}_t$ in the notation of
+Section~\ref{sec:literature-review-probabilistic-state-estimation}, is made of
+two measurements: the GNSS velocity of the primary antenna
+$\vect{v}_A = [v_E, v_N]^\top$ in the world frame, and the gyroscope $z$ rate
+$\omega_m$. The gyroscope bias is removed with $\hat{\omega} = \omega_m - b_g$
+(Section~\ref{sec:assumption-noise}). The accelerometer is not used, as
+integrating the acceleration would only give a velocity that drifts, while the
+GNSS already measures it directly.
+
+The antenna is not at the body origin, so when the boat turns, the antenna
+moves faster or slower than the origin. With the lever arm
+$\vect{l} = [l_x, l_y]^\top$ of the antenna in the body frame
+(Section~\ref{sec:assumption-extrinsics}), the motion model is
+\begin{equation}
+  \begin{aligned}
+    \dot{x} &= v_E + \hat{\omega}\,(l_x \sin\psi + l_y \cos\psi), \\
+    \dot{y} &= v_N - \hat{\omega}\,(l_x \cos\psi - l_y \sin\psi), \\
+    \dot{\psi} &= \hat{\omega}, \\
+    \dot{b}_g &= w_b,
+  \end{aligned}
+  \label{eq:motion-model}
+\end{equation}
+where $w_b$ is the white noise that drives the random walk of the bias. The
+correction terms are the velocity of the antenna relative to the body origin,
+caused by the rotation, which is subtracted from the measured velocity.
+The landmarks do not appear in the model, as they are static
+(Section~\ref{sec:assumption-static-landmarks}).
+
+The filter predicts at every gyroscope sample, at 250~Hz, with a single Euler
+step of Equation~\eqref{eq:motion-model} over the time $\Delta t$ since the
+previous sample; the yaw is then wrapped to $(-\pi, \pi]$. The GNSS velocity
+arrives at only 10~Hz, so it is held constant between two fixes. As
+$\Delta t$ is 4~ms, the error of the Euler step is negligible. The Jacobian
+$\mat{G}_t$ of this step, and the prediction of the other states, are given in
+Section~\ref{sec:system-design-ekf-slam-formulation}; the process noise is
+given in Section~\ref{sec:system-design-noise-models}, and the behaviour of the
+model during a GNSS outage in
+Section~\ref{sec:system-design-observation-models}.
 
 \section{Observation Models}
 \label{sec:system-design-observation-models}
-% TODO: Range-bearing landmark model, GNSS model
-% - Pointed to from GNSS Availability: the filter recognizes the GNSS mode
-%   from the reported covariance, m* = argmin_m |ln Sigma_EE - ln sigma_m^2|,
-%   and uses the white part of that mode as Q; a mode change resets the slow
-%   error state. Heading model h = wrap(pi/2 - psi), skipped when the
-%   baseline is not fixed.
-% - Outage handling: the last GNSS velocity is held, and after 0.15 s the
-%   position variance grows with q_a = 0.009 m^2/s^3 (about 1.7 m after
-%   10 s, 9 m after 30 s).
+
+The filter has three measurement models: the GNSS position, the GNSS heading
+and the range and bearing of a buoy. The GNSS velocity and the gyroscope are
+inputs of the motion model (Section~\ref{sec:system-design-motion-model}),
+not measurements. The Jacobians $\mat{H}_t$ of the models are given in
+Section~\ref{sec:system-design-ekf-slam-formulation}, and their measurement
+noise in Section~\ref{sec:system-design-noise-models}.
+
+\subsection{GNSS Position}
+
+The GNSS receiver measures the position of the primary antenna, not of the
+body origin, so the lever arm $\vect{l}$
+(Section~\ref{sec:assumption-extrinsics}) is rotated by the yaw and added to
+the position. The slow part of the GNSS error $\hat{\vect{\beta}}_G$ is part
+of the state (Section~\ref{sec:assumption-noise}), so it is added as well:
+\begin{equation}
+  h_p(\vect{x}_t) =
+  \begin{bmatrix}
+    x + l_x \cos\psi - l_y \sin\psi + \beta_E \\
+    y + l_x \sin\psi + l_y \cos\psi + \beta_N
+  \end{bmatrix}.
+  \label{eq:gnss-position-model}
+\end{equation}
+The lever arm is used in the plane only. Roll and pitch move the antenna, which
+is 18.5~cm above the body origin, by up to about 3~cm at $5^\circ$ of tilt.
+This is more than the RTK-fixed noise, but the tilt on the course is far
+smaller (Section~\ref{sec:assumption-planar-motion}), so the error is left to
+the measurement noise.
+
+The receiver does not report its mode directly, only the covariance of the
+fix (Section~\ref{sec:assumption-gnss}). As the reported variance differs by
+orders of magnitude between the modes, the filter recognizes the mode as the
+one whose variance $\sigma_m^2$ is closest to the reported east variance on a
+logarithmic scale:
+\begin{equation}
+  m^* = \operatorname*{arg\,min}_m
+    \left| \ln \Sigma_{\mathrm{fix},EE} - \ln \sigma_m^2 \right|.
+  \label{eq:gnss-mode}
+\end{equation}
+The measurement noise is then the white part of the error of mode $m^*$. When
+the mode changes, the slow error of the new mode is unrelated to the old one,
+so $\hat{\vect{\beta}}_G$ is reset to zero, with the steady-state variance of
+the new mode.
+
+\subsection{GNSS Heading}
+
+The dual-antenna receiver measures the azimuth $\alpha$ of the bow, which is
+converted from the yaw with Equation~\eqref{eq:yaw-azimuth}:
+\begin{equation}
+  h_\alpha(\vect{x}_t) = \operatorname{wrap}\left( \frac{\pi}{2} - \psi
+    \right).
+  \label{eq:gnss-heading-model}
+\end{equation}
+The innovation is wrapped to $(-\pi, \pi]$ as well, as the measured and the
+predicted azimuth can differ by nearly $2\pi$ for the same direction. A
+heading is only used when the receiver reports a fixed baseline. The bias of
+the gyroscope does not appear in the model, but it is corrected by every
+heading update through its correlation with the yaw
+(Section~\ref{sec:assumption-gnss}).
+
+\subsection{GNSS Outages}
+
+During an outage there is no position, heading or velocity measurement. The
+filter keeps predicting with the last GNSS velocity, but this velocity becomes
+less and less accurate. To account for this, once the velocity is older than
+0.15~s (1.5 GNSS periods), the variance of the position grows as that of a
+velocity error which is a random walk, with density $q_a = 0.009$~m$^2$/s$^3$.
+This gives a position standard deviation of about 1.7~m per axis after 10~s
+and 9~m after 30~s of outage. The yaw is still predicted from the gyroscope,
+with its last estimated bias. The value of $q_a$ is an estimate; the effect of
+the outages is evaluated in Section~\ref{sec:evaluation-sensitivity}.
+
+\subsection{Buoy Range and Bearing}
+
+A detection $\vect{z} = [r, \beta]^\top$ gives the range and bearing of a buoy
+from the body origin in the level frame
+(Section~\ref{sec:assumption-detection}), so this model has no lever arm. With
+the offset of buoy $j$ from the boat, $\vect{d} = \vect{m}_j - [x, y]^\top$
+and $q = \vect{d}^\top \vect{d}$, the model is
+\begin{equation}
+  h_j(\vect{x}_t) =
+  \begin{bmatrix}
+    \sqrt{q} \\
+    \operatorname{wrap}\left( \operatorname{atan2}(d_y, d_x) - \psi \right)
+  \end{bmatrix},
+  \label{eq:buoy-model}
+\end{equation}
+which is Equation~\eqref{eq:yaw-bearing} solved for the bearing. The bearing
+innovation is wrapped, as for the heading. The model depends only on the
+pose and on buoy $j$, so its Jacobian is sparse, but through the covariance
+the update still moves every correlated state
+(Section~\ref{sec:literature-review-ekf-slam-limitations}).
+
+The LiDAR detector places the buoys slightly too close, as the centre of a
+cluster lies on the near side of the buoy
+(Section~\ref{sec:assumption-static-landmarks}). The filter removes this with
+a range bias $b_c$ per buoy class, $r' = r - b_c$, and uses the noise of that
+class, both measured from the detector
+(Section~\ref{sec:system-design-noise-models}). Which buoy $j$ a detection
+belongs to is decided before the update
+(Section~\ref{sec:system-design-data-association}).
 
 \section{EKF-SLAM Formulation}
 \label{sec:system-design-ekf-slam-formulation}
-% TODO: State vector, prediction, correction, state augmentation
+% TODO understand this, I dont know shiii
+
+The filter is the EKF-SLAM of
+Section~\ref{sec:literature-review-ekf-slam-limitations}, with the motion
+model of Section~\ref{sec:system-design-motion-model} and the measurement
+models of Section~\ref{sec:system-design-observation-models}. This section
+gives the parts that are specific to this filter: the state, its
+initialization, the Jacobians, and how landmarks are added.
+
+\subsection{State Vector}
+
+Besides the pose, the state holds the gyroscope bias, the slow part of the
+GNSS error (Section~\ref{sec:assumption-noise}), and the position of every
+landmark:
+\begin{equation}
+  \vect{x}_t = \left[\, x,\; y,\; \psi,\; b_g,\; \beta_E,\; \beta_N,\;
+    m_{1,x},\; m_{1,y},\; \dots,\; m_{N,x},\; m_{N,y} \,\right]^\top.
+  \label{eq:state-vector}
+\end{equation}
+Its size is $6 + 2N$ (Section~\ref{sec:assumption-map-size}). The first four
+values are called the vehicle states below. The colour of each landmark, and
+whether it is confirmed, are kept next to the state by the map management
+(Section~\ref{sec:system-design-data-association}), as they are not
+estimated.
+
+\subsection{Initialization}
+
+The filter starts at the first GNSS epoch that has both a position and a
+heading. The yaw is taken from the heading by inverting
+Equation~\eqref{eq:gnss-heading-model}, and the position from the fix by
+subtracting the rotated lever arm in
+Equation~\eqref{eq:gnss-position-model}. The bias and the slow GNSS error
+start at zero, with the variance of the turn-on bias $\sigma_{b0}^2$ and the
+steady-state variance of the current GNSS mode. The initial covariance of the
+pose follows from the noise of the two measurements; as the slow GNSS error
+is contained in the first fix, the initial position and $\hat{\vect{\beta}}_G$
+start with a negative correlation. The map starts empty.
+
+\subsection{Prediction}
+
+The vehicle states are predicted with an Euler step of
+Equation~\eqref{eq:motion-model}. The slow GNSS error is a Gauss--Markov
+process, so its mean decays as
+$\hat{\vect{\beta}}_G \leftarrow e^{-\Delta t / T_c} \hat{\vect{\beta}}_G$,
+where $T_c$ is the correlation time of the current mode. The landmarks are
+static and do not change. The Jacobian of the prediction is therefore
+block-diagonal,
+\begin{equation}
+  \mat{G}_t = \operatorname{diag}\left( \mat{I}_4 + \Delta t\, \mat{F}_t,\;
+    e^{-\Delta t / T_c} \mat{I}_2,\; \mat{I}_{2N} \right),
+  \label{eq:prediction-jacobian}
+\end{equation}
+where $\mat{F}_t$ is the Jacobian of Equation~\eqref{eq:motion-model} with
+respect to the vehicle states. With $s = \sin\psi$ and $c = \cos\psi$, its
+only non-zero entries are
+\begin{equation}
+  \begin{aligned}
+    \frac{\partial \dot{x}}{\partial \psi} &= \hat{\omega}\,(l_x c - l_y s), &
+    \frac{\partial \dot{x}}{\partial b_g} &= -(l_x s + l_y c), \\
+    \frac{\partial \dot{y}}{\partial \psi} &= \hat{\omega}\,(l_x s + l_y c), &
+    \frac{\partial \dot{y}}{\partial b_g} &= l_x c - l_y s, \qquad
+    \frac{\partial \dot{\psi}}{\partial b_g} = -1.
+  \end{aligned}
+  \label{eq:motion-jacobian}
+\end{equation}
+As the landmark block of $\mat{G}_t$ is the identity, the prediction only
+changes the vehicle block of the covariance and its cross terms with the
+landmarks, so its cost grows only linearly with $N$
+(Section~\ref{sec:assumption-map-size}). The process noise $\mat{R}_t$ is
+given in Section~\ref{sec:system-design-noise-models}.
+
+\subsection{Correction}
+
+Every measurement is applied with the EKF correction of
+Equations~\eqref{eq:ekf1}--\eqref{eq:ekf5}, one measurement at a time. Two
+changes are made to it. First, the bearing and heading innovations, and the
+yaw after the update, are wrapped to $(-\pi, \pi]$. Second, the covariance
+is updated in the Joseph form,
+\begin{equation}
+  \mat{\Sigma}_t = (\mat{I} - \mat{K}_t \mat{H}_t)\, \bar{\mat{\Sigma}}_t\,
+    (\mat{I} - \mat{K}_t \mat{H}_t)^\top
+    + \mat{K}_t \mat{Q}_t \mat{K}_t^\top,
+  \label{eq:joseph}
+\end{equation}
+which keeps the covariance symmetric and positive definite despite rounding
+errors~\citep{barshalom2001estimation}.
+
+The Jacobians $\mat{H}_t$ are sparse. The GNSS position depends only on
+$x$, $y$, $\psi$ and $\hat{\vect{\beta}}_G$, and the heading only on $\psi$:
+\begin{equation}
+  \mat{H}_p =
+  \begin{bmatrix}
+    1 & 0 & -l_x s - l_y c & 0 & 1 & 0 & \mat{0} \\
+    0 & 1 & l_x c - l_y s & 0 & 0 & 1 & \mat{0}
+  \end{bmatrix},
+  \qquad
+  \mat{H}_\alpha =
+  \begin{bmatrix}
+    0 & 0 & -1 & 0 & 0 & 0 & \mat{0}
+  \end{bmatrix}.
+  \label{eq:gnss-jacobians}
+\end{equation}
+A buoy measurement depends only on the pose and on buoy $j$. With $\vect{d}$
+and $q$ as in Equation~\eqref{eq:buoy-model}, its non-zero blocks are
+\begin{equation}
+  \mat{H}_{j,v} =
+  \begin{bmatrix}
+    -d_x / \sqrt{q} & -d_y / \sqrt{q} & 0 & 0 \\
+    d_y / q & -d_x / q & -1 & 0
+  \end{bmatrix},
+  \qquad
+  \mat{H}_{j,m} =
+  \begin{bmatrix}
+    d_x / \sqrt{q} & d_y / \sqrt{q} \\
+    -d_y / q & d_x / q
+  \end{bmatrix},
+  \label{eq:buoy-jacobian}
+\end{equation}
+on the vehicle states and on $\vect{m}_j$. Because of this sparsity, the
+update is computed only from the columns of the covariance that belong to
+these states, which keeps its cost quadratic in $N$
+(Section~\ref{sec:assumption-map-size}).
+
+\subsection{State Augmentation}
+
+When the data association starts a new landmark
+(Section~\ref{sec:system-design-data-association}), its position is computed
+from the detection with the inverse of Equation~\eqref{eq:buoy-model}:
+\begin{equation}
+  \vect{m}_{N+1} = h^{-1}(\vect{x}_t, \vect{z}) =
+  \begin{bmatrix} x \\ y \end{bmatrix}
+  + r \begin{bmatrix} \cos(\psi + \beta) \\ \sin(\psi + \beta) \end{bmatrix},
+  \label{eq:landmark-init}
+\end{equation}
+and the state is extended by these two values. With $\mat{J}_x$ and
+$\mat{J}_z$, the Jacobians of $h^{-1}$ with respect to the vehicle states
+and to the detection, the covariance is extended by
+\begin{equation}
+  \mat{\Sigma}_{N+1,N+1} = \mat{J}_x \mat{\Sigma}_{vv} \mat{J}_x^\top
+    + \mat{J}_z \mat{Q}_j \mat{J}_z^\top,
+  \qquad
+  \mat{\Sigma}_{N+1,\cdot} = \mat{J}_x \mat{\Sigma}_{v,\cdot},
+  \label{eq:landmark-init-cov}
+\end{equation}
+where $\mat{\Sigma}_{vv}$ is the vehicle block of the covariance,
+$\mat{\Sigma}_{v,\cdot}$ its rows for every existing state, and $\mat{Q}_j$
+the measurement noise of the detection. The cross terms are what make the new
+landmark correlated with the pose and the rest of the map from the start
+(Section~\ref{sec:literature-review-slam-problem}). A tentative landmark
+that is not confirmed is removed by deleting its rows and columns.
 
 \section{Noise Models}
 \label{sec:system-design-noise-models}
-% TODO: Datasheet-based Q and R
-% - Pointed to from Sensor Noise Model: gyro bias as a random walk
-%   (q_b = 2 sigma_ss^2 / T_c, turn-on bias in P0), slow GNSS error as a
-%   Gauss-Markov state per axis (reset at a mode switch), and the alternative
-%   white model with the inflation factor kappa_G per mode (10 / 486 / 604).
+
+As the physical sensors are not yet available to the team, the noise values
+of the filter are taken from the datasheets of the sensors, and are estimates
+where the datasheet gives no value. These values are varied in the
+experiments, so as not to trust the manufacturers blindly
+(Section~\ref{sec:assumption-noise}). The filter keeps its own copy of every
+value, so it can be given a noise that differs from the simulated one. In the
+nominal case the two are equal, except for the slow GNSS error described
+below. The simulated values and their sources are given in
+Section~\ref{sec:simulation-environment-sensor-errors}; the values of the
+filter are listed in Table~\ref{tab:filter-noise}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Noise values assumed by the filter in the nominal case. GNSS
+    values are per horizontal axis, for the RTK fixed, RTK float and
+    standalone modes.}
+  \label{tab:filter-noise}
+  \small
+  \begin{tabular}{llll}
+    \hline
+    Quantity & Symbol & Value & Source \\
+    \hline
+    GNSS velocity noise & $\sigma_v$ & 0.03~m/s & datasheet \\
+    Gyroscope noise density & $N_d$
+      & $6.63 \cdot 10^{-5}$~rad/s/$\sqrt{\text{Hz}}$ & datasheet \\
+    Gyroscope bias at start & $\sigma_{b0}$
+      & $1.71 \cdot 10^{-3}$~rad/s & estimate \\
+    Bias random walk & $q_b$
+      & $2.67 \cdot 10^{-10}$~rad$^2$/s$^3$ & estimate \\
+    GNSS heading noise & $\sigma_\alpha$ & 1.05~mrad & datasheet \\
+    GNSS white error & $\sigma_w$ & 0.005 / 0.05 / 0.3~m & estimate \\
+    GNSS slow error & $\sigma_{ss}$ & 0.009 / 0.285 / 2.205~m
+      & $1.5\times$ simulated \\
+    Slow error corr.\ time & $T_c$ & 120 / 120 / 600~s
+      & $2\times$ simulated \\
+    Inflation (white model) & $\kappa_G$ & 10 / 486 / 604 & calibrated \\
+    Outage velocity growth   & $q_a$         & 0.009~m$^2$/s$^3$ & estimate \\
+    Detection noise          & $\sigma_r$, $\sigma_\beta$ & 0.10~m, 0.02~rad
+                                                    & simulated detector \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Process Noise}
+
+The motion model is driven by measured inputs
+(Section~\ref{sec:system-design-motion-model}), so its process noise is the
+noise of these inputs, together with the driving noise of the states that
+change randomly. The continuous noise density is
+\begin{equation}
+  \mat{R}_c = \operatorname{diag}\left( \sigma_v^2 T_G,\; \sigma_v^2 T_G,\;
+    N_d^2,\; q_b,\; \frac{2\sigma_{ss}^2}{T_c},\; \frac{2\sigma_{ss}^2}{T_c}
+    \right),
+  \label{eq:process-noise-density}
+\end{equation}
+on the east and north GNSS velocity, the gyroscope rate, the gyroscope bias
+and the two components of the slow GNSS error. The GNSS velocity is held for
+one epoch $T_G$, so its white error acts on the position like a white noise
+of density $\sigma_v^2 T_G$. The density is mapped to the state through the
+Jacobian of the motion model with respect to these inputs and noises, and is
+discretized over the step $\Delta t$ with the method of Van
+Loan~\citep{vanloan1978computing}, which gives the process noise $\mat{R}_t$
+exactly for any $\Delta t$.
+
+The gyroscope bias is modelled as a random walk. The simulated wandering bias
+is a Gauss--Markov process with a correlation time of 300~s, longer than a
+run, so over a run it grows like a random walk of density
+$q_b = 2\sigma_{ss}^2 / T_c$, with $\sigma_{ss}$ and $T_c$ of the gyroscope
+bias (Section~\ref{sec:simulation-environment-sensor-errors}). The turn-on
+bias is constant, so it is not process noise: it is covered by the initial
+variance of the bias, $\sigma_{b0}^2$, the sum of the variances of the
+turn-on and the wandering bias.
+
+The slow GNSS error is modelled as a Gauss--Markov process on each of the two
+horizontal axes, with $\sigma_{ss}$ and $T_c$ of the recognized mode, and it
+is reset at a mode switch (Section~\ref{sec:system-design-observation-models}).
+These are the only values where the filter deliberately differs from the
+simulation: it assumes a slow error that is 1.5 times larger and changes 2
+times more slowly. On the real receiver the split of the error into a white
+and a slow part is not known, so the filter is made cautious rather than
+matched to the simulator. The growth of the position uncertainty in an outage
+is described in Section~\ref{sec:system-design-observation-models}.
+
+\subsection{Measurement Noise}
+
+The GNSS position uses the white part of the error of the recognized mode,
+$\mat{Q}_t = \sigma_w^2 \mat{I}_2$, as the slow part is in the state. The
+alternative is to leave the slow error out of the state and treat the whole
+error as white. The reported covariance of the fix then has to be inflated
+by a factor $\kappa_G$ per mode, otherwise the filter becomes overconfident.
+The factors were calibrated so that the ANEES is 3 on calibration runs that
+are separate from the test runs. Both models are compared in
+Section~\ref{sec:evaluation-consistency}.
+
+The heading uses the datasheet accuracy scaled to the baseline of the boat,
+$\sigma_\alpha = 1.05$~mrad
+(Section~\ref{sec:simulation-environment-sensor-errors}).
+For the simulated detector, the noise of a detection is
+$\mat{Q}_t = \operatorname{diag}(\sigma_r^2, \sigma_\beta^2)$, equal to the
+noise the detector adds (Section~\ref{sec:simulation-environment-detector}).
+For the LiDAR detector, the range bias $b_c$ and the noise
+$\sigma_{r,c}$, $\sigma_{\beta,c}$ of each buoy class are measured from the
+errors of the detector against the ground truth, separately for every LiDAR
+(Section~\ref{sec:implementation-lidar-processing}).
 
 \section{Data Association and Map Management Design}
 \label{sec:system-design-data-association}
-% TODO: Data association and map management design
+
+The data association decides which landmark each detection belongs to, and
+the map management decides when a landmark is added or removed. The
+assumptions behind both, and the role of the colour, are given in
+Section~\ref{sec:assumption-detection}; the general methods are discussed in
+Section~\ref{sec:literature-review-ekf-slam-limitations}. The detections of
+one LiDAR scan are processed together, after the filter has been predicted
+to the time stamp of the scan. Detections of vessels (class \emph{other})
+are not mapped. The scan is then processed in five steps.
+
+\begin{enumerate}
+  \item \textbf{Colour.} A detection of a known colour can only be paired
+    with a landmark of the same colour, while a detection of unknown colour
+    can be paired with any landmark.
+  \item \textbf{Gate.} For every compatible pair of detection $i$ and
+    landmark $j$, the innovation $\vect{\nu}_{ij}$ and its covariance
+    $\mat{S}_{ij}$ are computed with the buoy model of
+    Section~\ref{sec:system-design-observation-models}, without changing the
+    state. The pair is in the gate if its squared Mahalanobis
+    distance~\citep{mahalanobis1936generalised} is
+    \begin{equation}
+      d_{M,ij}^2 = \vect{\nu}_{ij}^\top \mat{S}_{ij}^{-1} \vect{\nu}_{ij}
+        \leq \gamma_a = 9.21,
+      \label{eq:association-gate}
+    \end{equation}
+    the 99\,\% quantile of the $\chi^2$ distribution with two degrees of
+    freedom.
+  \item \textbf{Pairing.} The gated pairs of the scan are sorted by
+    $d_M^2$, and taken from the smallest, as long as neither the detection
+    nor the landmark is already taken (greedy global nearest neighbour).
+    This way a landmark gets at most one detection per scan, and the result
+    does not depend on the order of the detections. Every taken pair is
+    applied as a buoy update
+    (Section~\ref{sec:system-design-ekf-slam-formulation}).
+  \item \textbf{New landmarks.} A coloured detection starts a new landmark
+    only if it is far from every compatible landmark,
+    $d_M^2 > \gamma_\mathrm{new} = 23.03$ (the 99.999\,\% quantile). A
+    detection between the two thresholds is ambiguous and is not used.
+    With a single threshold, the 1\,\% of true detections that fall outside
+    $\gamma_a$ would each start a duplicate of their buoy. Detections of
+    unknown colour never start a landmark.
+  \item \textbf{Confirmation and removal.} A new landmark is tentative until
+    it has been seen $n_\mathrm{conf} = 3$ times. A tentative landmark that
+    is not seen for more than $t_\mathrm{drop} = 1.0$~s is removed from the
+    state (Section~\ref{sec:system-design-ekf-slam-formulation}). Confirmed
+    landmarks are never removed. Tentative landmarks are part of the state
+    and are updated like the others.
+\end{enumerate}
+
+The second threshold limits how close two buoys of the same colour can be
+and still be mapped separately: around a known buoy, no new buoy can be
+started within $\sqrt{\gamma_\mathrm{new}}$ predicted standard deviations,
+about 1.8~m at a range of 18.75~m. The close pairs of the test courses
+(Section~\ref{sec:simulation-environment-world}) are placed to find where
+this breaks.
+
+The greedy pairing tests every pair on its own, and ignores that the errors
+of all detections of a scan share the same pose error. Two extensions are
+therefore studied in Section~\ref{sec:evaluation-sensitivity}: the joint
+compatibility test (JCBB)~\citep{neira2001data}, which replaces the pairing
+step, and the merging of same-colour landmarks that end up closer than
+0.4~m, which removes the duplicates that the detector bias can still create.
+Both are switched off in the nominal filter. The values of $n_\mathrm{conf}$,
+$t_\mathrm{drop}$ and the merging radius are estimates.

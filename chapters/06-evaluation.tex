@@ -2,10 +2,51 @@
 \chapter{Evaluation}
 \label{chap:evaluation}
 %----------------------------------------------------------------------------
+% TODO (chapter as a whole):
+% - Order: how it is measured (6.1, 6.2) -> is the filter consistent when
+%   its model is right, and what breaks it (6.3) -> how accurate the nominal
+%   system is (6.4) -> one factor at a time (6.5) -> discussion (6.6).
+%   Consistency was moved before accuracy: the reference checks of 6.3
+%   explain the nominal ANEES that 6.4 and every study of 6.5 report.
+% - All numbers come from the sweep outputs (runs.csv, settings.csv) via
+%   the M6.3 scripts; design.md 10 has the [MEASURED] values to check the
+%   text against. Report means over 50 seeds with a 95 % interval.
+% - Each study: setting, one table, one or two figures, the finding in a
+%   few sentences. The cause of a finding goes in the study; what it means
+%   for the real boat goes in 6.6.
 
 \section{Metrics}
 \label{sec:evaluation-metrics}
-% TODO: ATE, NIS
+% TODO: Metrics computed by asv_eval (evaluate_run); the tools are in
+%   Ch. 5 Evaluation Tools, only the definitions here.
+% - Localization: position RMSE and heading RMSE over the run (the ATE),
+%   reported separately; also the mean error (bias). No trajectory
+%   alignment: GNSS puts the estimate in the world frame, and an alignment
+%   would hide the error that is measured. For outages also per window:
+%   RMSE, maximum and the error at its end (e_end).
+% - Map: landmarks matched one-to-one to the true buoys (Hungarian,
+%   kuhn1955hungarian) within a cutoff of 1.0 m [EST] (below half the
+%   smallest spacing of two mapped buoys, 2.438 m); only confirmed
+%   landmarks, and only buoys seen at least once with a colour (a buoy seen
+%   only as unknown is counted apart). Map RMSE of the matched pairs, missed
+%   buoys, spurious landmarks, colour accuracy.
+% - Landmark d^2 (proposed symbol, M6.2f-b): per matched pair, the error
+%   weighted by the final landmark covariance; chi^2_2 if consistent. One
+%   value per landmark at the end of a run, not averaged over seeds.
+% - Moving buoys: the map is scored against the time-mean of each buoy's
+%   true position over the run (D26 C b); point to Ch. 6.5 Moving Buoys.
+% - Association errors (M6.2c E a): an update is wrong if its detection is
+%   a false alarm or belongs to another buoy than the landmark's owner (the
+%   most frequent true id of its updates). Known blind spot: a coloured
+%   false alarm that starts a landmark on an unmapped buoy shows up as a
+%   spurious or wrong-coloured landmark instead.
+% - Cost of the association: JCBB node count per scan and the number of
+%   greedy fallbacks (M6.2j-b). No CPU time (D16; Ch. 7 Future Work).
+% - Consistency: NEES/ANEES (below) and NIS per sensor (GNSS position 2,
+%   heading 1, buoy 2 degrees of freedom). The buoy NIS is cut off by the
+%   gate and biased low; say so. Possibly a short NIS subsection after
+%   NEES, with the same band construction.
+% - Number of seeds N_r = 50 (D10); point to the band table below.
 
 \subsection{Normalized Estimation Error Squared}
 \label{sec:evaluation-nees}
@@ -59,31 +100,180 @@ band at about 95\,\% of the time steps, and at least 90\,\%.
 
 \section{Experimental Scenarios}
 \label{sec:evaluation-scenarios}
-% TODO: Describe the experimental scenarios
-
-\section{Localization and Mapping Accuracy}
-\label{sec:evaluation-accuracy}
-% TODO: Localization and mapping accuracy results
+% TODO: Describe the experimental scenarios. The conditions (waves, moving
+%   buoys, noise profiles, outage schedules) are named in Ch. 4.8; point
+%   there. The routes and how they are driven are in Ch. 4.6.
+% - Nominal (the "M6 nominal"): Mid-360 on big, route m51c_big, LiDAR
+%   detector, filter det_mid360_corr, RTK fixed, nominal noise profile,
+%   50 seeds; one factor changed at a time, plus one crossed block
+%   (gyroscope level x outage).
+% - Tuning rule, stated once: the filter keeps its nominal noise settings
+%   while the true noise changes ("mismatched"); a "matched" row, with the
+%   filter set to the true level, is added where it explains a result.
+% - Factor table (design.md 11): GNSS mode and outages (m62a_gnss),
+%   gyroscope levels nominal / 2x / 5x / CV7-like (m62b_imu; the CV7 rule
+%   must be stated: sigma_ss = 1.076 B from the datasheet Allan plot),
+%   detector perturbations (m62c_detector), five LiDARs (m62d_lidar), waves
+%   (m62e_waves, m62eb_gyro), moving buoys (m62f_moving, m62fc_qm), routes
+%   (m62h_routes), Q fitted on the other course (m62i_q_*), JCBB
+%   (m62j_jcbb), landmark merging (m62l_merge), transition check
+%   (m62g_transition, only a sentence).
+% - Outage timing (D32): 10 / 30 / 60 s from 40 s (lap 1, map being built)
+%   or 140 s (lap 2, map known) after the first fix; no fix, velocity or
+%   heading during the outage.
+% - Reference sets for 6.3: matched check (white_only, fake detector
+%   nominal), slow_gnss_<mode> with matched_slow, lidar course (M6.0e).
+% - If M7.9 is done (D27 still open): the GNSS-only baseline, the same bags
+%   and seeds with the buoy updates not correcting the boat (Schmidt
+%   update, D27 b).
 
 \section{Filter Consistency}
 \label{sec:evaluation-consistency}
-% TODO: Filter consistency analysis
-% - Pointed to from Sensor Noise Model (Ch. 3): matched check (white_only
-%   profile, ANEES in band), and slow GNSS error in the state vs treated as
-%   white with inflated covariance (kappa_G).
+% TODO: Is the filter consistent when its model is right, and which part
+%   of the real errors breaks it. Moved before the accuracy results.
+% - Pointed to from Sensor Noise Model (Ch. 3): matched check (M3.6b:
+%   white_only profile, matched filter, ANEES in band 92.4 %, PASS); the
+%   two model errors left and documented: planar lever arm under
+%   roll/pitch, slight GNSS position underconfidence.
+% - Slow GNSS error (D6 -> D22): treated as white with an inflated
+%   covariance (kappa_G, M3.6c) the ANEES rises over the run and float /
+%   standalone fail the test bag; with the slow-error states (M3.6d) the
+%   matched check passes in all three modes and the nominal ANEES is flat
+%   over the run. Table: ANEES per 20 s bin, kappa_G vs states.
+% - Matched reference on the LiDAR course (M6.0e): with the fake detector
+%   in constant mode the filter is consistent (97.1 %), with the LiDAR
+%   detector the ANEES is about 40x too high (Ā 71) -> the LiDAR
+%   detector's errors, which depend on the buoy geometry and repeat from
+%   scan to scan and seed to seed, are the main model error. This explains
+%   every nominal ANEES in 6.4 and 6.5.
+% - Fake vs LiDAR detector (M5.4c): RMSE ratios 0.92-1.18, but all map
+%   counts fail (fake makes more spurious landmarks); a white Q that holds
+%   the bias does not make the filter consistent. Hence the detector
+%   studies run on the LiDAR detector (D24 c).
+% - Landmark d^2 and the NIS per sensor at the nominal.
+% - Transition matrix (D30, m62g_transition): one sentence, F = I + dt A
+%   changes the metrics by less than 1e-7 of the seed spread.
+
+\section{Localization and Mapping Accuracy}
+\label{sec:evaluation-accuracy}
+% TODO: Localization and mapping accuracy at the nominal.
+% - Nominal RTK fixed: position RMSE about 1 cm, heading RMSE about
+%   0.24 mrad, map RMSE about 1.3 cm, missed / spurious, colour accuracy
+%   (from m62a_gnss/rtk_fixed); figures: trajectory with the map and the
+%   error ellipses, error over time with its 3 sigma bound.
+% - Spread over routes vs spread over seeds (M6.2h, D31: cw, fast, inner
+%   against m51c_big; route_spread).
+% - The map RMSE is bounded by the pose error at the first sighting
+%   (Ch. 2.2 convergence); show it.
+% - If M7.9 is done: GNSS-only baseline vs SLAM (expected: no difference
+%   in RTK fixed, SLAM much better in outages, little difference in float
+%   / standalone, since the map is built in the same shifted frame).
 
 \section{Sensitivity Analysis}
 \label{sec:evaluation-sensitivity}
-% TODO: Noise, waves, GNSS outage
-% - Pointed to from Sensor Noise Model (Ch. 3): noise sweep at nominal, 2x
-%   and 5x (gyro white noise and bias together), filter kept at the nominal
-%   tuning, plus a matched run at 5x; expected ANEES rise (5x: about 10).
+% TODO: One factor at a time from the nominal (6.2). Split into
+%   subsections so Ch. 3, 4 and 5 can point to the exact study. The \refs
+%   in Ch. 3 still point to this section as a whole; retarget them to the
+%   subsections below when the text is written.
+
+\subsection{GNSS Modes and Outages}
+\label{sec:evaluation-gnss}
+% TODO (m62a_gnss, m62a_outage_check, m62h_routes):
 % - Pointed to from GNSS Availability (Ch. 3): float / standalone runs and
 %   the six outages (10 / 30 / 60 s, lap 1 / lap 2); position, heading and
-%   map RMSE, error at the end of the outage, outage ANEES. Explain the
-%   outage overconfidence (LiDAR detector errors treated as white; the
-%   fake-detector check is consistent).
+%   map RMSE, error at the end of the outage, outage ANEES.
+% - Float / standalone: position RMSE about sigma_ss of the mode; the slow
+%   error is not observable from GNSS, and the map shifts with it.
+% - Outages: the buoys hold the position to centimetres (vs about 9 m of
+%   dead reckoning), lap 1 worse than lap 2.
+% - Explain the outage overconfidence (outage Ā 6-115): the LiDAR
+%   detector's errors treated as white; the fake-detector check
+%   (m62a_outage_check) is consistent (outage Ā about 3), so the outage
+%   model itself is right.
+% - The same outages on the other routes (M6.2h, D32).
+
+\subsection{Gyroscope Noise}
+\label{sec:evaluation-imu}
+% TODO (m62b_imu):
+% - Pointed to from Sensor Noise Model (Ch. 3): noise sweep at nominal, 2x
+%   and 5x (gyro white noise, turn-on bias and drift together; only the
+%   gyroscope is scaled, see the FIXME in Ch. 4.8), CV7-like level, filter
+%   kept at the nominal tuning, plus matched rows; crossed with the six
+%   outages.
+% - Findings: RMSE and e_end almost unchanged with GNSS on; ANEES rises
+%   with the level (5x: about 10) and is back near 3 when matched; CV7
+%   matched halves the heading RMSE.
+
+\subsection{Detector Errors}
+\label{sec:evaluation-detector}
+% TODO (m62c_detector, m62c_pilot):
+% - Pointed to from Landmark Detection and Data Association (Ch. 3):
+%   detector sweeps (noise scale k 2 / 5, absolute levels, range bias
+%   c = -1 / +1, misses 0.2 / 0.5 / 0.8 and bursts, false alarms
+%   lambda 0.5 / 10 / 50, ghosts open / near) and association errors on the
+%   close buoy pairs (0.8-4.0 m).
+% - Pointed to from Buoy Classification (Ch. 5.3): colour errors (0.05,
+%   0.2) and coloured false alarms (p_fc 0.5; ghosts p_fc 1) stand in for
+%   the errors of a camera classifier.
+% - Findings (design.md 10): only the range bias breaks consistency (Ā
+%   63-93) and the matching bias repairs it; larger random errors make
+%   duplicate landmarks (k5: 165); coloured clutter starts spurious
+%   landmarks; a ghost is one spurious landmark; colour errors make
+%   wrong-coloured duplicates.
+
+\subsection{LiDAR Comparison}
+\label{sec:evaluation-lidars}
+% TODO (m62d_lidar): the five LiDARs (Mid-360, VLP-16, OS1-64, Unitree L2,
+%   L1) on big with the LiDAR detector and the filter Q of each LiDAR
+%   (Ch. 5.2). Position, heading and map RMSE, missed / spurious,
+%   duplicates (VLP-16 / OS1-64: 4-5 per run), ANEES. The point of D21:
+%   which LiDAR the team should buy.
+
+\subsection{Waves}
+\label{sec:evaluation-waves}
+% TODO (m62e_waves, m62eb_gyro): wave gain 0 / 0.1 / 0.3 / 0.5 (Ch. 4.8).
+% - The matched reference fails at gains 0.3 / 0.5 (Ā 3.16 / 4.25, mostly
+%   psi and b_g, common to all seeds); D28: tested with a what-if replay
+%   using the true psi_dot; the cause is the gyro z rate used as psi_dot
+%   under roll and pitch. Documented limitation (D28 B i), points to
+%   Ch. 3 Planar Motion and to Ch. 7 Future Work.
+
+\subsection{Moving Buoys}
+\label{sec:evaluation-moving-buoys}
+% TODO (m62f_moving, m62fc_qm): watch-circle radius R_wc = 0 / 0.1 / 0.2 /
+%   0.4 m (Ch. 4.8), RTK fixed and outages, map truth = time-mean position
+%   (6.1). Pointed to from Static Landmarks (Ch. 3). ANEES leaves the band
+%   at R_wc = 0.1 m (5.36), so the landmark process noise q_m was added
+%   (M6.2f-c, D29: q_m from the motion model at 0.1 m, all levels).
+
+\subsection{Detection Noise from the Other Course}
+\label{sec:evaluation-q-transfer}
+% TODO (m62i_q_*): the detection Q fitted on mixed and tested on big, and
+%   the other way round (D33-D35); Q x 0.5 / x 2 on the nominal cell.
+%   Answers the inverse-crime objection: Q and the test data come from the
+%   same simulated LiDAR.
+
+\subsection{Data Association and Duplicate Landmarks}
+\label{sec:evaluation-association}
+% TODO (m62j_jcbb, m62l_merge):
+% - Pointed to from Data Association Design (Ch. 3.8): JCBB vs greedy on
+%   the M6.2c clutter and close-pair settings and on VLP-16 / OS1-64
+%   (D37); node counts as the cost. Finding: JCBB does not remove the
+%   duplicates, they start from detections beyond gamma_new of every
+%   landmark.
+% - Landmark merging (M6.2l, D38): duplicates before / after, and that it
+%   does not merge the close real pairs. M6.2l is still in progress.
 
 \section{Discussion and Limitations}
 \label{sec:evaluation-discussion}
 % TODO: Discussion of results and limitations
+% - What the results mean for the real boat: GNSS heading keeps the EKF
+%   near-linear; the buoys carry the position through outages; the LiDAR
+%   detector's correlated errors are the main source of overconfidence.
+% - Consistency in outages (M6.2k reading notes, Huang et al.: does the
+%   spurious information along unobservable directions return in an
+%   outage). M6.2k not done yet.
+% - Limitations: point to Ch. 4.9 instead of listing them again; add only
+%   the ones the results revealed (design.md section 13): wave psi_dot
+%   (D28), planar lever arm, LiDAR detector errors not white, colour from
+%   the true map, no CPU time measured.

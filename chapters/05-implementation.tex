@@ -2,31 +2,366 @@
 \chapter{Implementation}
 \label{chap:implementation}
 %----------------------------------------------------------------------------
+% TODO (chapter as a whole):
+% - Rule for the split with Chapters 3 and 4: Chapter 3 = the equations of
+%   the estimator, Chapter 4 = what the simulator generates, Chapter 5 = how
+%   the estimator and its tools are built (code structure, numerics,
+%   configuration, tests). No results here: every number that comes out of
+%   a sweep goes in Chapter 6. Point back to Ch. 3 for the equations.
+% - Section order follows the data flow of one replay: architecture ->
+%   detections (LiDAR, colour) -> measurement queue -> filter ->
+%   association and map -> evaluation tools.
+% - Short chapter intro: one paragraph on the language split (C++ core
+%   without ROS in asv_core, ROS glue in thin nodes, Python evaluation) and
+%   a block diagram of slam_replay (bag -> corruptor / detector ->
+%   queue -> EKF -> run folder -> asv_eval).
+% - Sources: docker-sym/docs/design.md sections 1, 5-9, 12; known_state.md;
+%   master_plan.md section 5 (thesis map); decision_notes.md.
+
+This chapter describes the software that replays the recordings, corrupts
+the sensor data, runs the filter and evaluates the results, and how it keeps
+every run deterministic. The code is split into three layers: a C++ core
+without ROS, thin ROS glue around it, and Python tools for the evaluation
+(Figure~\ref{fig:replay-pipeline}).
+
+The sections follow the path of the data through
+Figure~\ref{fig:replay-pipeline}.
+Section~\ref{sec:implementation-software-architecture} gives the overall
+structure, Sections~\ref{sec:implementation-lidar-processing}
+and~\ref{sec:implementation-camera-classification} turn the point clouds
+into buoy detections with a colour, and
+Section~\ref{sec:implementation-integration} brings all measurements to the
+filter in time order. Sections~\ref{sec:implementation-ekf-slam}
+and~\ref{sec:implementation-data-association} describe the filter and its
+map, and Section~\ref{sec:implementation-evaluation-tools} the tools that
+turn the runs into the results of Chapter~\ref{chap:evaluation}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics{figures/05-implementation/replay_pipeline.pdf}
+  \caption{Data flow of one replay and its evaluation. \texttt{slam\_replay}
+    reads a recorded bag and runs the corruptor, the detector, the
+    measurement queue and the filter in one process; the ground truth is
+    only passed on to the run folder. The sweep runner starts one replay per
+    setting and seed, evaluates each run folder and collects the results.}
+  \label{fig:replay-pipeline}
+\end{figure}
 
 \section{Software Architecture}
 \label{sec:implementation-software-architecture}
-% TODO: Nodes, topics, messages
+
+The software is split into the ROS~2 packages of
+Table~\ref{tab:simulation-environment-packages}, which belong to three
+layers. The first layer is the C++ library \texttt{asv\_core}. It holds
+everything that would also run on the real boat: the geodesy helpers, the
+sensor error models, the detector logic, the measurement queue, the
+EKF-SLAM filter and its data association. It does not depend on ROS: it
+works with its own plain data structures, such as a buoy detection with a
+range, a bearing and a colour, and its only dependency is the Eigen
+library for linear algebra. This has two benefits. Every part can be
+tested on its own, without starting a simulation or any ROS node, and the
+same library could be moved to the computer of the boat unchanged,
+whatever drivers and middleware it ends up with.
+
+The second layer is thin ROS glue in \texttt{asv\_sensor\_sim},
+\texttt{asv\_perception} and \texttt{asv\_slam}. It does not compute
+anything itself: it converts ROS messages into the data structures of
+\texttt{asv\_core} and back, reads the recordings and the settings, and
+writes the results. The live nodes of the simulation and the replay tool
+use the same glue, so a replay and a live run with the same seed see the
+same noise (Section~\ref{sec:simulation-environment-replay}). The third
+layer is \texttt{asv\_eval}, written in Python, which only reads the run
+folders and computes the metrics, the tables and the figures
+(Section~\ref{sec:implementation-evaluation-tools}).
+
+The filter runs only offline, inside the replay tool
+\texttt{slam\_replay}. A live filter node, which would subscribe to the
+sensor topics while the simulation runs and publish the estimated pose and
+map, was planned but left out: every result of this thesis comes from the
+replays, and the live node would have added no new numbers. As a
+consequence, the filter publishes no pose or map while the boat is
+driving, and the boat is steered with the ground truth
+(Section~\ref{sec:simulation-environment-guidance}). Running the filter
+live on the boat is left for future work
+(Section~\ref{sec:conclusion-future-work}).
+
+\subsection{Topics and Messages}
+
+In ROS~2, nodes exchange messages over named channels called topics
+(Section~\ref{sec:simulation-environment-toolchain}). Some of these topics
+carry data that a real boat could never have: the clean sensor data, before
+any error is added, and the ground truth. If the filter read any of them,
+even by mistake, its results would look better than they really are. The
+topics are therefore split into three groups by name
+(Table~\ref{tab:implementation-topics}). The clean data from Gazebo keeps
+the plain names given by the bridge, the corruptor publishes the data with
+errors under \texttt{/asv/sensors/}, and the ground truth is published
+under \texttt{/asv/ground\_truth/}. The filter reads only
+\texttt{/asv/sensors/} and the buoy detections under
+\texttt{/asv/perception/}, and these are also its default topic names. On
+the real boat, the topics of the sensor drivers would be renamed to the
+same \texttt{/asv/sensors/} names, so the filter would not notice the
+difference. The replay follows the same rule inside one process: its input
+stage reads the clean data and passes it through the corruptor and the
+detector, and the filter stage receives only their output.
+
+\begin{table}[!htb]
+  \centering
+  \caption{The three groups of topics and the nodes allowed to read them.}
+  \label{tab:implementation-topics}
+  \small
+  \begin{tabular}{lp{5.4cm}p{4.0cm}}
+    \hline
+    Group & Example topics & Read by \\
+    \hline
+    clean data   & \texttt{/asv/imu/data}, \texttt{/asv/gnss/fix},
+                   \texttt{/asv/lidar/points}
+                 & corruptor, simulated detector \\
+    with errors  & \texttt{/asv/sensors/imu/data},
+                   \texttt{/asv/sensors/gnss/heading},
+                   \texttt{/asv/perception/buoys}
+                 & filter, LiDAR detector \\
+    ground truth & \texttt{/asv/ground\_truth/odom},
+                   \texttt{/asv/ground\_truth/buoys}
+                 & guidance, evaluation, colour stand-in \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The standard ROS~2 messages cover the IMU, the GNSS fix and the point
+cloud, so the package \texttt{asv\_msgs} defines only four message types
+that ROS~2 does not have. A buoy detection holds the range and the bearing
+of one buoy in the level frame
+(Section~\ref{sec:system-design-coordinate-frames}), its colour, and
+whether it is a buoy or another object, such as a vessel. Two fields are
+left out on purpose. The detection carries no standard deviation, because
+the measurement noise of the filter is a setting of the filter
+(Section~\ref{sec:system-design-noise-models}), not something the detector
+reports. It also carries no identity of the buoy: the filter has to find
+out which buoy it sees by itself (Section~\ref{sec:assumption-detection}),
+and the true identity is only written to the run folder for the
+evaluation. A landmark message holds the position of one buoy of the map
+with its covariance; the same message is used for the estimated map and
+the true map. The GNSS heading message holds the azimuth of the bow
+measured by the two antennas and its standard deviation, and the GNSS
+status message holds the true fix mode of the receiver. The status is
+ground truth, so it is only used by the evaluation, and the filter never
+learns the fix mode from it.
+
+\subsection{Configuration}
+
+Every setting is read from a YAML file, and none has a default value in
+the code: if a key is missing, the program stops with an error that names
+the key. A filter can therefore never run with a value that nobody chose,
+and every setting of a run can be read from its files. The files are
+grouped by what they describe (Table~\ref{tab:implementation-config}). A
+replay is started with the name of a filter file, a noise profile, a
+detector file and a seed, and copies the settings it used into the run
+folder, so a result can still be traced back to its settings after the
+files have changed. The values used in the experiments are listed in
+Appendix~\ref{chap:parameters}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Configuration files. Each experiment selects one file of each
+    kind by its name.}
+  \label{tab:implementation-config}
+  \small
+  \begin{tabular}{ll}
+    \hline
+    Settings & File \\
+    \hline
+    boat, sensor mounts, datasheet noise
+      & \texttt{asv\_sim/config/asv.yaml} \\
+    true buoy maps
+      & \texttt{asv\_sim/config/buoys\_gt\_<course>.yaml} \\
+    noise profiles
+      & \texttt{asv\_sim/config/noise\_profiles/<name>.yaml} \\
+    detector settings
+      & \texttt{asv\_sim/config/detector/<name>.yaml} \\
+    filter settings
+      & \texttt{asv\_slam/config/<name>.yaml} \\
+    sweeps
+      & \texttt{asv\_eval/config/sweeps/<name>.yaml} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Verification}
+
+A filter with an error in its code can still produce estimates that look
+reasonable, so every package is checked by unit tests: small programs
+that run one function on a known input and compare the output with the
+expected one. The C++ code is tested with GoogleTest and the Python code
+with pytest. The most important
+checks are the following. Every Jacobian of the filter is compared with a
+numerical derivative of its model function, so an error in a derivation
+(Appendix~\ref{chap:jacobians}) cannot go unnoticed. The measurement queue
+must give the same output for shuffled input. The branch-and-bound search
+of the data association must find the same result as trying every possible
+assignment. The levelling of the LiDAR points must give the same result
+for a tilted point cloud as for a level one. Finally, the replay itself is
+tested: the same recording, settings and seed must give byte-identical run
+folders. In total, the estimator packages (\texttt{asv\_core},
+\texttt{asv\_sensor\_sim}, \texttt{asv\_perception} and
+\texttt{asv\_slam}) have 334 C++ tests and \texttt{asv\_eval} has 141
+Python tests.
+% FIXME: test counts taken from the source on 2026-11-25 (TEST macros and
+%   test_ functions); update them before submission.
 
 \section{LiDAR Processing and Landmark Detection}
 \label{sec:implementation-lidar-processing}
-% TODO: LiDAR processing pipeline and landmark detection
+% TODO: LiDAR detector (asv_perception, M5.1a-c, D21 detector a).
+% - Steps: remove the boat's own hits (self box from the generator), level
+%   the points (eq. leveling, moved here from Planar Motion, dedup row 18:
+%   true roll/pitch plus the tilt of the true accel bias, D21 B), keep the
+%   height band 0.05-1.5 m above the waterline, cluster on the 2D projection
+%   (grid + connected components, d_c(r) = max(0.30 m, 1.5 r dphi_h),
+%   >= 2 points; own grid, no PCL), cluster centre -> r, beta from the body
+%   origin.
+% - Detection tiers on the big course: 3 m 100 %, 5 m 99.9 %, 6 m 99 %.
+% - Calibration per LiDAR (M5.4b): centroid bias b_c and sigma_r,c,
+%   sigma_beta,c per buoy class from the errors against ground truth
+%   (det_<lidar>_corr.yaml); the Mid-360 table goes here (Noise Models
+%   points here). Fake detector table per class x 3 m bin, fit on mixed,
+%   checked on big (M5.4b).
+% - Filter detection Q per LiDAR (M5.4c): effective Q, sigma_r,Q^2 =
+%   b_r^2 + sigma_r^2, written by detector_stats --write-filter; then the
+%   centroid range bias subtracted in the filter (D25 b, det_mid360_corr is
+%   the M6 nominal). Table of the five sigma_r,Q / sigma_beta,Q values.
+% - The fake vs LiDAR comparison (M5.4c) is a result: it goes in Ch. 6
+%   (Filter Consistency), only point there.
 
-\section{Camera-Based Classification}
+\section{Buoy Classification}
 \label{sec:implementation-camera-classification}
-% TODO: Camera-based buoy/landmark classification
 
-\section{LiDAR-Camera Fusion}
-\label{sec:implementation-sensor-fusion}
-% TODO: LiDAR-camera fusion approach
+The filter needs a colour with every detection
+(Section~\ref{sec:assumption-detection}), which on the real boat would come
+from the cameras (Section~\ref{sec:system-design-sensor-configuration}). Camera
+perception is outside the scope of this thesis
+(Section~\ref{sec:introduction-objectives}), so neither the classification of
+the buoys in the images nor its fusion with the LiDAR is implemented. Instead,
+the colour is given by a camera stand-in, which uses the true map, but only
+where a camera on the boat could see the buoy.
 
-\section{Data Association and Map Management}
-\label{sec:implementation-data-association}
-% TODO: Data association and map management implementation
+The decision was made early in the project, for two reasons. First, with a
+known colour every error in the results comes from the filter and the LiDAR
+detector, not from a classifier, which keeps the results of
+Chapter~\ref{chap:evaluation} easy to interpret. Second, the time was spent on
+the LiDAR detector and the comparison of five LiDARs, which needed real point
+clouds; a camera classifier in Gazebo would also have been tested on images
+without glare or reflections
+(Section~\ref{sec:simulation-environment-limitations}).
+
+The stand-in follows the same steps as a LiDAR--camera fusion, with the
+classifier replaced by the true map. Every cluster of the LiDAR detector is
+placed in the world with the true pose of the boat, and matched to the
+nearest true buoy within its radius plus 0.30~m. If that buoy is inside the
+field of view and range of a camera
+(Section~\ref{sec:simulation-environment-detector}), the detection gets its
+colour and class, otherwise its colour is unknown. The true pose is used on
+purpose: a real camera sees the colour of a buoy without knowing where the
+boat is, so the colour must not depend on the estimate of the filter. The
+range and bearing still come only from the LiDAR, and the filter is never
+told which buoy it sees. A cluster with no buoy next to it, a false alarm,
+always has an unknown colour, which a real camera would not guarantee
+(Section~\ref{sec:assumption-detection}).
+
+The errors of a real classifier would reach the filter in two ways, and both
+are tested with the detector perturbations
+(Section~\ref{sec:evaluation-detector}). A buoy can get the wrong colour,
+which is added with a probability of 0.05 or 0.2. A false alarm can get a
+colour, and then start a landmark: the added clutter is given a random colour
+with a probability of 0.5, and a fixed ghost detection always has one.
+
+On the real boat, the stand-in would be replaced by a camera classifier and a
+fusion step, without changing the filter, as the filter only receives the
+range, bearing and colour of a detection. The planned approach is to detect
+and classify the buoys in each image with an object detector such as
+YOLO~\citep{redmon2016you}, then project every LiDAR cluster into the image
+with the extrinsics of Section~\ref{sec:assumption-extrinsics} and the camera
+intrinsics, and give it the class of the detection it falls into, following
+the LiDAR--camera fusion of
+Section~\ref{sec:literature-review-perception}. This is left for future work
+(Section~\ref{sec:conclusion-future-work}).
+
+\section{Measurement Queue and Replay}
+\label{sec:implementation-integration}
+% TODO: How the measurements reach the filter in time order (M3.2, M3.5a).
+%   Renamed from "Integration and Time Synchronization": the live node was
+%   left out (D23), so the filter only runs offline in slam_replay.
+%   Moved before the filter section: it is the filter's input.
+% - Measurement queue: ranks gyro 0, GNSS velocity 1, fix 2, heading 3,
+%   scan 4 (inputs before updates); queue delay 0.25 s; the GNSS velocity of
+%   epoch t_k is queued at t_k - T_G/2.
+% - Backward hold of the gyroscope: a sample is the rate over the previous
+%   interval (holding it forward made psi lag by about 4.5 ms x psi_dot).
+% - Start rule (first epoch with fix and heading) is in Ch. 3.6; point there.
+% - slam_replay runs the corruptor and the detector (LiDAR or fake) on the
+%   clean bag in the same process, so one recording serves every seed and
+%   setting; replay of the full LiDAR detector takes about 4.5 s (M6.0a).
+% - Replay is deterministic: same recording, seed and settings give
+%   byte-identical outputs (Ch. 4.7). The run folder layout is in Ch. 4.7;
+%   point there.
 
 \section{EKF-SLAM Filter}
 \label{sec:implementation-ekf-slam}
-% TODO: Numerical stability, covariance handling
+% TODO: Implementation details only; the equations are in Ch. 3.6, point
+%   there.
+% - Sparse updates: P H^T from the vehicle and landmark columns only, so a
+%   buoy update costs O(N^2), not O(N^3) (design.md Numerics).
+% - Joseph form, covariance symmetrized after every update; one shared
+%   update helper for GNSS position, heading and buoys.
+% - Van Loan discretization of R_t; F = I + dt A kept over exp(A dt) (D30:
+%   I + dt A is the exact Jacobian of the Euler mean step; sweep
+%   m62g_transition: metrics change < 1e-7 of the seed spread).
+% - Slow GNSS error states (D22 b, M3.6d): two Gauss-Markov states (east,
+%   north), filter sigma_ss 1.5x and T_c 2x the corruptor's, reset at a
+%   mode switch. The older white-noise treatment with kappa_G (D6 a) stays
+%   as a config switch; only say it exists, its calibration is a result
+%   (Ch. 6 Filter Consistency).
+% - Optional landmark process noise q_m (M6.2f-c, D29): random walk on the
+%   buoy states, a config key, off in the nominal; used only in the
+%   moving-buoy study.
+% - Landmark removal = deleting rows and columns (exact marginalization).
+% - All Jacobians are unit tested against numerical derivatives (the
+%   derivations go to App. A).
 
-\section{Integration and Time Synchronization}
-\label{sec:implementation-integration}
-% TODO: System integration and time synchronization
+\section{Data Association and Map Management}
+\label{sec:implementation-data-association}
+% TODO: Implementation only; the design is in Ch. 3.8, point there.
+%   Moved after the filter section: it uses the filter's S and P.
+% - Stable landmark ids (indices shift when a landmark is removed); the map
+%   manager keeps colour, sightings, first and last sighting next to the
+%   EKF state.
+% - Every detection gets a logged outcome: updated, created, vessel,
+%   unmatched unknown, lost to closer, ambiguous, invalid range, too close
+%   (innovations.csv; the evaluation counts wrong associations from it).
+% - Greedy nearest neighbour (M3.4) and JCBB (M6.2j-a, D36) selected by a
+%   key in the filter config: branch and bound, node cap 1e5 with greedy
+%   fallback, counted per run; unit tests against exhaustive enumeration.
+% - Landmark merging and minimum spacing (M6.2l, D38, D39): optional keys
+%   association.merge_radius, association.min_spacing, r_merge = r_min =
+%   0.4 m, Euclidean, the weaker landmark removed (not an EKF update; why:
+%   D38 B). M6.2l is still in progress: check the final values in
+%   known_state.md before writing.
+
+\section{Evaluation Tools}
+\label{sec:implementation-evaluation-tools}
+% TODO: New section. How a run folder becomes the numbers of Chapter 6
+%   (asv_eval, Python; design.md 10, 11). The metric definitions stay in
+%   Ch. 6.1; here only the tools.
+% - evaluate_run: ground truth interpolated to each estimate stamp (Ch. 4.7,
+%   point there), Hungarian matching, NEES, NIS, GNSS-mode windows,
+%   association errors -> metrics.json.
+% - anees (ANEES over seeds and its band), calibrate_kappa (bisection in
+%   log kappa, only for the D6 a switch), detector_stats,
+%   compare_fake_lidar (bootstrap ratio).
+% - Sweep runner (M6.1): a sweep YAML with a nominal and one factor changed
+%   at a time; settings merged from a base file with set / add; resumable
+%   (a run is redone only if its key changed: bag, course, seed, inputs and
+%   their SHA-256); one slam_replay process per run in parallel; outputs
+%   runs.csv (one row per run) and settings.csv (mean, std, ANEES per
+%   setting).
+% - Figures and the App. B parameter tables are generated by one command
+%   from the run results and the YAML files (M6.3, not done yet).

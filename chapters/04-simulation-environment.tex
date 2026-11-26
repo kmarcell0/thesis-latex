@@ -61,6 +61,7 @@ which does not depend on ROS~2, so it can be unit tested on its own.
     \texttt{asv\_msgs}       & message types: buoy detections, landmarks, GNSS heading and status \\
     \texttt{asv\_sim}        & Gazebo models and worlds, bridge configuration, launch files, live nodes \\
     \texttt{asv\_sensor\_sim} & conversion between ROS~2 messages and the error models and detector of \texttt{asv\_core} \\
+    \texttt{asv\_perception} & LiDAR detector: levelling, clustering and the colour stand-in \\
     \texttt{asv\_slam}       & filter configuration and the replay tool \\
     \texttt{asv\_eval}       & evaluation of the replayed runs: localization and map error, NEES, NIS \\
     \hline
@@ -138,6 +139,10 @@ next to larger ones. The positions were randomly perturbed from a regular grid,
 so that the buoys do not stand in straight rows.
 
 The colours of the buoys are used by the data association
+% MOVING-BUOYS: static by default; optionally moved by a motion table
+%   (sim.launch.py buoy_motion:=<csv>, Gazebo system libasv_buoy_mover.so).
+%   Describe the motion model once, probably here or in Conditions, and
+%   refer to it from Static Landmarks (Ch. 3).
 (Section~\ref{sec:system-design-data-association}), and all buoys are static
 (Section~\ref{sec:assumption-static-landmarks}).
 
@@ -250,6 +255,7 @@ with 19\,\% for the Mid-360 and none for the spinning LiDARs.
 \end{table}
 
 \subsection{Limitations of the Gazebo Sensors}
+\label{sec:simulation-environment-gazebo-limits}
 
 Gazebo is not a perfect replication of the real world, and its sensor models
 have limitations beyond the assumptions of Section~\ref{sec:system-design-assumptions}.
@@ -430,6 +436,9 @@ measurements of the real hardware.
 The filter does not process point clouds or images: it receives every buoy as
 a detection, a range $r$ and bearing $\beta$ in the level frame with a colour
 (Section~\ref{sec:assumption-planar-motion}). The simulated detector produces
+% MOVING-BUOYS: the moving-buoys study uses the LiDAR detector only
+%   (--buoy-motion is lidar perception only); the simulated detector keeps
+%   the anchor positions. Say so if the study is described.
 these detections directly from the ground truth and the true map, without any
 perception. It stands in for the camera entirely, and for the LiDAR in the
 experiments that vary the noise; the LiDAR detector that works on the
@@ -559,6 +568,9 @@ rely on the ground truth, so they cannot be used on the real boat.
 \subsection{Ground Truth}
 
 Gazebo publishes the true pose of the boat as odometry at 50~Hz, and the true
+% MOVING-BUOYS: with moving buoys the motion table is the ground truth of
+%   the buoy positions; the map error is computed against the time-mean
+%   position of each buoy (design.md 10).
 positions and colours of all buoys once, as the true map. Together with the
 true errors published by the corruptor
 (Section~\ref{sec:simulation-environment-sensor-errors}), these are the
@@ -640,31 +652,174 @@ recording, command line, seeds, and the counts of processed, late and dropped
 measurements), the settings as used, the estimated trajectory with its
 covariance and the interpolated ground truth, the final map, and every
 innovation and detection. The evaluation reads only the run folder and the
+% MOVING-BUOYS: replay flag --buoy-motion <csv>; without it the replay is
+%   byte-identical to before. One nav_lidar recording per motion level
+%   (bags m62fb_r<R>, Mid-360, big course, wave gain 0.1, seed 1, so the
+%   levels are one path scaled).
 true map. Running the same replay twice gives byte-identical files, so every
 result can be reproduced from its recording.
 
 
 \section{Environmental Conditions and Noise Profiles}
 \label{sec:simulation-environment-conditions}
-% TODO:
-% - Waves: VRX wavefield parameters (default gain 0.1, period 4 s,
-%   steepness 0) and the levels tested; sheltered lake.
-% - Noise profiles in noise_profiles/: nominal, white_only, standalone_only,
-%   rtk_float_only, slow_gnss_*, mode_check; GNSS outage schedules.
-% - Name these here so Chapter 6 (sensitivity analysis) can refer to them.
-% - Pointed to from Sensor Noise Model (Ch. 3): white_only is the reference
-%   that matches the filter's assumptions; the noise sweep multiplies the
-%   nominal profile by 2 and 5.
-% - Pointed to from GNSS Availability (Ch. 3): the GNSS schedules, float and
-%   standalone for the whole run, and outages (no fix, velocity or heading)
-%   of 10 / 30 / 60 s from 40 s (lap 1) or 140 s (lap 2) after the first
-%   fix, RTK fixed around them.
+
+This section names the conditions that the experiments are run under, so that
+Chapter~\ref{chap:evaluation} can refer to them. The nominal condition is the
+\texttt{big} course with the Mid-360 LiDAR, the LiDAR route of
+Section~\ref{sec:simulation-environment-guidance} (two laps, 228~s), a wave
+gain of 0.1, static buoys and the \texttt{nominal} noise profile. Every
+experiment changes one of these factors at a time, and every setting is
+replayed with 50 seeds (Section~\ref{sec:simulation-environment-replay}).
+
+\subsection{Waves}
+
+The waves are generated by the VRX wave field~\citep{bingham2019toward}, with
+a period of 4~s and a steepness of 0. Their height is set by the gain of the
+wave field. The nominal gain is 0.1, the value of the VRX world, which fits
+the calm, sheltered lake of the competition
+(Section~\ref{sec:assumption-environment}). In the wave study the gain is set
+to 0, 0.1, 0.3 and 0.5, with one recording per level, and the motion of the
+boat is measured from the ground truth (Table~\ref{tab:wave-levels}). The
+route of the boat is the same at every level. The buoys do not move with the
+waves.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Motion of the boat at each wave gain, measured on the LiDAR route
+    (standard deviation).}
+  \label{tab:wave-levels}
+  \small
+  \begin{tabular}{llll}
+    \hline
+    Wave gain & Roll [$^\circ$] & Pitch [$^\circ$] & Heave [cm] \\
+    \hline
+    0           & 0.02 & 0.04 & 0.09 \\
+    0.1 (nominal) & 0.09 & 0.13 & 1.0 \\
+    0.3         & 0.25 & 0.38 & 3.0 \\
+    0.5         & 0.42 & 0.64 & 5.1 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Moving Buoys}
+
+The real buoys are anchored, so they move around their anchor within a watch
+circle. As the buoys of the simulation do not react to the waves, this motion
+is scripted: every buoy wanders slowly, with a correlation time of 60~s, and
+oscillates with the period of the waves, but never leaves its watch circle.
+The watch-circle radius is set to 0, 0.1, 0.2 and 0.4~m, with one recording
+per level. The same random path is used at every level, only scaled, so the
+levels differ only in the size of the motion. Each level is run in RTK fixed
+and with the six GNSS outages below. The map error is measured against the
+mean position of each buoy.
+
+\subsection{Noise Profiles}
+
+The errors of the corruptor
+(Section~\ref{sec:simulation-environment-sensor-errors}) are set by a noise
+profile. A profile holds a multiplier for every error, where 1 is the
+nominal value and 0 switches the error off, and the schedule of the GNSS
+receiver modes. The profiles used in this thesis are listed in
+Table~\ref{tab:noise-profiles}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Noise profiles. Times of the GNSS schedule are counted from the
+    first fix.}
+  \label{tab:noise-profiles}
+  \small
+  \begin{tabular}{p{0.27\textwidth}p{0.63\textwidth}}
+    \hline
+    Profile & Errors and GNSS schedule \\
+    \hline
+    \texttt{nominal} & all errors at their nominal size; RTK fixed for the
+      whole run \\
+    \texttt{white\_only} & white noise and the constant gyroscope turn-on
+      bias only; RTK fixed for the whole run \\
+    \texttt{slow\_gnss\_<mode>} & \texttt{white\_only} plus the slow GNSS
+      error; RTK fixed, RTK float or standalone for the whole run \\
+    \texttt{rtk\_float\_only}, \texttt{standalone\_only} & \texttt{nominal},
+      with the receiver in RTK float or standalone for the whole run \\
+    outages & \texttt{nominal}, with no fix, velocity or heading for 10, 30
+      or 60~s, from 40~s (first lap) or 140~s (second lap); RTK fixed
+      around them \\
+    gyroscope levels & \texttt{nominal}, with every gyroscope error (white
+      noise, turn-on bias and wandering bias) multiplied by 2 or 5, or set
+      to a higher-grade IMU (3DM-CV7) \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The \texttt{white\_only} profile is the reference: its errors are exactly the
+ones the filter models (Section~\ref{sec:assumption-noise}), so it shows the
+filter when its assumptions hold. The \texttt{slow\_gnss} profiles add the slow
+GNSS error to this reference, one mode at a time. In both, the simulated
+detector has no misses, false alarms or colour errors
+(Section~\ref{sec:simulation-environment-detector}). The outage schedules
+test the two cases of Section~\ref{sec:assumption-gnss}: an outage in the
+first lap, while the map is still being built, and one in the second lap,
+when the map is already known. Only the gyroscope is scaled in the gyroscope
+levels, as the filter does not use the accelerometer
+(Section~\ref{sec:system-design-motion-model}). The higher-grade level takes
+the white noise and the turn-on bias from the datasheet of the MicroStrain
+3DM-CV7; its wandering bias keeps the correlation time of 300~s, with a
+size chosen so that the peak of its Allan deviation equals the floor of the
+Allan deviation in the datasheet. In the gyroscope experiments the filter
+keeps its nominal noise values, so it is mismatched to the true noise.
+% TODO: add the MicroStrain 3DM-CV7 datasheet to the doc bibliography and
+%   cite it here (Doc 8400-0141 Rev E).
+% FIXME: Sensor Noise Model (Ch. 3) says "the nominal noise is multiplied by
+%   2 and by 5"; only the gyroscope is scaled (sweep m62b_imu). Align it.
 
 
 \section{Limitations of the Simulation}
 \label{sec:simulation-environment-limitations}
-% TODO:
-% - No wind or current, no spray or water returns in the lidar, no camera
-%   image realism, idealised time synchronisation.
-% - What this means for transferring the results to the real boat.
-% - LiDAR have no rolling shutter, as well as cameras(?)
+
+The simulation is built to test the filter, not to reproduce the lake. Many
+of its simplifications are therefore deliberate, and most of them are
+discussed where they appear. This section collects them, and states what they
+mean for the real boat.
+
+The environment is simpler than the real course. There is no wind and no
+current, which the filter does not need, as its motion model is driven by the
+measured velocity (Section~\ref{sec:assumption-environment}). The waves are
+small and regular (Section~\ref{sec:simulation-environment-conditions}), and
+the buoys do not move with them; their motion in the moving-buoy study is
+scripted. The drag of the boat is not calibrated against the real hull
+(Section~\ref{sec:simulation-environment-vehicle-sensors}), which only changes
+the path of the boat, not the filter.
+
+The effects of the water on the sensors are missing. The simulated LiDAR gets
+no returns from the water surface, spray or drops on its window, and no
+dropouts from wet or dark surfaces
+(Section~\ref{sec:simulation-environment-gazebo-limits}). It also scans a
+regular grid of beams, all at the same instant, so the non-repetitive pattern
+of the Mid-360 is only approximated, and the scan is not distorted by the
+motion of the boat during the 0.1~s of a real scan
+(Section~\ref{sec:simulation-environment-vehicle-sensors}). No camera images
+are processed: the buoy colours come from the true map
+(Section~\ref{sec:assumption-detection}). On the real course these effects
+would mainly reach the filter as false alarms, missed detections and colour
+errors (Section~\ref{sec:literature-review-perception}). They are tested only
+indirectly, with the detector perturbations
+(Section~\ref{sec:simulation-environment-detector}).
+
+The GNSS has no multipath and no loss of satellites near the shore; its
+errors follow the models of
+Section~\ref{sec:simulation-environment-sensor-errors}, whose sizes are taken
+from the datasheets and are not validated against the real receiver. The
+simulated heading is the true yaw plus noise, so the tilt of the antenna
+baseline under roll and pitch is not reproduced. The IMU has no scale-factor
+or misalignment errors, and its data is not filtered and delayed by the
+flight controller. Every sensor is also stamped with the exact simulation
+time, so the timing errors of the real boat are not present
+(Section~\ref{sec:assumption-time}).
+
+For the real boat, this means that the absolute numbers of
+Chapter~\ref{chap:evaluation}, such as the position and map errors, are
+optimistic: they are what the filter achieves when its inputs behave close to
+its assumptions. The comparisons between settings, such as which GNSS mode or
+LiDAR is better, and at which noise level the filter becomes overconfident,
+are expected to carry over better, as they depend less on these
+simplifications. Validating the error models and the filter on the real boat
+remains future work (Section~\ref{sec:conclusion-future-work}).

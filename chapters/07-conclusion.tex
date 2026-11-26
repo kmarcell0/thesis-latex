@@ -9,4 +9,19 @@
 
 \section{Future Work}
 \label{sec:conclusion-future-work}
-% TODO: Real hardware, disturbance models, UKF comparison, dual-antenna GNSS
+% TODO: Future work (dual-antenna GNSS is already the baseline, not future
+%   work):
+% - Real hardware: validate the error models and the filter on the boat.
+% - Camera classification and LiDAR-camera fusion in place of the colour
+%   stand-in (Ch. 5.3; skipped steps M5.2, M5.3).
+% - Live filter node and its CPU and memory on the boat computer (left out:
+%   D23, D16).
+% - 3D GNSS lever arm with roll and pitch (D15 b); motion model for moored
+%   buoys (bounded, not a random walk).
+% - UKF or graph-based comparison (Ch. 2.4).
+% - Pointed to from Map Size (Ch. 3): benchmark CPU time and memory of the
+%   filter and the LiDAR processing on the boat computer (left out, D16).
+%   Desk estimate (design.md 14.8, not timed): about 45 kflop per buoy
+%   update at N = 50, a few hundred updates per second, so well under 1 %
+%   of a core if the update uses the sparse H; a dense Joseph update would
+%   cost about 100 times more.

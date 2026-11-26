@@ -82,18 +82,23 @@ unit differs from component to component.
     bearing & m, rad \\
   $f_c$ & continuous motion model of the filter,
     $\dot{\vect{\xi}} = f_c(\vect{\xi}, \text{inputs})$ & -- \\
+  $\mat{F}_t$ & Jacobian of $f_c$ with respect to the vehicle states & -- \\
   $g$ & gravitational acceleration (9.80665) & m/s\textsuperscript{2} \\
   $g(\vect{u}_t, \vect{x}_{t-1})$ & nonlinear motion model & -- \\
-  $g(\vect{\xi}, \vect{z})$ & initial position of a new landmark from a
-    detection $\vect{z} = [r, \beta]^\top$ & m \\
   $g_c$ & colour gate of the LiDAR detector & m \\
   $h(\vect{x}_t)$ & nonlinear measurement model & -- \\
+  $h_p$, $h_\alpha$, $h_j$ & measurement model of the GNSS position, the
+    GNSS heading and buoy $j$ & -- \\
+  $h^{-1}(\vect{x}_t, \vect{z})$ & inverse buoy model: initial position of a
+    new landmark from a detection $\vect{z} = [r, \beta]^\top$ & m \\
   $h_G$, $h_0$ & height above the WGS84 ellipsoid; of the world's reference
     point & m \\
   $h_\mathrm{lo}$, $h_\mathrm{hi}$ & lower and upper edge of the LiDAR
     height band above the waterline & m \\
   $I$ & integral of the speed error & m \\
   $\mat{I}$ & identity matrix & 1 \\
+  $\mat{J}_x$, $\mat{J}_z$ & Jacobians of $h^{-1}$ with respect to the
+    vehicle states and to the detection & -- \\
   $K_\psi$, $K_\omega$ & heading-control gains on the heading error and on
     the yaw rate & 1, s \\
   $K_p$, $K_i$ & proportional and integral gain of the speed controller
@@ -132,6 +137,7 @@ unit differs from component to component.
   $\vect{p}$ & true position of the boat & m \\
   $\vect{p}_\mathcal{S}$, $\vect{p}_\mathcal{B}$, $\vect{p}_\mathcal{H}$
     & a LiDAR point in the sensor, body and level frame & m \\
+  $\vect{p}_E$ & ECEF position of a GNSS fix & m \\
   $\vect{p}_0$ & ECEF position of the world's reference point & m \\
   $\vect{p}_\mathrm{LOS}$ & line-of-sight target point & m \\
   $p_c$ & probability that a seen colour is swapped for another & 1 \\
@@ -157,6 +163,8 @@ unit differs from component to component.
   $\mat{R}_{\mathcal{B}\mathcal{S}}$ & rotation from the sensor frame to the
     body frame & 1 \\
   $R_E$ & radius of the Earth ($\approx 6371$~km) & m \\
+  $R_N$ & radius of curvature of the WGS84 ellipsoid in the prime
+    vertical & m \\
   $R_\mathrm{switch}$ & switch distance to the next route segment & m \\
   $s$ & along-track progress on the current segment & m \\
   $\mat{S}$ & innovation covariance,
@@ -258,7 +266,7 @@ unit differs from component to component.
   $\phi_G$, $\phi_0$ & geodetic latitude; of the world's reference point
     & rad \\
   $\mat{\Phi}$ & exact transition matrix of one prediction step,
-    $\exp(\mat{A}\,\Delta t)$ & 1 \\
+    $\exp(\mat{F}_t\,\Delta t)$ & 1 \\
   $\chi$ & course: direction of the boat's velocity & rad \\
   $\psi$ & yaw, counter-clockwise from east, $\psi \in (-\pi, \pi]$ & rad \\
   $\psi_d$ & desired heading & rad \\
