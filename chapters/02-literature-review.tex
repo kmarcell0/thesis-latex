@@ -194,10 +194,10 @@ more accurate than the extended Kalman filter, at a computational cost of the
 same order~\citep{julier2004unscented}. The particle filter represents the belief
 with many weighted samples instead of a Gaussian, so handling of non-Gaussian
 and multimodal beliefs is
-possible~\citep{arulampalam2002tutorial, gordon1993novel}. The number of
+possible~\citethrun{4}. The number of
 particles needed grows quickly with the state dimension, which makes it a
 computationally expensive solution for large states, such as
-maps~\citep{doucet2000rao, montemerlo2002fastslam}. These filters are discussed
+maps~\citep{montemerlo2002fastslam}. These filters are discussed
 further in Section~\ref{sec:literature-review-alternative-approaches}, with
 method selection discussed in
 Section~\ref{sec:literature-review-method-selection}.
@@ -311,10 +311,8 @@ computationally expensive~\citethrun{10}. This computational complexity
 slows down the updating process.
 Every new measurement updates, through the
 covariances, the vehicle's pose and all landmark positions, so the cost of one
-update is $O(N^2)$. Although there are
-already working solutions for landmark-rich mapping with
-EKF-SLAM~\citep{guivant2001optimization, paz2008divide}, in this specific case,
-those are not needed, as in a RoboBoat course there are only tens of buoys.
+update is $O(N^2)$. Solutions exist for landmark-rich maps, but they are not
+needed here, as a RoboBoat course has only tens of buoys.
 
 A filter is consistent if its covariance matches the real error of the
 estimate, i.e.\ the filter is neither overconfident nor too
@@ -326,20 +324,18 @@ Section~\ref{sec:evaluation-nees}.
 
 EKF-SLAM is not consistent in general. Even in simple simulated scenarios the
 filter becomes overconfident after some
-time~\citep{julier2001counter, castellanos2004limits}. The cause is the
+time~\citep{bailey2006consistency, huang2007convergence}. The cause is the
 linearization discussed in
 Section~\ref{sec:literature-review-probabilistic-state-estimation}. The
 Jacobians are evaluated at the current estimate of the heading, which is
 different at every step. As a result, the linearized filter gains information
 about the global heading of the map that it cannot have from relative
 measurements alone, so the covariance shrinks faster than the real
-error~\citep{huang2008analysis, huang2010observability}. The effect grows with
+error~\citep{huang2010observability}. The effect grows with
 the heading uncertainty and with time, and once the filter is overconfident it
 does not recover on its own. Several fixes have been proposed, such as
-building the map relative to the vehicle~\citep{castellanos2007robocentric},
 evaluating the Jacobians so that the unobservable directions stay
-unobservable~\citep{huang2010observability}, or a different, invariant
-formulation of the error~\citep{barrau2015ekfslam}. All of these make the
+unobservable~\citep{huang2010observability}, but all of them make the
 filter more complex. An absolute heading measurement, such as the dual-antenna
 GNSS, makes the heading observable, which removes the root of this problem
 instead of correcting for it.
@@ -364,10 +360,9 @@ diverge~\citep{neira2001data, bailey2006simultaneous}. The joint compatibility
 test (JCBB) addresses this by checking the associations of all measurements of
 one scan together, rather than one by one, which rejects many of the
 associations that nearest neighbour would accept, at a higher computational
-cost~\citep{neira2001data}. Multiple hypothesis tracking keeps several
-association hypotheses until the measurements decide between
-them~\citep{reid1979algorithm}, while random finite set methods avoid the
-explicit association altogether~\citep{mullane2011random}. False detections
+cost~\citep{neira2001data}. Other methods keep several association
+hypotheses until the measurements decide between
+them~\citep{bailey2006simultaneous}. False detections
 are a related problem: if a false alarm starts a new landmark, it stays in the
 map. The association used in this thesis is described in
 Section~\ref{sec:system-design-data-association}.
@@ -415,7 +410,7 @@ mild, so the UKF offers little over the EKF.
 
 A plain particle filter cannot be used for SLAM, because the state including
 all landmarks is too large to be covered with
-particles~\citep{doucet2000rao}. FastSLAM~\citep{montemerlo2002fastslam}
+particles~\citethrun{13}. FastSLAM~\citep{montemerlo2002fastslam}
 solves this with Rao-Blackwellization. The key observation is that if the
 vehicle's path is known exactly, the landmark positions become independent of
 each other. Each particle therefore holds one hypothesis of the vehicle's
@@ -427,15 +422,13 @@ advantage is that data association is decided per particle, so a wrong
 association only affects the particles that made it, and those are likely to
 be removed at resampling~\citep{montemerlo2002fastslam}. FastSLAM~2.0 also
 uses the newest measurement when sampling the new poses, which reduces the
-number of particles needed~\citep{montemerlo2003fastslam}.
+number of particles needed~\citethrun{13}.
 
 The weakness of FastSLAM is particle depletion. Resampling removes the
 unlikely particles, so after some time all particles share the same history,
 and the filter loses the information about the uncertainty of the earlier
 path. As a result, FastSLAM becomes overconfident in long runs, similarly to
-the EKF~\citep{bailey2006fastslam}. The same Rao-Blackwellized idea is also
-used for occupancy grid mapping, where each particle carries its own
-grid~\citep{grisetti2007improved}.
+the EKF~\citep{bailey2006simultaneous}.
 
 \subsection{Information Filter SLAM}
 
@@ -449,49 +442,37 @@ system.
 
 The attractive property for SLAM is that the information matrix is nearly
 sparse: most of its off-diagonal entries are close to zero, even though the
-covariance matrix is dense~\citep{thrun2004seif, frese2006discussion}. The
+covariance matrix is dense~\citethrun{12}. The
 sparse extended information filter (SEIF) forces these small entries to zero,
-which makes the updates take nearly constant time~\citep{thrun2004seif}.
+which makes the updates take nearly constant time~\citethrun{12}.
 However, this sparsification is an approximation that makes the filter
-overconfident~\citep{eustice2006exactly}. Exactly sparse variants avoid the
-approximation either by keeping the past poses in the state, which makes the
-information matrix exactly sparse~\citep{eustice2006exactly}, or by
-periodically marginalizing the vehicle out of the map
-state~\citep{walter2007exactly}.
+overconfident. Exactly sparse variants avoid the approximation by keeping the
+past poses in the state, which makes the information matrix exactly
+sparse~\citep{bailey2006simultaneous}.
 
 \subsection{Graph-Based SLAM}
 
 Graph-based SLAM solves the full SLAM problem
-(Equation~\eqref{eq:full-slam}). The idea goes back
-to~\citep{lu1997globally}. Every pose and landmark is a node of a graph, and
-% TODO: \citet here and for bovcon2019mastr1325 / bovcon2022mods in the
-%   Perception section; all other citations are \citep. Keep or rephrase.
-every measurement or control input is an edge, which is a soft constraint
+(Equation~\eqref{eq:full-slam}). Every pose and landmark is a node of a graph,
+and every measurement or control input is an edge, which is a soft constraint
 between the nodes it connects~\citep{grisetti2010tutorial}. The solution is
 the configuration of the nodes that best satisfies all constraints, i.e.\ the
 one that minimizes the sum of the squared, covariance-weighted errors of the
 constraints. This is a nonlinear least-squares problem, which is solved
 iteratively, usually with the Gauss--Newton or Levenberg--Marquardt
-method~\citep{grisetti2010tutorial, thrun2006graph}. In the more general
+method~\citep{grisetti2010tutorial}~\citethrun{11}. In the more general
 factor graph formulation, measurements that involve only one node, such as a
-GNSS position fix, are added as unary factors~\citep{dellaert2017factor}.
+GNSS position fix, are added as unary factors~\citep{cadena2016past}.
 
 Unlike the filters above, graph-based SLAM relinearizes the models at every
 iteration around the current best estimate, not only once at the time of the
 measurement. This removes most of the linearization error that causes the
-inconsistency of the EKF~\citep{dellaert2006square, cadena2016past}. The
-underlying matrix is sparse, so the problem can be solved
-efficiently~\citep{dellaert2006square}. Incremental solvers such as
-iSAM~\citep{kaess2008isam} and iSAM2~\citep{kaess2012isam2}, and frameworks
-such as g2o~\citep{kummerle2011g2o}, make it usable online. Today graph-based
-SLAM is considered the standard approach~\citep{cadena2016past}, and several
-studies found that it is more accurate per unit of computation than
-filtering~\citep{strasdat2012visual}, including for GNSS/INS
-% TODO: strasdat2012visual is about visual SLAM; check if "visual SLAM"
-%   should be stated explicitly.
-integration~\citep{wen2021factor}. LiDAR-inertial odometry systems use both
-approaches: LIO-SAM is built on a factor graph~\citep{shan2020lio}, while
-FAST-LIO2 uses an iterated EKF~\citep{xu2022fast}.
+inconsistency of the EKF~\citep{cadena2016past}. The
+underlying matrix is sparse, so the problem can be solved efficiently, and
+incremental solvers make it usable online~\citep{cadena2016past}. Today
+graph-based SLAM is considered the standard approach~\citep{cadena2016past},
+and for GNSS/INS integration it was found to be more accurate than the
+EKF~\citep{wen2021factor}.
 
 The cost of graph-based SLAM is complexity. The graph keeps growing with
 time, so old nodes have to be marginalized or the graph pruned to keep the
@@ -508,14 +489,14 @@ Section~\ref{sec:literature-review-method-selection}.
 A GNSS receiver computes its position from the ranges to several satellites.
 Standalone GNSS provides a less accurate position, with an error of
 a few metres, caused mainly by the atmosphere, the satellite clocks and orbits,
-and multipath~\citep{kaplan2017understanding, groves2013principles}.
+and multipath~\citep{groves2013principles}.
 This is enough to know roughly where the ASV is on the course, but not to
 place buoys that are only a few metres apart.
 
 Adding a second antenna and receiver enables the measurement of heading. The
 heading is computed from the baseline vector between the two antennas, which
 is measured with the carrier phase of the satellite
-signals~\citep{teunissen2010integer, giorgi2017attitude}. Its accuracy depends
+signals~\citep{giorgi2017attitude}. Its accuracy depends
 on the length of the baseline: the longer the baseline, the smaller the
 heading error. For the receiver used in this thesis it is $0.1^\circ$ for a
 1~m baseline~\citepdoc{unicore_um982}. Unlike a magnetometer, it is not affected
@@ -528,22 +509,22 @@ adds centimetre-level precision, but also adds complexity. The base station
 is at a known position, so it can measure the errors that are common to both
 receivers and send them to the ASV over a radio link. The rover then
 resolves the integer number of carrier wavelengths
-(ambiguity)~\citep{teunissen1995lambda}. When the ambiguities are resolved,
+(ambiguity)~\citep{teunissen2017springer}. When the ambiguities are resolved,
 the solution is \emph{fixed} and the error is around a centimetre; when they
 are not, the solution is \emph{float}, with an error of decimetres. When the
 % TODO: "Decimetres" for RTK float is a general figure; consider citing
 %   the chapter 4 values (0.05--0.2~m per axis) instead.
 radio link or the satellite signals are lost, the receiver falls back to
-float or standalone mode~\citep{teunissen2017springer, odolinski2017lowcost}.
+float or standalone mode~\citep{teunissen2017springer}.
 
 GNSS is usually combined with an IMU, as the IMU is fast and does not depend
 on outside signals, while GNSS has no long-term
-drift~\citep{groves2013principles, farrell2008aided}. In loosely coupled
+drift~\citep{groves2013principles}. In loosely coupled
 integration the filter uses the receiver's position and velocity output as
 measurements, while in tightly coupled integration it uses the raw satellite
-ranges~\citep{falco2017loose, boguspayev2023comprehensive}. Loose coupling is
-simpler and works with off-the-shelf receivers; tight coupling still helps
-when fewer than four satellites are visible~\citep{falco2017loose}.
+ranges. Loose coupling is simpler and works with off-the-shelf receivers;
+tight coupling still helps when fewer than four satellites are
+visible~\citep{groves2013principles}.
 
 GNSS aiding is useful here, because the error of landmark detection is closely
 correlated with the error in the pose of the ASV: the buoys are measured
@@ -563,55 +544,46 @@ error bounded~\citep{han2015precision}.
 % TODO: LiDAR and cameras on water, sensor fusion
 
 Perception on water adds different challenges, most of which are not evident
-on land~\citep{liu2016unmanned, prasad2017video}. Water can return or scatter
+on land~\citep{liu2016unmanned}. Water can return or scatter
 LiDAR beams where there should or should not be a return.
 % LANG: unclear sentence. Suggest: "Water can give LiDAR returns where there
 %   is no object, and can scatter beams that should hit one." A calm water surface
 acts like a mirror, so most beams are reflected away and give no return, while
 waves, foam and the wake of the boat can give returns from the
-surface~\citep{worstell2014lidar, deng2026wake}. Water spray droplets can give
+surface. Water spray droplets can give
 returns in the air, or scatter beams headed for a buoy. The buoys themselves
 are small, so at longer ranges only a few points hit
-them~\citep{thompson2019efficient, eustache2025marine}. Cameras can be blinded
+them~\citep{thompson2019efficient}. Cameras can be blinded
 by the sun's reflection on the water, and reflections of objects on the
-surface can be mistaken for obstacles~\citep{yalcin2024impact,
-wang2023automatic}. Levelling of sensors is also a bigger challenge, as waves
-tilt the boat: a small error in roll or pitch moves far-away points up or down
-by a large amount, which makes it hard to separate the water from the objects
-on it.
-% TODO: Check that worstell2014lidar and deng2026wake support the mirror-like
-%   water / wake return claims.
+surface can be mistaken for obstacles. Levelling of sensors is also a bigger
+challenge, as waves tilt the boat: a small error in roll or pitch moves
+far-away points up or down by a large amount, which makes it hard to separate
+the water from the objects on it.
 
 LiDAR-based detection on water usually follows the same steps. First the
 points are levelled and the points at or below the water level are removed,
 then the remaining points are grouped into objects by
-clustering~\citep{thompson2019efficient, muhovic2020obstacle}. A common
+clustering~\citep{thompson2019efficient}. A common
 choice is density-based clustering, such as DBSCAN~\citep{ester1996density},
 which also discards isolated points, such as spray. The centre of each
 cluster gives the range and bearing of the object. As the LiDAR measures
 distance directly, the range is accurate, but the object type is hard to tell
-from a few points alone~\citep{halterman2010velodyne,
-eustache2025marine}.
+from a few points alone~\citep{thompson2019efficient}.
 
 Cameras give the colour and the type of an object, which LiDAR cannot. For
 surface vehicles, the water is often segmented first, and everything that is
-not water or sky is an obstacle~\citep{kristan2016fast, bovcon2022wasr}.
-Datasets and benchmarks for this were published by~\citep{bovcon2019mastr1325}
-and~\citep{bovcon2022mods}. Object detectors such as
-YOLO~\citep{redmon2016you, terven2023comprehensive} are widely used to find
-and classify buoys in the image~\citep{trinh2025comprehensive}. The weakness
-of cameras is range: a single camera does not measure depth, and the depth
-error of a stereo camera grows with the square of the
-distance~\citep{ortiz2018depth}.
+not water or sky is an obstacle~\citep{bovcon2022wasr}. Object detectors such
+as YOLO~\citep{redmon2016you} are widely used to find and classify objects in
+the image. The weakness of cameras is range: a single camera does not measure
+depth, and the depth error of a stereo camera grows with the square of the
+distance.
 
 The two sensors therefore complement each other, and they are often fused:
 the LiDAR gives the position, and the camera gives the
-class~\citep{thompson2017maritime, haghbayan2018efficient,
-clunie2021development}. This thesis follows the same split. The landmark
-measurements are the range and bearing from the LiDAR clusters, while the
-buoy colours, which would come from the camera, are given by the simulated
+class~\citep{clunie2021development}. This thesis follows the same split. The
+landmark measurements are the range and bearing from the LiDAR clusters, while
+the buoy colours, which would come from the camera, are given by the simulated
 detector (Section~\ref{sec:simulation-environment-detector}).
-% TODO: Check that trinh2025comprehensive covers YOLO for buoy detection.
 
 
 \section{State of Practice in RoboBoat}
