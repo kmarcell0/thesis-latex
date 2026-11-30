@@ -264,9 +264,11 @@ whole run, so every noise level would need a new, time-consuming simulation
 run. Some of the noise models are also not suitable: the GNSS horizontal noise
 is applied in degrees instead of metres~\citedoc{gzsensors325}, the IMU's
 orientation output has no noise at all, and there is no dual-antenna heading
-sensor. Gazebo's own sensor noise is therefore switched off: Gazebo only
-produces clean data, and the sensor errors are added afterwards
-(Section~\ref{sec:simulation-environment-sensor-errors}).
+sensor. Gazebo's own noise of the IMU, the GNSS and the LiDAR is therefore
+switched off: Gazebo produces clean data for these sensors, and their errors
+are added afterwards
+(Section~\ref{sec:simulation-environment-sensor-errors}). Only the pixel
+noise of the cameras is left on.
 
 The simulated LiDAR does not see the water surface at all: reflections from
 the water, spray and water drops on the sensor window are not modelled.

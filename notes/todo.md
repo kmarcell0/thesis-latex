@@ -6,15 +6,33 @@ Line numbers are as of that commit and will drift. Item letters (A.8, B.5,
 
 ## Status
 
-- [ ] 1. Figure fixes in docker-sym
-- [ ] 2. Fair map RMSE in Metrics (B.5)
-- [ ] 3. Appendices B and C
-- [ ] 4. 95 % intervals in the Ch. 6 tables
-- [ ] 5. Ch. 1 problem statement, objectives, cameras
-- [ ] 6. Ch. 2 stubs and TODOs
-- [ ] 7. Small factual items (A.8, B.7, A.10)
+- [x] 1. Figure fixes in docker-sym
+- [x] 2. Fair map RMSE in Metrics (B.5)
+- [x] 3. Appendices B and C
+- [x] 4. 95 % intervals in the Ch. 6 tables
+- [x] 5. Ch. 1 problem statement, objectives, cameras
+- [x] 6. Ch. 2 stubs and TODOs
+- [x] 7. Small factual items (A.8, B.7, A.10)
 - [ ] 8. Ch. 3 EKF-SLAM Formulation note
-- [ ] 9. Keep-or-drop decisions
+- [x] 9. Keep-or-drop decisions
+
+Done 2026-11-30 (second pass): items 1-7. Notes:
+- 4: res_*.tex hold +- std, not the 95 % interval; the intervals
+  (2.01 s / sqrt(50)) were computed from settings.csv and added to the main
+  error columns of every Ch. 6 study table. Two cells were mis-rounded and
+  fixed (GNSS 30 s lap 2 pos 1.18; moving buoys r0 map 1.17).
+- 3: App. B tables are copied to tables/appendix-b-parameters/ (like the
+  figures); recopy after rerunning thesis_outputs. App. C has a REVIEW on
+  whether to give the repository URL.
+- 6: Ch. 2 was already written; the stale outline TODOs were removed. Left:
+  two citation checks (reading list A3, A5) and a REVIEW on a SLAM history.
+- 9 (agreed with Marcell): dropped the earlier-recordings sentence, the
+  per-bin ANEES, heading and outage time-plot FIXMEs and fig01's mixed
+  panel. First sighting is given as numbers, and they changed the claim:
+  with RTK fixed the pose error at first sighting and the final landmark
+  error are of equal size (1.12 / 1.08 cm) but uncorrelated (0.04 / 0.09);
+  in RTK float the correlation is 0.60 / 0.65. Script:
+  docker-sym ws/data/scratch/first_sight.py.
 
 ## Items
 

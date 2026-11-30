@@ -2,7 +2,71 @@
 \chapter{Software Structure}
 \label{chap:software}
 %----------------------------------------------------------------------------
-% TODO: Repository overview
+
+\section{Repository Overview}
+\label{sec:software-repository}
+
+All the software of this work is in one Git repository.
+% REVIEW: give the repository URL here (github.com/kmarcell0/
+%   thesis-docker-sim) only if it will be public or handed in with the
+%   thesis; otherwise say where the examiners can get it.
+Its top level holds the files of the Docker container and the ROS~2
+workspace, which is mounted into the container at \texttt{/ws}
+(Table~\ref{tab:software-repository}). The packages of the workspace are
+described in Table~\ref{tab:simulation-environment-packages}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Main folders of the repository.}
+  \label{tab:software-repository}
+  \small
+  \begin{tabular}{lp{9cm}}
+    \hline
+    Folder & Contents \\
+    \hline
+    \texttt{docker/}, \texttt{compose.yaml}
+      & image definition and the container settings \\
+    \texttt{docs/}
+      & design notes and the glossary of symbols \\
+    \texttt{ws/src/asv\_*}
+      & the ROS~2 packages of this work \\
+    \texttt{ws/src/vrx}
+      & the VRX simulation, at the commit of
+        Table~\ref{tab:software-versions} \\
+    \texttt{ws/src/asv\_sim/config}
+      & boat model, courses, noise profiles and detector settings
+        (Table~\ref{tab:implementation-config}) \\
+    \texttt{ws/src/asv\_sim/tools}
+      & recording, model generation and check scripts \\
+    \texttt{ws/src/asv\_eval/config/sweeps}
+      & one file per study of Chapter~\ref{chap:evaluation} \\
+    \texttt{ws/data/bags}
+      & the recordings of the boat driving the courses \\
+    \texttt{ws/data/runs}
+      & one folder per sweep, with a folder per setting and seed and the
+        tables \texttt{runs.csv} and \texttt{settings.csv} \\
+    \texttt{ws/data/thesis}
+      & the figures and tables written by \texttt{thesis\_outputs} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+A result of Chapter~\ref{chap:evaluation} is reproduced in four steps,
+each one command inside the container:
+\begin{enumerate}
+  \item build the workspace with \texttt{colcon build};
+  \item record the boat on a course with
+    \texttt{asv\_sim/tools/record.py}, or use a recording of
+    \texttt{ws/data/bags};
+  \item run the sweep of the study with
+    \texttt{ros2 run asv\_eval sweep <sweep file>}, which replays the
+    recording for every setting and seed
+    (Section~\ref{sec:implementation-evaluation-tools});
+  \item write the figures and tables with
+    \texttt{ros2 run asv\_eval thesis\_outputs}.
+\end{enumerate}
+The run folders record the settings, the seed and the input files of each
+run, so every number can be traced back to how it was made.
 
 \section{Software Versions}
 \label{sec:software-versions}

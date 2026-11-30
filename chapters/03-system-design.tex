@@ -106,9 +106,10 @@ described in detail in Section~\ref{sec:assumption-environment}.
 % - The citation is now the RoboBoat 2026 handbook; check that it names
 %   the venue (Nathan Benderson Park, Sarasota, a rowing lake).
 % - For the wave TODO: the nominal setting is VRX gain 0.1, period 4 s,
-%   steepness 0; the wave study uses gains 0, 0.1 and 0.3. Quote the boat's
-%   measured roll/pitch amplitude at each gain (M6.2), and add a forward
-%   reference: the wave study is where this assumption is tested.
+%   steepness 0; the wave study uses gains 0, 0.1, 0.3 and 0.5. Quote the
+%   boat's roll/pitch at each gain (at 0.5 up to 1.44 / 2.17 deg, Ch. 6),
+%   and add a forward reference: the wave study is where this assumption
+%   is tested.
 
 Like every assumption, the planar-motion assumption comes with a cost.
 The unhandled roll and pitch tilt the boat, which in turn moves the LiDAR mast
@@ -599,20 +600,17 @@ Table~\ref{tab:simulation-environment-sensors}.
 
 The basic configuration is one LiDAR on the mast of the boat. This sensor
 handles the range and bearing of the landmarks, which are the landmark
-measurements of the filter (Section~\ref{sec:assumption-detection}). Cameras
-handle the colour and size of the buoys. Cameras do not return accurate range
-measurements, so they are not used for this purpose. Stereo cameras are
-forgone, as they only return accurate measurements at close ranges, where the
-LiDAR is also accurate. The plan for the real boat is one or more cameras
+measurements of the filter (Section~\ref{sec:assumption-detection}). The
+camera system handles the colour and size of the buoys. Cameras do not
+return accurate range measurements, so they are not used for this purpose.
+The depth of a stereo camera is not used either, as it is accurate only at
+close ranges, where the LiDAR is also accurate. The plan for the real boat
+is one or more cameras
 whose video is fed into a YOLO object detector, which gives the class, the
 colour and a rough position of each buoy
 (Section~\ref{sec:implementation-camera-classification}). In the simulation the
 colour is given by the simulated detector instead
 (Section~\ref{sec:simulation-environment-detector}).
-% FIXME: the simulated boat carries a ZED 2i stereo camera
-%   (Table tab:simulation-environment-sensors), which contradicts "stereo
-%   cameras are forgone"; either say the stereo camera is carried but its
-%   depth is not used, or replace it in the model.
 
 The pose is estimated from the IMU and the dual-antenna GNSS receiver. The IMU
 drives the prediction step (Section~\ref{sec:system-design-motion-model}). The

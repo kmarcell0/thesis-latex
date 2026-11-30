@@ -35,9 +35,10 @@ them on a full-scale boat.
 
 For this competition the team's ASV is not \textit{Crystal}, but a small
 catamaran with two 1.6~m hulls and two steerable thrusters, carrying a light
-detection and ranging (LiDAR) sensor, two cameras, an inertial measurement unit
-(IMU) and a dual-antenna global navigation satellite system (GNSS) receiver.
-All experiments in this thesis are carried out on a simulated model of this boat.
+detection and ranging (LiDAR) sensor, a camera system, an inertial
+measurement unit (IMU) and a dual-antenna global navigation satellite system
+(GNSS) receiver. All experiments in this thesis are carried out on a
+simulated model of this boat.
 % REVIEW: if the boat has a name, use it here and in Chapter 3. Say whether
 % it already exists or is still being built.
 
@@ -48,16 +49,17 @@ the classified buoys around it.
 
 \section{Problem Statement}
 \label{sec:introduction-problem-statement}
-% TODO: Define the core problem addressed by this thesis
-An ASV competing in RoboBoat operates on a course whose buoy positions are not
-known in advance. A standalone GNSS receiver provides the vehicle's position with metre-level error. Real-time
+An ASV competing in RoboBoat operates on a course whose buoy positions are
+not known in advance. A standalone GNSS receiver provides the vehicle's
+position with metre-level error. Real-time
 kinematic (RTK) corrections reduce this to centimetres, but need a base
 station and can fall back to a float or standalone solution, for example near
 shore structures. In either case, GNSS carries no information about the
 surrounding buoys. Conversely, buoy detections from onboard sensors are
 only useful if the vehicle's own pose is known accurately. Perception on water
-adds further difficulty: small buoys are sparsely sampled by LiDAR sensors at
-longer ranges, while reflections and glare corrupt both LiDAR and camera data. The
+adds further difficulty: small buoys are sparsely sampled by LiDAR sensors
+at longer ranges, while reflections and glare corrupt both LiDAR and camera
+data. The
 RoboBoat designs reviewed in this work typically rely on GNSS combined with
 task-level buoy tracking, and do not report the accuracy or consistency of
 their estimates~\citeptdr{roboboat_tdr_archive}.
@@ -65,22 +67,41 @@ their estimates~\citeptdr{roboboat_tdr_archive}.
 The problem addressed in this thesis is therefore how the pose of an ASV and
 the map of classified buoys can be estimated jointly and consistently by
 fusing GNSS, inertial and LiDAR measurements, with the buoy colours given by a
-simulated stand-in for the cameras, and how this estimate behaves under varying
+simulated stand-in for the camera system, and how this estimate behaves under
+varying
 sensor noise, wave conditions, GNSS outages and with different LiDARs.
 
 
 \section{Objectives and Scope}
 \label{sec:introduction-objectives}
-% TODO: List the objectives (filter, simulation, LiDAR detector, the studies
-%   of Chapter 6).
+To answer this question, the thesis sets the following objectives:
+\begin{enumerate}
+  \item Design an EKF-SLAM filter that estimates the pose of the boat and
+    the positions and colours of the buoys from the GNSS position, velocity
+    and dual-antenna heading, the gyroscope and the buoy detections, and
+    that models the slow error of the GNSS
+    (Chapter~\ref{chap:system-design}).
+  \item Build a simulation of the boat, its sensors and the RoboBoat course
+    in which every sensor error can be set and switched off, and the
+    ground truth is known (Chapter~\ref{chap:simulation-environment}).
+  \item Implement a LiDAR buoy detector, measure its errors and give the
+    filter a noise model fitted to them, together with a replay that runs
+    the filter on the same recording for many settings and noise seeds
+    (Chapter~\ref{chap:implementation}).
+  \item Measure the accuracy and the consistency of the filter, and how
+    they change with the GNSS mode and outages, the gyroscope, the detector
+    errors, the choice of LiDAR, the waves, moving buoys and the data
+    association (Chapter~\ref{chap:evaluation}).
+\end{enumerate}
 
 The work is done entirely in simulation, as the boat is still being built.
 The control and path planning of the boat are outside the scope of this
 thesis: the boat is steered along its route with the ground truth
 (Section~\ref{sec:simulation-environment-guidance}). Camera perception is
 also outside the scope: the buoys are detected with the LiDAR, while their
-colours, which on the real boat would come from the cameras, are given by a
-stand-in that uses the true map inside the field of view of the cameras
+colours, which on the real boat would come from the camera system, are
+given by a stand-in that uses the true map inside the field of view of
+the camera system
 (Section~\ref{sec:implementation-camera-classification}). The filter is run
 offline on recorded data, so whether it runs in real time on the computer of
 the boat is not measured (Section~\ref{sec:assumption-map-size}).

@@ -2,4 +2,191 @@
 \chapter{Parameter Tables}
 \label{chap:parameters}
 %----------------------------------------------------------------------------
-% TODO: Sensor specs, noise values, thresholds
+
+This appendix lists the settings with which the results of
+Chapter~\ref{chap:evaluation} were made. The tables are not typed by hand:
+the tool \texttt{thesis\_outputs}
+(Section~\ref{sec:implementation-evaluation-tools}) writes them from the
+configuration files of Table~\ref{tab:implementation-config}, so they show
+the values that the runs read. Each parameter is given by its key in the
+file; a dot separates the levels of a nested key. Where a file gives the
+origin of a value, the last column shows it: DS, a datasheet; EST, an
+estimate, explained in the chapter that uses the value; REPO, a value
+derived elsewhere in the repository; SRC, the source code of Gazebo or
+ROS; MEASURED, measured in a run of this work.
+
+\section{Boat and Sensors}
+\label{sec:parameters-boat}
+
+The boat model, the mounting of the sensors and their datasheet errors
+(Section~\ref{sec:simulation-environment-vehicle-sensors}), from
+\texttt{asv\_sim/config/asv.yaml}:
+
+{\small
+\input{tables/appendix-b-parameters/appb_boat}
+}
+
+The boat variants of the LiDAR comparison
+(Section~\ref{sec:evaluation-lidars}) replace only these keys of the boat
+model, from \texttt{asv\_sim/config/boat\_variants.yaml}:
+
+{\small
+\input{tables/appendix-b-parameters/appb_lidar_variants}
+}
+
+\section{Sensor Noise and Detectors}
+\label{sec:parameters-noise}
+
+The nominal noise profile, \texttt{nominal.yaml}. Each value multiplies the
+datasheet error of Section~\ref{sec:parameters-boat}: 1 keeps it and 0
+switches it off.
+
+{\small
+\input{tables/appendix-b-parameters/appb_noise_nominal}
+}
+
+The LiDAR detector
+(Section~\ref{sec:implementation-lidar-processing}),
+\texttt{detector/lidar\_nominal.yaml}:
+
+{\small
+\input{tables/appendix-b-parameters/appb_lidar_detector}
+}
+
+The simulated detector
+(Section~\ref{sec:simulation-environment-detector}),
+\texttt{detector/nominal.yaml}:
+
+{\small
+\input{tables/appendix-b-parameters/appb_fake_detector}
+}
+
+The detection perturbation of the detector study
+(Section~\ref{sec:evaluation-detector}) in its neutral setting,
+\texttt{perturbation/identity.yaml}, which passes the detections on
+unchanged. The studies change single keys of it, as listed in
+Section~\ref{sec:parameters-sweeps}.
+
+{\small
+\input{tables/appendix-b-parameters/appb_perturbation}
+}
+
+\section{Filter}
+\label{sec:parameters-filter}
+
+The nominal filter, \texttt{asv\_slam/config/det\_mid360\_corr.yaml}:
+
+{\small
+\input{tables/appendix-b-parameters/appb_filter_nominal}
+}
+
+\section{Courses}
+\label{sec:parameters-courses}
+
+The true buoy positions of the two courses
+(Section~\ref{sec:simulation-environment-world}) in the local east--north
+frame, from \texttt{buoys\_gt\_big.yaml} and
+\texttt{buoys\_gt\_mixed.yaml}. Course \texttt{big}:
+
+{\small
+\input{tables/appendix-b-parameters/appb_course_big}
+}
+
+Course \texttt{mixed}:
+
+{\small
+\input{tables/appendix-b-parameters/appb_course_mixed}
+}
+
+\section{Evaluation}
+\label{sec:parameters-evaluation}
+
+The settings of the metrics of Section~\ref{sec:evaluation-metrics},
+\texttt{asv\_eval/evaluation.yaml}:
+
+{\small
+\input{tables/appendix-b-parameters/appb_evaluation}
+}
+
+\section{Sweeps}
+\label{sec:parameters-sweeps}
+
+Each study of Chapter~\ref{chap:evaluation} is one sweep file. The first
+row of each table gives the nominal setting of the sweep; the other rows
+give only what a setting changes against it. Every setting is run with
+the 50 seeds.
+
+\subsection{GNSS Modes and Outages}
+Section~\ref{sec:evaluation-gnss}.
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62a_gnss}
+}
+
+\subsection{Gyroscope Levels}
+Section~\ref{sec:evaluation-imu}.
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62b_imu}
+}
+
+\subsection{Detector Errors}
+Section~\ref{sec:evaluation-detector}.
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62c_detector}
+}
+
+\subsection{LiDAR Comparison}
+Section~\ref{sec:evaluation-lidars}.
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62d_lidar}
+}
+
+\subsection{Waves}
+Section~\ref{sec:evaluation-waves}.
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62e_waves}
+}
+
+\subsection{Moving Buoys}
+Section~\ref{sec:evaluation-moving-buoys}, with static landmarks:
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62f_moving}
+}
+
+\noindent and with the landmark process noise $q_m$:
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62fc_qm}
+}
+
+\subsection{Routes}
+Section~\ref{sec:evaluation-accuracy}.
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62h_routes}
+}
+
+\subsection{Detection Noise from the Other Course}
+Section~\ref{sec:evaluation-q-transfer}.
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62i_q_big}
+}
+
+\subsection{Joint Compatibility and Map Management}
+Section~\ref{sec:evaluation-association}, the JCBB pairing:
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62j_jcbb}
+}
+
+\noindent and the merging and the minimum spacing of the landmarks:
+
+{\small
+\input{tables/appendix-b-parameters/appb_sweep_m62l_merge}
+}
