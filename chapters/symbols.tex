@@ -82,6 +82,8 @@ unit differs from component to component.
     bearing & m, rad \\
   $f_c$ & continuous motion model of the filter,
     $\dot{\vect{\xi}} = f_c(\vect{\xi}, \text{inputs})$ & -- \\
+  $\mat{F}_c$ & $\mat{F}_t$ extended with the decay of the slow GNSS error
+    (Appendix~\ref{sec:jacobians-motion}) & -- \\
   $\mat{F}_t$ & Jacobian of $f_c$ with respect to the vehicle states & -- \\
   $g$ & gravitational acceleration (9.80665) & m/s\textsuperscript{2} \\
   $g(\vect{u}_t, \vect{x}_{t-1})$ & nonlinear motion model & -- \\
@@ -186,6 +188,8 @@ unit differs from component to component.
   $\vect{u}_t$ & control input & -- \\
   $\vect{v}_A$ & GNSS velocity of the primary antenna, $[v_E, v_N]^\top$
     & m/s \\
+  $\mat{V}_t$ & Jacobian of $f_c$ with respect to the inputs and the
+    driving noises & -- \\
   $w$ & watermark of the measurement queue, $w = \text{now} - L$ & s \\
   $w_b$ & driving noise of the gyroscope-bias random walk
     & rad/s/$\sqrt{\text{s}}$ \\
@@ -225,6 +229,10 @@ unit differs from component to component.
   $\Delta\varphi_h$ & angle between two LiDAR columns & rad \\
   $\varepsilon_G$ & GNSS position error added by the corruptor,
     $\varepsilon_G = \beta_G + \text{white part}$ & m \\
+  $\varepsilon_{p,t}$, $\varepsilon_{\psi,t}$ & position and heading error
+    of the estimate at time step $t$ & m, rad \\
+  $\varepsilon_\mathrm{end}$ & position error at the last step of a GNSS
+    outage & m \\
   $\eta$ & normaliser of the Bayes filter & 1 \\
   $\theta$ & pitch & rad \\
   $\tilde{\theta}$, $\tilde{\phi}$ & pitch and roll used for levelling: true
@@ -266,7 +274,7 @@ unit differs from component to component.
   $\phi_G$, $\phi_0$ & geodetic latitude; of the world's reference point
     & rad \\
   $\mat{\Phi}$ & exact transition matrix of one prediction step,
-    $\exp(\mat{F}_t\,\Delta t)$ & 1 \\
+    $\exp(\mat{F}_c\,\Delta t)$, used for the process noise & 1 \\
   $\chi$ & course: direction of the boat's velocity & rad \\
   $\psi$ & yaw, counter-clockwise from east, $\psi \in (-\pi, \pi]$ & rad \\
   $\psi_d$ & desired heading & rad \\

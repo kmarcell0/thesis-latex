@@ -183,28 +183,10 @@ points is biased towards the boat by up to the buoy's radius (0.10--0.23~m on th
 %   0.10--0.33 m.
 The simulated detector gives the true centre, optionally shifted by this bias. The LiDAR
 detector computes the centre from the points it actually sees, so its detections carry
-the bias, and it is measured for each LiDAR in the experiments.
-% REVIEW: forward reference to the per-LiDAR calibration (M5.4) once it has
-% a section. The detector has an optional centroid-bias correction; say
-% whether it was used.
+the bias. It is measured for each LiDAR and buoy class, and the nominal
+filter subtracts it from the range
+(Section~\ref{sec:implementation-lidar-processing}).
 
-% MOVING-BUOYS: main place to update when the study is done.
-% - The FILTER still assumes static buoys (equation below stays); only the
-%   SIMULATION changes, so the assumption is now broken on purpose.
-% - Motion model (design.md 5.4, D26): p_j(t) = a_j + w~_j(t) + s_j(t),
-%   anchor a_j, bounded Gauss-Markov wander (T_w = 60 s, |w~| < R_w =
-%   0.75 R_wc) and a wave sway (A_s = 0.25 R_wc, T_s = 4 s, random
-%   direction and phase); horizontal only, so |p_j - a_j| < R_wc. Levels
-%   R_wc = 0 / 0.1 / 0.2 / 0.4 m [EST]. Vessels stay static.
-% - Rewrite "The simulation does not model the anchoring ... holds exactly"
-%   and "not quantified in this thesis and remain a limitation": the
-%   motion is now scripted (not physical anchoring) and tested in the
-%   moving-buoys study (Section evaluation-sensitivity).
-% - Replace "If a landmark does move, ... overconfident" with the result
-%   of the study (map RMSE / ANEES against R_wc).
-% - NOTE: the sentence "so in the experiments this assumption holds
-%   exactly." is currently on the FIXME comment line below, so it is
-%   commented out and missing from the PDF.
 Buoys are handled as stationary, so for every landmark $j$:
 
 \begin{equation}
@@ -213,12 +195,18 @@ Buoys are handled as stationary, so for every landmark $j$:
 
 In practice, buoys move in a circular pattern centred on their anchor points and up and down with waves.
 This movement greatly depends on the anchoring of the buoys and the weather
-conditions. The simulation does not model the anchoring; the buoys
-of the course are fixed in place,
-As the real-world course is in a sheltered lake with small waves, these motions are expected
-to be small in practice as well, but they are not quantified in this thesis and remain a limitation.
-If a landmark does move, the filter treats the motion as noise, and a systematic
-offset makes the filter overconfident.
+conditions. As the real-world course is in a sheltered lake with small
+waves, these motions are expected to be small. The buoys of the simulation
+are fixed in place, so in the nominal experiments this assumption holds
+exactly. To test it, the moving-buoy study moves the buoys within a watch
+circle around their anchors
+(Section~\ref{sec:simulation-environment-conditions}), while the filter
+still assumes static buoys. Already at a radius of 0.1~m the filter
+becomes overconfident, and a random walk on the landmarks restores the
+consistency of the pose only at the cost of the map accuracy
+(Section~\ref{sec:evaluation-moving-buoys}).
+% TODO needs review: rewritten from the moving-buoy study (M6.2f); check
+%   the wording of the result against Table tab:evaluation-moving-buoys.
 
 \subsection{Local Flat-Earth Navigation Frame}
 \label{sec:assumption-local-frame}
@@ -313,7 +301,7 @@ epoch (0.1~s) late, but with the timestamp of the current fix. To handle this, t
 puts every measurement into a queue sorted by timestamp, and only processes it after a
 short fixed delay. A measurement that arrives later than this delay is counted and
 reported, instead of being applied to the wrong pose. The queue is described in
-Section~\ref{TODO}. % Change this todo to the next section in your next run CLAUDE!
+Section~\ref{sec:implementation-integration}.
 
 On the real boat this assumption does not hold by itself. The sensors have their own
 clocks that have to be synchronized, and transport and processing delays have to be known.
@@ -322,9 +310,6 @@ low-pass filters have added about 56~ms of delay to the gyroscope. At a yaw rate
 0.15~rad/s this would mean a heading error of about $0.5^\circ$. These effects are not
 modelled in this thesis.
 % REVIEW:
-% - The queue delay L is not fixed yet (design.md 7: e.g. 0.2 s). Add the
-%   value once M3.2 is done, and point \ref{TODO} to its Implementation
-%   section.
 % - 56 ms: ArduPilot Rover default 4 Hz gyro low-pass [SRC ArduPilot
 %   AP_InertialSensor]; cite it. 0.15 rad/s is the turn rate measured in the
 %   actuator check; 0.15 * 0.056 = 0.0084 rad = 0.48 deg.
@@ -382,11 +367,12 @@ the datasheet gives no value. The simulated noise is verified to follow these
 models, but the models themselves are not validated against the real
 hardware. Datasheet values are also often better than real-life noise, as
 they are measured under ideal conditions, not on a vibrating boat. This is
-one of the reasons for the noise sweeps. The nominal noise is multiplied by 2
-and by 5, which gives a range of noise levels. This shows at which noise
-level the filter becomes overconfident or less accurate. The filter is tuned
-for the nominal noise values, so a rise in ANEES is expected as the noise
-grows. The results are given in Section~\ref{sec:evaluation-sensitivity}.
+one of the reasons for the noise sweeps. Every error of the gyroscope is
+multiplied by 2 and by 5, and a higher-grade IMU is added as a lower level
+(Section~\ref{sec:simulation-environment-conditions}). This shows at which
+noise level the filter becomes overconfident or less accurate. The filter
+is tuned for the nominal noise values, so a rise in ANEES is expected as
+the noise grows. The results are given in Section~\ref{sec:evaluation-imu}.
 
 
 \subsection{GNSS Availability and Heading Observability}
@@ -416,7 +402,7 @@ through the prediction, so every heading update also corrects the bias
 (Section~\ref{sec:assumption-noise}).
 
 The assumption is broken on purpose in the GNSS experiments
-(Section~\ref{sec:evaluation-sensitivity}). First, the receiver is kept in
+(Section~\ref{sec:evaluation-gnss}). First, the receiver is kept in
 the RTK float or the standalone mode for the whole run, which makes the
 position error larger and slowly varying. The heading does not need the RTK
 corrections, so it is still available in these modes. Second, outages of 10,
@@ -473,25 +459,31 @@ different degree. The simulated detector
 from the ground truth and adds noise with exactly the shape that the filter
 assumes, so the assumption holds exactly. Its misses, false alarms and colour
 errors are switched on separately in the experiments
-(Section~\ref{sec:evaluation-sensitivity}). Results obtained with it are
+(Section~\ref{sec:evaluation-detector}). Results obtained with it are
 optimistic, as the filter is tested on the same model it was built on. The
 LiDAR detector (Section~\ref{sec:implementation-lidar-processing}) computes
 the range and bearing from the simulated point cloud, by levelling,
 filtering and clustering the points. Its errors depend on the shape of the
 buoy and on how it is seen, for example the centre of a cluster is biased
 towards the boat (Section~\ref{sec:assumption-static-landmarks}), so they
-repeat from scan to scan and break the white-noise assumption. The
-covariance that the filter uses for each LiDAR is measured from the errors of
-its detector, including this bias.
+repeat from scan to scan and break the white-noise assumption. For each
+LiDAR, the mean range error of each buoy class is measured from the errors of
+its detector; the filter subtracts this range bias from the measured range,
+and its covariance is measured from the errors that remain
+(Section~\ref{sec:system-design-noise-models}). The part of the error that
+changes with the viewing angle is left, and is still correlated.
 
-Only the colour is not perceived. A camera detector is outside the scope of
+Only the colour and the class are not perceived. A camera detector is
+outside the scope of
 % MOVING-BUOYS: with --buoy-motion the replay moves the colour stage's
 %   objects to the table position at each scan stamp, so the gate and the
 %   camera check use where the buoy is. Ghosts (perturbation stage) and the
 %   live lidar_detector node keep the anchors. Mention if relevant.
 this thesis, so the LiDAR detector takes the colour from the true map: the
-cluster is placed in the world with the true pose, and gets the colour of the
-true buoy next to it, if a camera on the boat could see that buoy. A cluster
+cluster is placed in the world with the true pose, and gets the colour and
+the class of the true buoy next to it, if a camera on the boat could see that
+buoy. The range bias above is chosen by this class, so on the real boat the
+correction would need a classifier as well. A cluster
 with no buoy next to it, a false alarm, always has an unknown colour. As only
 coloured detections can start a landmark, false alarms of the LiDAR detector
 can never add a buoy to the map, which a real camera detector would not
@@ -825,7 +817,7 @@ velocity error which is a random walk, with density $q_a = 0.009$~m$^2$/s$^3$.
 This gives a position standard deviation of about 1.7~m per axis after 10~s
 and 9~m after 30~s of outage. The yaw is still predicted from the gyroscope,
 with its last estimated bias. The value of $q_a$ is an estimate; the effect of
-the outages is evaluated in Section~\ref{sec:evaluation-sensitivity}.
+the outages is evaluated in Section~\ref{sec:evaluation-gnss}.
 
 \subsection{Buoy Range and Bearing}
 
@@ -866,7 +858,8 @@ Section~\ref{sec:literature-review-ekf-slam-limitations}, with the motion
 model of Section~\ref{sec:system-design-motion-model} and the measurement
 models of Section~\ref{sec:system-design-observation-models}. This section
 gives the parts that are specific to this filter: the state, its
-initialization, the Jacobians, and how landmarks are added.
+initialization, the Jacobians, and how landmarks are added. The Jacobians are
+derived in Appendix~\ref{chap:jacobians}.
 
 \subsection{State Vector}
 
@@ -1020,7 +1013,8 @@ experiments, so as not to trust the manufacturers blindly
 (Section~\ref{sec:assumption-noise}). The filter keeps its own copy of every
 value, so it can be given a noise that differs from the simulated one. In the
 nominal case the two are equal, except for the slow GNSS error described
-below. The simulated values and their sources are given in
+below and the detection noise, which is measured from the LiDAR detector.
+The simulated values and their sources are given in
 Section~\ref{sec:simulation-environment-sensor-errors}; the values of the
 filter are listed in Table~\ref{tab:filter-noise}.
 
@@ -1028,7 +1022,8 @@ filter are listed in Table~\ref{tab:filter-noise}.
   \centering
   \caption{Noise values assumed by the filter in the nominal case. GNSS
     values are per horizontal axis, for the RTK fixed, RTK float and
-    standalone modes.}
+    standalone modes. Detection values are per buoy class (A-0 / A-2 /
+    Sur-Mark / indicator), for the Mid-360.}
   \label{tab:filter-noise}
   \small
   \begin{tabular}{llll}
@@ -1050,8 +1045,14 @@ filter are listed in Table~\ref{tab:filter-noise}.
       & $2\times$ simulated \\
     Inflation (white model) & $\kappa_G$ & 10 / 486 / 604 & calibrated \\
     Outage velocity growth   & $q_a$         & 0.009~m$^2$/s$^3$ & estimate \\
-    Detection noise          & $\sigma_r$, $\sigma_\beta$ & 0.10~m, 0.02~rad
-                                                    & simulated detector \\
+    Detection range bias & $b_c$
+      & $-$0.065 / $-$0.126 / $-$0.175 / $-$0.094~m & measured \\
+    Detection range noise & $\sigma_{r,c}$
+      & 0.020 / 0.025 / 0.028 / 0.102~m & measured \\
+    Detection bearing noise & $\sigma_{\beta,c}$
+      & 4.3 / 5.2 / 4.6 / 6.5~mrad & measured \\
+    Simulated detector & $\sigma_r$, $\sigma_\beta$ & 0.10~m, 0.02~rad
+      & as simulated \\
     \hline
   \end{tabular}
 \end{table}
@@ -1072,7 +1073,8 @@ on the east and north GNSS velocity, the gyroscope rate, the gyroscope bias
 and the two components of the slow GNSS error. The GNSS velocity is held for
 one epoch $T_G$, so its white error acts on the position like a white noise
 of density $\sigma_v^2 T_G$. The density is mapped to the state through the
-Jacobian of the motion model with respect to these inputs and noises, and is
+Jacobian of the motion model with respect to these inputs and noises
+(Appendix~\ref{sec:jacobians-motion}), and is
 discretized over the step $\Delta t$ with the method of Van
 Loan~\citep{vanloan1978computing}, which gives the process noise $\mat{R}_t$
 exactly for any $\Delta t$.
@@ -1116,7 +1118,13 @@ noise the detector adds (Section~\ref{sec:simulation-environment-detector}).
 For the LiDAR detector, the range bias $b_c$ and the noise
 $\sigma_{r,c}$, $\sigma_{\beta,c}$ of each buoy class are measured from the
 errors of the detector against the ground truth, separately for every LiDAR
-(Section~\ref{sec:implementation-lidar-processing}).
+(Section~\ref{sec:implementation-lidar-processing}). The nominal filter
+subtracts $b_c$ from the measured range and uses
+$\mat{Q}_t = \operatorname{diag}(\sigma_{r,c}^2, \sigma_{\beta,c}^2)$, with
+the class of the landmark, or of the detection for a new one.
+% TODO needs review: detection rows of Table tab:filter-noise are from
+%   det_mid360_corr.yaml (fit on m54a/asv_mixed); check that the nominal
+%   filter file has not been refitted since.
 
 \section{Data Association and Map Management Design}
 \label{sec:system-design-data-association}
@@ -1178,9 +1186,10 @@ this breaks.
 
 The greedy pairing tests every pair on its own, and ignores that the errors
 of all detections of a scan share the same pose error. Two extensions are
-therefore studied in Section~\ref{sec:evaluation-sensitivity}: the joint
+therefore studied in Section~\ref{sec:evaluation-association}: the joint
 compatibility test (JCBB)~\citep{neira2001data}, which replaces the pairing
 step, and the merging of same-colour landmarks that end up closer than
-0.4~m, which removes the duplicates that the detector bias can still create.
+0.4~m, which removes the duplicates that a detection with a large random
+error starts beyond $\gamma_\mathrm{new}$ of its own landmark.
 Both are switched off in the nominal filter. The values of $n_\mathrm{conf}$,
 $t_\mathrm{drop}$ and the merging radius are estimates.

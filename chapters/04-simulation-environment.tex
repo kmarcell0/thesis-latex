@@ -306,13 +306,13 @@ where $T_c$ is the correlation time and $\sigma_{ss}$ the steady-state standard
 deviation. The first value $b_0$ is drawn from $\mathcal{N}(0, \sigma_{ss}^2)$,
 so the process is stationary from the first sample.
 
-% FIXME: since D22 b (M3.6d) the slow GNSS error IS in the filter's state
-%   (Sensor Noise Model, Ch. 3). Pick another example, e.g. the accelerometer
-%   biases (the accelerometer is not used) or the planar lever arm.
-The filter does not model all of these errors: the slowly varying GNSS error,
-for example, is not part of its state. This mismatch is deliberate, as a real
-sensor does not follow the filter's model either
-(Section~\ref{sec:assumption-noise}).
+The filter does not model all of these errors exactly: the wandering
+gyroscope bias is modelled as a random walk, the slow GNSS error is assumed
+larger and slower than simulated
+(Section~\ref{sec:system-design-noise-models}), and the errors of the
+accelerometer are not modelled at all, as the filter does not use it. This
+mismatch is deliberate, as a real sensor does not follow the filter's model
+either (Section~\ref{sec:assumption-noise}).
 
 \subsection{IMU}
 
@@ -768,8 +768,6 @@ Allan deviation in the datasheet. In the gyroscope experiments the filter
 keeps its nominal noise values, so it is mismatched to the true noise.
 % TODO: add the MicroStrain 3DM-CV7 datasheet to the doc bibliography and
 %   cite it here (Doc 8400-0141 Rev E).
-% FIXME: Sensor Noise Model (Ch. 3) says "the nominal noise is multiplied by
-%   2 and by 5"; only the gyroscope is scaled (sweep m62b_imu). Align it.
 
 
 \section{Limitations of the Simulation}

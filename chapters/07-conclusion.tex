@@ -5,23 +5,114 @@
 
 \section{Summary of Results}
 \label{sec:conclusion-summary}
-% TODO: Summarize the main results of the thesis
+This thesis addressed how the pose of an ASV and the map of classified
+buoys can be estimated jointly and consistently from GNSS, inertial and
+LiDAR measurements, and how this estimate behaves under varying sensor
+noise, waves, GNSS outages and LiDARs
+(Section~\ref{sec:introduction-problem-statement}).
+
+To answer it, an EKF-SLAM filter with a dual-antenna GNSS heading and the
+slow GNSS error as part of the state was designed
+(Chapter~\ref{chap:system-design}). It was tested in a Gazebo simulation
+of the RoboBoat course with modelled sensor errors
+(Chapter~\ref{chap:simulation-environment}), with a LiDAR buoy detector
+and a replay that runs every setting on the same recording with 50 noise
+seeds (Chapter~\ref{chap:implementation}).
+
+The main results of Chapter~\ref{chap:evaluation} are:
+\begin{itemize}
+  \item \textbf{Accuracy.} With RTK fixed, the position RMSE is 1.04~cm,
+    the heading RMSE 0.242~mrad and the map RMSE 1.28~cm, with almost every
+    buoy mapped in its correct colour. The pose accuracy holds on every
+    route (Section~\ref{sec:evaluation-accuracy}).
+  \item \textbf{Consistency.} When its model is right, the filter is
+    consistent in every GNSS mode, provided the slow GNSS error is a state
+    and not white noise. With the LiDAR detector it is not: the errors of
+    the cluster centres repeat from scan to scan. The range-bias correction
+    brings the ANEES from 70.9 to 3.28, but it stays inside the band at only
+    29\,\% of the steps (Section~\ref{sec:evaluation-consistency}).
+  \item \textbf{GNSS outages.} The buoys hold the position to centimetres
+    in outages of up to 60~s, better in the second lap than in the first,
+    but the filter is overconfident during them. In RTK float and
+    standalone, the map is shifted together with the pose
+    (Section~\ref{sec:evaluation-gnss}).
+  \item \textbf{Sensitivity.} The gyroscope noise changes only the heading
+    (Section~\ref{sec:evaluation-imu}). Of the detector errors, only a range
+    bias breaks the consistency, and larger random errors, colour errors and
+    coloured false alarms create spurious landmarks
+    (Section~\ref{sec:evaluation-detector}). The LiDAR changes the map, not
+    the pose (Section~\ref{sec:evaluation-lidars}). Waves above a gain of
+    0.3 and moving buoys break the planar and static assumptions of the
+    filter (Sections~\ref{sec:evaluation-waves}
+    and~\ref{sec:evaluation-moving-buoys}). Neither JCBB nor landmark
+    merging improves the nominal filter
+    (Section~\ref{sec:evaluation-association}).
+\end{itemize}
+
+The pose and the map can therefore be estimated jointly to centimetres,
+and the filter is consistent when its measurement models hold. The
+remaining inconsistency of the nominal scenario comes mainly from the
+LiDAR detector. What this means for the real boat is discussed in
+Section~\ref{sec:evaluation-discussion}, and the next steps are listed in
+Section~\ref{sec:conclusion-future-work}.
 
 \section{Future Work}
 \label{sec:conclusion-future-work}
-% TODO: Future work (dual-antenna GNSS is already the baseline, not future
-%   work):
-% - Real hardware: validate the error models and the filter on the boat.
-% - Camera classification and LiDAR-camera fusion in place of the colour
-%   stand-in (Ch. 5.3; skipped steps M5.2, M5.3).
-% - Live filter node and its CPU and memory on the boat computer (left out:
-%   D23, D16).
-% - 3D GNSS lever arm with roll and pitch (D15 b); motion model for moored
-%   buoys (bounded, not a random walk).
-% - UKF or graph-based comparison (Ch. 2.4).
-% - Pointed to from Map Size (Ch. 3): benchmark CPU time and memory of the
-%   filter and the LiDAR processing on the boat computer (left out, D16).
-%   Desk estimate (design.md 14.8, not timed): about 45 kflop per buoy
-%   update at N = 50, a few hundred updates per second, so well under 1 %
-%   of a core if the update uses the sparse H; a dense Joseph update would
-%   cost about 100 times more.
+The results of this thesis come from the simulation and from offline
+replays. The future work therefore starts with the real boat, and then
+addresses the limitations found in
+Section~\ref{sec:evaluation-discussion-limitations}.
+
+\textbf{Validation on the real boat.} The error models of
+Section~\ref{sec:simulation-environment-sensor-errors} are taken from
+datasheets, and the absolute results are optimistic
+(Section~\ref{sec:simulation-environment-limitations}). Recordings of the
+real sensors on the lake would allow the noise of the GNSS, the gyroscope
+and the LiDAR detector to be measured, and the filter to be tested with
+the NIS of Section~\ref{sec:evaluation-nis}, which needs no ground truth.
+
+\textbf{Live filter and computing cost.} The filter runs only as an
+offline replay (Section~\ref{sec:implementation-software-architecture}).
+A live node is needed for the boat to use the pose and the map, and with
+it the computing time and memory of the filter and the LiDAR processing on
+the boat computer, which decide whether the map size of
+Section~\ref{sec:assumption-map-size} can be handled in real time.
+% FIXME: design.md 14.8 has a desk estimate (about 45 kflop per buoy update
+%   at N = 50, under 1 % of a core with the sparse H); add it only if
+%   it is timed.
+
+\textbf{Camera classification.} The colour of a detection comes from a
+stand-in that uses the true map
+(Section~\ref{sec:implementation-camera-classification}). It should be
+replaced by a learned detector trained on real buoy images, such as
+YOLO~\citep{redmon2016you}, and its fusion with the LiDAR clusters. The
+perturbations of Section~\ref{sec:evaluation-detector} show which of its
+errors the filter tolerates: wrong colours and coloured false alarms both
+create spurious landmarks.
+
+\textbf{Detector error model.} The correlated error of the LiDAR detector
+is the main source of overconfidence
+(Section~\ref{sec:evaluation-discussion-implications}). The first step is
+to find what it depends on, such as the range, the viewing angle and the
+close pairs of buoys. Depending on the result, it could be removed by a
+bias correction per buoy class, range and viewing angle, or estimated as
+a range-bias state per landmark instead of being treated as white noise.
+
+\textbf{Motion model.} Two of the revealed limitations come from the
+planar model (Section~\ref{sec:assumption-planar-motion}): the gyroscope
+should be projected with the roll and pitch to give $\dot{\psi}$, which
+the wave study showed to be the cause of the failure at higher waves
+(Section~\ref{sec:evaluation-waves}), and the GNSS lever arm could use
+the roll and pitch as well. For moored buoys, a bounded motion model
+around the anchor would fit better than the random walk of
+Section~\ref{sec:evaluation-moving-buoys}, which traded the map accuracy
+for the pose consistency.
+
+\textbf{Other estimators.} Only EKF-SLAM was implemented. A comparison
+with an unscented or a graph-based estimator
+(Section~\ref{sec:literature-review-alternative-approaches}) on the same
+recordings would show whether the linearization matters for this problem,
+in particular in the outages. A GNSS-only baseline would also quantify
+the gain of SLAM in the outages directly.
+% FIXME: drop the GNSS-only baseline sentence if M7.9 is done and its
+%   result is in Ch. 6.

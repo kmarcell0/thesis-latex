@@ -2,4 +2,315 @@
 \chapter{Jacobian Derivations}
 \label{chap:jacobians}
 %----------------------------------------------------------------------------
-% TODO: Derive and present the Jacobian matrices used in the EKF-SLAM formulation
+
+This appendix derives the Jacobians of the EKF-SLAM filter whose results are
+given in Section~\ref{sec:system-design-ekf-slam-formulation}. Every Jacobian
+is evaluated at the current estimate: the motion Jacobians at the estimate
+before the prediction, the measurement Jacobians at the predicted estimate.
+The implementation checks each of them against a numerical derivative of its
+model function (Section~\ref{sec:implementation-software-architecture}).
+
+\section{Common Terms}
+\label{sec:jacobians-common}
+
+With $s = \sin\psi$ and $c = \cos\psi$, the lever arm
+$\vect{l} = [l_x, l_y]^\top$ rotated into the world frame is
+\begin{equation}
+  \begin{bmatrix} c & -s \\ s & c \end{bmatrix}
+  \begin{bmatrix} l_x \\ l_y \end{bmatrix}
+  =
+  \begin{bmatrix} l_x c - l_y s \\ l_x s + l_y c \end{bmatrix}
+  =
+  \begin{bmatrix} k_2 \\ k_1 \end{bmatrix},
+  \qquad
+  \begin{aligned}
+    k_1 &= l_x s + l_y c, \\
+    k_2 &= l_x c - l_y s.
+  \end{aligned}
+  \label{eq:jac-lever-terms}
+\end{equation}
+The two terms turn into each other when differentiated with respect to the
+yaw, which is used in every derivation below:
+\begin{equation}
+  \frac{\partial k_1}{\partial \psi} = l_x c - l_y s = k_2,
+  \qquad
+  \frac{\partial k_2}{\partial \psi} = -l_x s - l_y c = -k_1.
+  \label{eq:jac-lever-derivatives}
+\end{equation}
+The wrapping of an angle to $(-\pi, \pi]$ adds or subtracts a constant
+$2\pi$, so it does not change any derivative and is left out below.
+
+\section{Motion Model}
+\label{sec:jacobians-motion}
+
+\subsection{State Jacobian}
+
+With the terms of Equation~\eqref{eq:jac-lever-terms} and
+$\hat{\omega} = \omega_m - b_g$, the motion model of
+Equation~\eqref{eq:motion-model} is
+\begin{equation}
+  \dot{x} = v_E + \hat{\omega}\, k_1, \qquad
+  \dot{y} = v_N - \hat{\omega}\, k_2, \qquad
+  \dot{\psi} = \hat{\omega}, \qquad
+  \dot{b}_g = w_b.
+  \label{eq:jac-motion-short}
+\end{equation}
+The velocities $v_E$, $v_N$ and the rate $\omega_m$ are inputs, so they do
+not depend on the state. The state enters only through $\psi$, in $k_1$ and
+$k_2$, and through $b_g$, in $\hat{\omega}$, with
+$\partial \hat{\omega} / \partial b_g = -1$. Using
+Equation~\eqref{eq:jac-lever-derivatives}:
+\begin{equation}
+  \begin{aligned}
+    \frac{\partial \dot{x}}{\partial \psi} &= \hat{\omega}\,
+      \frac{\partial k_1}{\partial \psi} = \hat{\omega}\, k_2, &
+    \frac{\partial \dot{x}}{\partial b_g} &= k_1\,
+      \frac{\partial \hat{\omega}}{\partial b_g} = -k_1, \\
+    \frac{\partial \dot{y}}{\partial \psi} &= -\hat{\omega}\,
+      \frac{\partial k_2}{\partial \psi} = \hat{\omega}\, k_1, &
+    \frac{\partial \dot{y}}{\partial b_g} &= -k_2\,
+      \frac{\partial \hat{\omega}}{\partial b_g} = k_2, \\
+    \frac{\partial \dot{\psi}}{\partial b_g} &= -1. &&
+  \end{aligned}
+\end{equation}
+Nothing depends on $x$ or $y$, as the motion of the boat does not depend on
+where it is. Ordered as $[x, y, \psi, b_g]$, the Jacobian is
+\begin{equation}
+  \mat{F}_t =
+  \begin{bmatrix}
+    0 & 0 & \hat{\omega}\, k_2 & -k_1 \\
+    0 & 0 & \hat{\omega}\, k_1 & k_2 \\
+    0 & 0 & 0 & -1 \\
+    0 & 0 & 0 & 0
+  \end{bmatrix},
+  \label{eq:jac-motion-state}
+\end{equation}
+which is Equation~\eqref{eq:motion-jacobian} written out with
+$k_1$ and $k_2$.
+
+\subsection{Jacobian of the Prediction Step}
+
+The prediction is one Euler step,
+$\vect{\xi}_t = \vect{\xi}_{t-1} + \Delta t\, f_c(\vect{\xi}_{t-1},
+\vect{u}_t)$, where $\vect{\xi}$ holds the four vehicle states. Its
+derivative with respect to $\vect{\xi}_{t-1}$ is exactly
+\begin{equation}
+  \frac{\partial \vect{\xi}_t}{\partial \vect{\xi}_{t-1}}
+    = \mat{I}_4 + \Delta t\, \mat{F}_t,
+\end{equation}
+so the vehicle block of $\mat{G}_t$ in
+Equation~\eqref{eq:prediction-jacobian} is not an approximation of the step
+but its true derivative. The step itself approximates the continuous motion;
+with $\Delta t = 4$~ms this error is negligible
+(Section~\ref{sec:system-design-motion-model}).
+
+The slow GNSS error is predicted with the exact Gauss--Markov step
+$\hat{\vect{\beta}}_{G,t} = e^{-\Delta t / T_c}\, \hat{\vect{\beta}}_{G,t-1}$,
+which is linear, so its block is $e^{-\Delta t / T_c} \mat{I}_2$. The landmarks
+are not changed by the prediction, so their block is $\mat{I}_{2N}$. No state
+of one group appears in the prediction of another group, so all the other
+blocks are zero, which gives the block-diagonal form of
+Equation~\eqref{eq:prediction-jacobian}.
+
+\subsection{Noise Jacobian}
+
+The process noise density $\mat{R}_c$ of
+Equation~\eqref{eq:process-noise-density} is defined on the inputs and the
+driving noises
+$\vect{n} = [v_E, v_N, \omega_m, w_b, w_{\beta,E}, w_{\beta,N}]^\top$, not on
+the states. It is mapped to the six non-landmark states
+$[x, y, \psi, b_g, \beta_E, \beta_N]$ by the Jacobian of the motion model
+with respect to $\vect{n}$. The gyroscope rate enters only through
+$\hat{\omega}$, with $\partial \hat{\omega} / \partial \omega_m = 1$, so from
+Equation~\eqref{eq:jac-motion-short}
+\begin{equation}
+  \mat{V}_t = \frac{\partial \dot{\vect{\xi}}}{\partial \vect{n}} =
+  \begin{bmatrix}
+    1 & 0 & k_1 & 0 & 0 & 0 \\
+    0 & 1 & -k_2 & 0 & 0 & 0 \\
+    0 & 0 & 1 & 0 & 0 & 0 \\
+    0 & 0 & 0 & 1 & 0 & 0 \\
+    0 & 0 & 0 & 0 & 1 & 0 \\
+    0 & 0 & 0 & 0 & 0 & 1
+  \end{bmatrix}.
+  \label{eq:jac-motion-noise}
+\end{equation}
+The third column shows that the gyroscope noise reaches the position as well
+as the yaw: through the lever arm, an error in the rate is an error in the
+velocity of the body origin.
+
+\subsection{Discretization of the Process Noise}
+
+On the six non-landmark states the continuous model is linearized as
+$\dot{\vect{\xi}} \approx \mat{F}_c\, \vect{\xi} + \mat{V}_t \vect{n}$, where
+$\mat{F}_c$ is $\mat{F}_t$ extended with the decay of the slow GNSS error:
+\begin{equation}
+  \mat{F}_c = \operatorname{diag}\left( \mat{F}_t,\;
+    -\tfrac{1}{T_c} \mat{I}_2 \right),
+  \qquad
+  \mat{W} = \mat{V}_t \mat{R}_c \mat{V}_t^\top .
+\end{equation}
+The discrete process noise is the integral
+$\mat{R}_t = \int_0^{\Delta t} e^{\mat{F}_c\tau}\, \mat{W}\,
+e^{\mat{F}_c^\top \tau}\, \mathrm{d}\tau$. Van
+Loan~\citep{vanloan1978computing} showed that it can be read from a single
+matrix exponential of twice the size:
+\begin{equation}
+  \exp\left(
+  \begin{bmatrix}
+    -\mat{F}_c & \mat{W} \\
+    \mat{0} & \mat{F}_c^\top
+  \end{bmatrix} \Delta t \right)
+  =
+  \begin{bmatrix}
+    \cdot & \mat{E}_{12} \\
+    \mat{0} & \mat{E}_{22}
+  \end{bmatrix},
+  \qquad
+  \mat{\Phi} = \mat{E}_{22}^\top,
+  \qquad
+  \mat{R}_t = \mat{\Phi}\, \mat{E}_{12}.
+  \label{eq:jac-van-loan}
+\end{equation}
+$\mat{R}_t$ is symmetrized after the product to remove rounding errors. The
+matrix $\mat{\Phi} = e^{\mat{F}_c \Delta t}$ is only used here; the covariance
+is propagated with $\mat{G}_t$, the Jacobian of the Euler step. The two
+differ by terms of order $\Delta t^2$, whose effect on the results was
+measured to be negligible.
+
+\section{GNSS Position}
+\label{sec:jacobians-gnss-position}
+
+With Equation~\eqref{eq:jac-lever-terms}, the model of
+Equation~\eqref{eq:gnss-position-model} is
+\begin{equation}
+  h_p(\vect{x}_t) =
+  \begin{bmatrix} x + k_2 + \beta_E \\ y + k_1 + \beta_N \end{bmatrix}.
+\end{equation}
+Its derivatives are 1 with respect to $x$ and $\beta_E$ in the first row,
+1 with respect to $y$ and $\beta_N$ in the second row, and, from
+Equation~\eqref{eq:jac-lever-derivatives},
+\begin{equation}
+  \frac{\partial h_{p,1}}{\partial \psi} = -k_1 = -l_x s - l_y c,
+  \qquad
+  \frac{\partial h_{p,2}}{\partial \psi} = k_2 = l_x c - l_y s.
+\end{equation}
+The model does not depend on $b_g$ or on the landmarks. This gives
+$\mat{H}_p$ in Equation~\eqref{eq:gnss-jacobians}. The term in the $\psi$
+column is the lever arm: when the boat turns, the antenna moves even if the
+body origin does not, so a position fix also carries information about the
+yaw.
+
+\section{GNSS Heading}
+\label{sec:jacobians-gnss-heading}
+
+The model of Equation~\eqref{eq:gnss-heading-model},
+$h_\alpha = \pi/2 - \psi$ (without the wrap), depends only on the yaw, with
+$\partial h_\alpha / \partial \psi = -1$. This gives $\mat{H}_\alpha$ in
+Equation~\eqref{eq:gnss-jacobians}. As the model is linear, its Jacobian is
+exact, and the heading update adds no linearization error.
+
+\section{Buoy Range and Bearing}
+\label{sec:jacobians-buoy}
+
+The model of Equation~\eqref{eq:buoy-model} depends on the state only
+through the offset $\vect{d} = \vect{m}_j - [x, y]^\top$ and through $\psi$.
+The derivation is therefore done in two parts with the chain rule: first
+the derivatives of the range and bearing with respect to $\vect{d}$, then
+those of $\vect{d}$ with respect to the state.
+
+\paragraph{Range.} With $r = \sqrt{q}$ and $q = d_x^2 + d_y^2$,
+\begin{equation}
+  \frac{\partial r}{\partial d_x} = \frac{1}{2\sqrt{q}} \cdot 2 d_x
+    = \frac{d_x}{\sqrt{q}},
+  \qquad
+  \frac{\partial r}{\partial d_y} = \frac{d_y}{\sqrt{q}}.
+\end{equation}
+This is the unit vector from the boat towards the buoy: the range grows
+fastest when the buoy moves directly away from the boat.
+
+\paragraph{Bearing.} The derivatives of $\operatorname{atan2}(d_y, d_x)$
+are the same as those of $\arctan(d_y / d_x)$, as the two differ only by a
+constant multiple of $\pi$. With
+$\frac{\mathrm{d}}{\mathrm{d}u} \arctan u = \frac{1}{1 + u^2}$,
+\begin{equation}
+  \begin{aligned}
+    \frac{\partial}{\partial d_x} \arctan\frac{d_y}{d_x}
+      &= \frac{1}{1 + d_y^2 / d_x^2} \cdot \left( -\frac{d_y}{d_x^2} \right)
+      = -\frac{d_y}{q}, \\
+    \frac{\partial}{\partial d_y} \arctan\frac{d_y}{d_x}
+      &= \frac{1}{1 + d_y^2 / d_x^2} \cdot \frac{1}{d_x}
+      = \frac{d_x}{q}.
+  \end{aligned}
+\end{equation}
+This vector is perpendicular to $\vect{d}$ and its length is $1/\sqrt{q}$:
+a sideways shift of the buoy changes the bearing, and the change is smaller
+the further away the buoy is.
+
+\paragraph{Chain rule.} The offset depends on the landmark with
+$\partial \vect{d} / \partial \vect{m}_j = \mat{I}_2$, and on the boat
+position with $\partial \vect{d} / \partial [x, y]^\top = -\mat{I}_2$. The
+bearing also depends directly on the yaw, with
+$\partial \beta / \partial \psi = -1$, while the range does not. Together,
+\begin{equation}
+  \mat{H}_{j,m} =
+  \begin{bmatrix}
+    d_x / \sqrt{q} & d_y / \sqrt{q} \\
+    -d_y / q & d_x / q
+  \end{bmatrix},
+  \qquad
+  \mat{H}_{j,v} =
+  \begin{bmatrix}
+    -\mat{H}_{j,m} &
+    \begin{matrix} 0 & 0 \\ -1 & 0 \end{matrix}
+  \end{bmatrix},
+\end{equation}
+where the last two columns of $\mat{H}_{j,v}$ belong to $\psi$ and $b_g$.
+This is Equation~\eqref{eq:buoy-jacobian}. The position blocks have opposite
+signs because only the difference of the two positions is measured: moving
+the boat and the buoy together leaves the measurement unchanged. This is the
+reason why relative measurements alone cannot fix the map in the world frame
+(Section~\ref{sec:literature-review-slam-problem}).
+
+\section{New Landmarks}
+\label{sec:jacobians-landmark-init}
+
+The inverse model of Equation~\eqref{eq:landmark-init},
+\begin{equation}
+  h^{-1}(\vect{x}_t, \vect{z}) =
+  \begin{bmatrix}
+    x + r \cos(\psi + \beta) \\ y + r \sin(\psi + \beta)
+  \end{bmatrix},
+\end{equation}
+depends on the vehicle states through $x$, $y$ and $\psi$, and on the
+detection through $r$ and $\beta$. The angle $\psi + \beta$ is the world
+direction of the buoy, so a change of the yaw and a change of the bearing
+have the same effect. Ordered as $[x, y, \psi, b_g]$ and $[r, \beta]$,
+\begin{equation}
+  \mat{J}_x =
+  \begin{bmatrix}
+    1 & 0 & -r \sin(\psi + \beta) & 0 \\
+    0 & 1 & r \cos(\psi + \beta) & 0
+  \end{bmatrix},
+  \qquad
+  \mat{J}_z =
+  \begin{bmatrix}
+    \cos(\psi + \beta) & -r \sin(\psi + \beta) \\
+    \sin(\psi + \beta) & r \cos(\psi + \beta)
+  \end{bmatrix}.
+  \label{eq:jac-landmark-init}
+\end{equation}
+These are the matrices used in Equation~\eqref{eq:landmark-init-cov}.
+
+\paragraph{Check.} A new landmark placed with $h^{-1}$ gives back the
+detection it was made from: $h_j(\vect{x}_t, h^{-1}(\vect{x}_t, \vect{z}))
+= \vect{z}$ for every $\vect{x}_t$ and $\vect{z}$. Differentiating both
+sides with respect to $\vect{z}$ and to the vehicle states gives
+\begin{equation}
+  \mat{H}_{j,m} \mat{J}_z = \mat{I}_2,
+  \qquad
+  \mat{H}_{j,v} + \mat{H}_{j,m} \mat{J}_x = \mat{0},
+\end{equation}
+so the Jacobians of the forward and the inverse model must fit together.
+Both identities hold for the matrices above, which is a quick check of the
+signs that does not need a numerical derivative.

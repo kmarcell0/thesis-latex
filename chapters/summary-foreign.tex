@@ -4,16 +4,64 @@
 
 \selectforeignlanguage % angol (magyar) nyelvi beállítások
 
-Az elvégzett munka rövid, másfél oldalt meg nem haladó, de legalább 2/3 
-oldalnyi terjedelmű angol nyelvű összefoglalása.
+A RoboBoat versenyen induló autonóm vízfelszíni jármű (ASV) olyan pályán
+halad, amelynek bójáit előre nem ismeri. A GNSS megadja a jármű helyzetét,
+de a bójákról nem ad információt, a bóják érzékelése pedig csak akkor
+használható, ha a jármű saját helyzete pontosan ismert. A dolgozat azt
+vizsgálja, hogyan becsülhető együtt és konzisztensen a jármű helyzete és a
+bóják színes térképe GNSS-, inerciális és LiDAR-mérésekből, és hogyan
+viselkedik ez a becslés változó szenzorzaj, hullámzás, GNSS-kiesés és
+különböző LiDAR-ok esetén.
 
-Angol nyelven készített dolgozat esetén magyar nyelvű összefoglaló kell, ha a
-készítő magyar anyanyelvű. Nem angol vagy nem magyar nyelven készített
-dolgozat esetén kötelező az angol nyelvű összefoglaló, és ha a készítő magyar
-anyanyelvű, akkor a magyar nyelvű is.
+A becslő kiterjesztett Kálmán-szűrőn alapuló SLAM (EKF-SLAM). A jármű
+síkbeli mozgását a giroszkóp és a GNSS-sebesség hajtja, a kétantennás
+GNSS-vevő abszolút irányt mér, a GNSS lassan változó hibája pedig a szűrő
+állapotának része. A bójákat egy LiDAR-detektor ismeri fel a pontfelhőből,
+a színüket a kamerák helyett egy, a valós térképet használó helyettesítő
+adja. A szűrőt a RoboBoat pálya Gazebo-modelljén vizsgáltam, modellezett
+szenzorhibákkal. Minden beállítás ugyanazon a felvételen fut le 50
+különböző zajjal, így a beállítások közvetlenül összehasonlíthatók. A
+pontosságot a hibák négyzetes középértékével (RMSE), a konzisztenciát a
+normalizált becslési hibanégyzettel (NEES) mértem.
+
+A fő eredmények:
+\begin{itemize}
+  \item \textbf{Pontosság.} RTK fixed módban a pozíció hibája 1,04~cm, az
+    irányé 0,242~mrad, a térképé 1,28~cm, és szinte minden bója helyes
+    színnel kerül a térképre. A pozíció pontossága minden vizsgált
+    útvonalon megmarad.
+  \item \textbf{Konzisztencia.} Ha a szűrő modellje helyes, a szűrő
+    mindhárom GNSS-módban konzisztens, feltéve, hogy a lassú GNSS-hiba
+    állapotként és nem fehér zajként szerepel. A LiDAR-detektorral nem
+    konzisztens, mert a klaszterközéppontok hibája szkenről szkenre
+    ismétlődik. A távolsághiba korrekciója az ANEES értékét 70,9-ről
+    3,28-ra csökkenti, de az időlépéseknek csak 29\,\%-a esik a
+    konfidenciasávba.
+  \item \textbf{GNSS-kiesés.} Kiesés alatt a bóják tartják a pozíciót:
+    a hiba 60~s után is 0,8~m alatt marad, míg a holtszámítás több métert
+    sodródna. A második körben, amikor a térkép már kész, a kiesés kevésbé
+    árt, mint az elsőben. A szűrő a kiesés alatt túlzottan magabiztos. RTK
+    float és standalone módban a térkép a pozícióval együtt eltolódik.
+  \item \textbf{Érzékenység.} A giroszkóp zaja csak az irányt befolyásolja.
+    A detektorhibák közül csak a távolsághiba rontja el a konzisztenciát; a
+    nagyobb zaj, a színhibák és a színes téves detekciók hamis bójákat
+    hoznak létre. A LiDAR típusa a térképet változtatja meg, a pozíciót
+    nem; a Unitree L1 a bóják harmadát nem látja színnel. A 0,3-as
+    erősítés feletti hullámzás és a mozgó bóják sértik a szűrő síkbeli és
+    statikus feltevéseit. Sem a JCBB, sem a tereptárgyak összevonása nem
+    javítja a névleges szűrőt.
+\end{itemize}
+
+A jármű helyzete és a bóják térképe tehát együtt, centiméteres pontossággal
+becsülhető, és a szűrő konzisztens, ha a mérési modelljei teljesülnek. A
+megmaradó inkonzisztencia főként a LiDAR-detektorból ered. A további munka
+a szűrő valós járművön való ellenőrzése és élő futtatása, a bóják
+kamerás osztályozása tanított detektorral, valamint a LiDAR-detektor
+hibájának pontosabb modellezése.
 
 \vspace{0.5cm}
-\paragraph{Keywords} \emph{\keywords}  % A kulcsszavak a fő tex fájlban vannak definiálva
+% A kulcsszavak a fő tex fájlban vannak definiálva
+\paragraph{Kulcsszavak} \emph{\kulcsszavak}
 
 
 \selectthesislanguage % térjünk vissza magyar (angol) nyelvre
