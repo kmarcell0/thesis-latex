@@ -85,8 +85,7 @@ where it is. Ordered as $[x, y, \psi, b_g]$, the Jacobian is
   \end{bmatrix},
   \label{eq:jac-motion-state}
 \end{equation}
-which is Equation~\eqref{eq:motion-jacobian} written out with
-$k_1$ and $k_2$.
+with $k_1$ and $k_2$ from Equation~\eqref{eq:jac-lever-terms}.
 
 \subsection{Jacobian of the Prediction Step}
 
@@ -195,8 +194,23 @@ Equation~\eqref{eq:jac-lever-derivatives},
   \qquad
   \frac{\partial h_{p,2}}{\partial \psi} = k_2 = l_x c - l_y s.
 \end{equation}
-The model does not depend on $b_g$ or on the landmarks. This gives
-$\mat{H}_p$ in Equation~\eqref{eq:gnss-jacobians}. The term in the $\psi$
+The model does not depend on $b_g$ or on the landmarks. Together with the
+heading Jacobian of Section~\ref{sec:jacobians-gnss-heading}, this gives
+\begin{equation}
+  \mat{H}_p =
+  \begin{bmatrix}
+    1 & 0 & -l_x s - l_y c & 0 & 1 & 0 & \mat{0} \\
+    0 & 1 & l_x c - l_y s & 0 & 0 & 1 & \mat{0}
+  \end{bmatrix},
+  \qquad
+  \mat{H}_\alpha =
+  \begin{bmatrix}
+    0 & 0 & -1 & 0 & 0 & 0 & \mat{0}
+  \end{bmatrix}.
+  \label{eq:gnss-jacobians}
+\end{equation}
+where $s = \sin\psi$, $c = \cos\psi$, and $\mat{0}$ stands for the zero
+columns of the landmarks. The term in the $\psi$
 column is the lever arm: when the boat turns, the antenna moves even if the
 body origin does not, so a position fix also carries information about the
 yaw.
@@ -206,7 +220,7 @@ yaw.
 
 The model of Equation~\eqref{eq:gnss-heading-model},
 $h_\alpha = \pi/2 - \psi$ (without the wrap), depends only on the yaw, with
-$\partial h_\alpha / \partial \psi = -1$. This gives $\mat{H}_\alpha$ in
+$\partial h_\alpha / \partial \psi = -1$, which gives $\mat{H}_\alpha$ in
 Equation~\eqref{eq:gnss-jacobians}. As the model is linear, its Jacobian is
 exact, and the heading update adds no linearization error.
 
@@ -266,7 +280,7 @@ $\partial \beta / \partial \psi = -1$, while the range does not. Together,
   \end{bmatrix},
 \end{equation}
 where the last two columns of $\mat{H}_{j,v}$ belong to $\psi$ and $b_g$.
-This is Equation~\eqref{eq:buoy-jacobian}. The position blocks have opposite
+The position blocks have opposite
 signs because only the difference of the two positions is measured: moving
 the boat and the buoy together leaves the measurement unchanged. This is the
 reason why relative measurements alone cannot fix the map in the world frame

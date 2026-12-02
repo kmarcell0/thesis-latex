@@ -6,30 +6,19 @@
 \section{Assumptions}
 \label{sec:system-design-assumptions}
 
-% REVIEW (section as a whole):
-% - Make every subsection follow the same three parts: (1) the assumption,
-%   (2) why it is justified (a number with a source), (3) where it is met,
-%   deliberately broken or tested in this thesis (forward reference to
-%   Evaluation).
-% - Say in each subsection whether it is an assumption of the ESTIMATOR or a
-%   simplification of the SIMULATION, and whether it holds exactly or is
-%   broken on purpose (the intro promises this distinction).
-% - Consider a summary table at the end of the section: assumption | justified
-%   by | met / broken / tested in. It also makes the list easy to refer to.
-
-Whenever the real world needs to be modelled, simplifications have to be made to keep
-simulations at a computable level of complexity. This is no different in the case
-of this thesis. A number of assumptions have been made during the development
-of the models of the ASV, the model of the course and the EKF-SLAM estimator.
-Some assumptions hold exactly in the simulations, while others are broken on
-purpose to test their effect. The following assumptions also keep the filter small,
-nearly linear and consistent.
+Whenever the real world needs to be modelled, simplifications have to be
+made. The estimator of this thesis rests on the ten assumptions below. Each
+is stated with its justification and with the place where it is tested. Some
+hold exactly in the simulation, while others are broken on purpose to see
+their effect; Table~\ref{tab:assumptions} at the end of the section gives an
+overview. Together, the assumptions keep the filter small, nearly linear and
+consistent.
 
 \subsection{Planar Motion}
 \label{sec:assumption-planar-motion}
 
-The estimator works in the horizontal plane only; heave ($z$), roll ($\phi$) and
-pitch ($\theta$) are not estimated. The boat's pose is therefore:
+The estimator works in the horizontal plane only; heave ($z$), roll ($\phi$)
+and pitch ($\theta$) are not estimated. The boat's pose is therefore:
 
 \begin{equation}
 \vect{\xi}=\begin{bmatrix} x & y & \psi \end{bmatrix}^\top,
@@ -40,34 +29,24 @@ position in the world frame, and $\psi$ is the yaw. The yaw is measured
 counter-clockwise from east and kept in $\psi \in (-\pi, \pi]$. The point
 described by $x$ and $y$ lies midway between the two hulls, at mid hull
 length. Frame definitions are given in
-Section~\ref{sec:system-design-coordinate-frames}.
-The ASV's pose is not the whole state: besides the landmark positions, the
-gyroscope bias $b_g$ and the slow GNSS error $\hat{\vect{\beta}}_G$ are also
-part of it. The full state is defined in
-Section~\ref{sec:system-design-ekf-slam-formulation}.
+Section~\ref{sec:system-design-coordinate-frames}. Besides the pose and the
+landmark positions, the state also holds the gyroscope bias $b_g$ and the
+slow GNSS error $\hat{\vect{\beta}}_G$
+(Section~\ref{sec:system-design-ekf-slam-formulation}).
 
-In navigation, several angles are used to describe a direction, and they
-are easy to mix up. This thesis uses four of them, shown in
-Figure~\ref{fig:navigation-angles}. The yaw $\psi$ is the rotation of the
-boat about the vertical $z$ axis. In the plane, it gives the direction in
-which the bow points, which in navigation is called the heading, so the two
-words are used for the same angle in this thesis. In navigation, the heading
-is usually given clockwise from north, as a compass shows it. This is the
-azimuth $\alpha$ that the dual-antenna GNSS receiver outputs
-(Section~\ref{sec:assumption-gnss}). It describes the same direction as the
-yaw, only from a different reference and in the opposite sense:
+This thesis uses four angles, shown in Figure~\ref{fig:navigation-angles}.
+The yaw $\psi$, the direction in which the bow points, is also called the
+heading. The dual-antenna GNSS receiver gives the same direction as the
+azimuth $\alpha$, clockwise from north as on a compass:
 \begin{equation}
   \psi = \frac{\pi}{2} - \alpha.
   \label{eq:yaw-azimuth}
 \end{equation}
 
-The bearing $\beta$ describes the direction of a target, here a buoy, and
-not the direction of the boat. In navigation the bearing is often given from
-north (absolute bearing), but the sensors on the boat can only measure it
-relative to the bow (relative bearing). In this thesis, bearing always means
-the relative bearing, measured counter-clockwise from the bow in the level
-frame, in the same sense as the yaw. The absolute direction of buoy $j$ at
-$\vect{m}_j = [m_{j,x}, m_{j,y}]^\top$ is then the sum of the two:
+The bearing $\beta$ is the direction of a buoy relative to the bow,
+counter-clockwise in the level frame, as the sensors on the boat measure
+it. The absolute direction of buoy $j$ at
+$\vect{m}_j = [m_{j,x}, m_{j,y}]^\top$ is the sum of the two:
 \begin{equation}
   \psi + \beta = \operatorname{atan2}\left(m_{j,y} - y,\; m_{j,x} - x\right).
   \label{eq:yaw-bearing}
@@ -78,12 +57,9 @@ the larger the error in its position. This is why the heading uncertainty
 has such a large effect on EKF-SLAM
 (Section~\ref{sec:literature-review-probabilistic-state-estimation}).
 
-Finally, the course $\chi$ is the direction in which the boat actually moves,
-the direction of its velocity. It differs from the heading when the boat
-slides sideways, for example in a turn, or in wind and current. The angle
-between the two is the sideslip. The guidance steers the course of the boat
-(Section~\ref{sec:simulation-environment-guidance}), while the filter
-estimates the yaw.
+Finally, the course $\chi$ is the direction of the velocity, which differs
+from the heading when the boat slides sideways in a turn, or in wind and
+current.
 
 \begin{figure}[!htb]
   \centering
@@ -95,499 +71,274 @@ estimates the yaw.
   \label{fig:navigation-angles}
 \end{figure}
 
-Limiting the pose to these three values helps keep the state small and the Jacobians
-relatively simple. Being a catamaran, the ASV is relatively resistant to roll.
-This natural resistance to roll and the calm, sheltered waters of the RoboBoat course~\citepdoc{robonation2025roboboat}
-justify the assumption of planar motion. The environment of a RoboBoat course is
-described in detail in Section~\ref{sec:assumption-environment}.
-% TODO Wave study numbers
+Limiting the pose to three values keeps the state small and the Jacobians
+simple. Being a catamaran, the ASV resists roll well, and the RoboBoat
+course is on calm, sheltered water~\citepdoc{robonation2025roboboat}, which
+justifies the assumption. Its cost is that the tilt of the boat is not
+handled. At $5^\circ$ of roll or pitch, the GNSS antennas, 18.5~cm above the
+body origin, would move by up to 2.8~cm, which is more than the RTK-fixed
+noise; this error is left to the GNSS measurement noise. The gyroscope also
+measures the yaw rate of the tilted body, not $\dot{\psi}$. The filter itself
+never needs roll and pitch, because every landmark detection reaches it as a
+range $r$ and bearing $\beta$ in the level frame $\mathcal{H}$: the frame that
+shares the body origin and yaw, but has its $z$ axis pointing up. The LiDAR
+detector levels its points itself
+(Section~\ref{sec:implementation-lidar-processing}). The assumption is
+tested in the wave study (Section~\ref{sec:evaluation-waves}).
 % REVIEW:
 % - Give a number for the roll resistance: the model has GM_roll = 3.29 m,
 %   GM_pitch = 6.48 m, roll period about 0.3 s (asv_report.json, model
 %   values, not measured on the real boat).
 % - The citation is now the RoboBoat 2026 handbook; check that it names
 %   the venue (Nathan Benderson Park, Sarasota, a rowing lake).
-% - For the wave TODO: the nominal setting is VRX gain 0.1, period 4 s,
-%   steepness 0; the wave study uses gains 0, 0.1, 0.3 and 0.5. Quote the
-%   boat's roll/pitch at each gain (at 0.5 up to 1.44 / 2.17 deg, Ch. 6),
-%   and add a forward reference: the wave study is where this assumption
-%   is tested.
-
-Like every assumption, the planar-motion assumption comes with a cost.
-The unhandled roll and pitch tilt the boat, which in turn moves the LiDAR mast
-and the GNSS antennas. At only $5^\circ$ of roll or pitch, the GNSS antennas, being 18.5~cm
-above the body origin, would move by 1.3--1.9~cm, and by up to 2.8~cm when both are present.
-This is larger than the RTK-fixed noise (5~mm white and 6~mm slowly varying error per axis).
-The filter does not model this error; it is covered by the GNSS measurement covariance,
-and remains a limitation. The gyroscope would also differ slightly, as it measures
-the yaw rate of the tilted body, not $\dot{\psi}$. An unlevelled LiDAR at the same $5^\circ$ of tilt would
-misplace its origin by about 5.4~cm, and distant points by up to $r \sin 5^\circ$ in
-height, which is about 0.87~m at 10~m.
-
-The filter itself never needs roll and pitch, because every landmark detection reaches
-it as a range $r$ and bearing $\beta$ in the level frame $\mathcal{H}$: the frame that
-shares the body origin and yaw, but has its $z$ axis pointing up.
-The simulated detector (Section~\ref{sec:simulation-environment-detector}) computes these directly from ground truth.
-The LiDAR detector used for the comparison of LiDARs (Section~\ref{sec:implementation-lidar-processing}) has to level
-the points itself, before it keeps the points above the water and clusters them.
-Every point $\vect{p}_\mathcal{S}$ of the scan is first moved into the body frame
-$\mathcal{B}$, then the whole body-frame point is tilted:
-
-\begin{equation}
-\vect{p}_\mathcal{H} = \mat{R}_y(\tilde{\theta})\,\mat{R}_x(\tilde{\phi})
-  \left(\mat{R}_{\mathcal{B}\mathcal{S}}\,\vect{p}_\mathcal{S} + \vect{t}_{\mathcal{B}\mathcal{S}}\right),
-\label{eq:leveling}
-\end{equation}
-
-where $\mat{R}_{\mathcal{B}\mathcal{S}}$ and $\vect{t}_{\mathcal{B}\mathcal{S}}$ are the
-rotation and position of the LiDAR in the body frame
-(Section~\ref{sec:assumption-extrinsics}). The translation has to stay inside the brackets:
-adding it after the tilt would misplace every point by up to about 5.4~cm at $5^\circ$ of tilt.
-The range and bearing are then taken from the body origin, so the detections need no lever arm.
-
-Roll and pitch are not estimated in this thesis. The values $\tilde{\phi}$
-and $\tilde{\theta}$ used for levelling are taken from ground truth, plus the tilt that the accelerometer bias
-$\vect{b}_a$ would cause in an attitude estimate levelled by gravity:
-
-\begin{equation}
-\tilde{\phi} = \phi + \frac{b_{a,y}}{g}, \qquad
-\tilde{\theta} = \theta - \frac{b_{a,x}}{g},
-\label{eq:leveling-tilt}
-\end{equation}
-
-where $\vect{b}_a$ is the same bias that corrupts the simulated IMU in the same run, so
-the tilt error is consistent with the IMU error. For the 0.02~m/s$^2$ turn-on bias this is
-about 2~mrad ($0.12^\circ$), which moves the points horizontally by only about 1.3~mm and the height
-of a point 10~m away by about 2~cm. The levelling therefore matters mainly for keeping the
-points above the water; for the range and bearing even $5^\circ$ of tilt would only cause
-about 3.8~cm at 10~m. Accelerations in turns and waves, which a real attitude estimator
-partly mistakes for tilt, are not modelled, and remain a limitation.
-% REVIEW:
-% - \ref{TODO}s: fake detector and LiDAR detector (Implementation /
-%   Simulation Environment). The levelling equations now live here; the
-%   detector section should reference eq. \eqref{eq:leveling}, not repeat it.
-% - Bias sizes are estimates (M2.6a), the datasheet only gives the noise
-%   density, so the tilt error is [EST]. 1.3 mm = 0.62 m * sin(0.12 deg);
-%   3.8 cm = 10 m * (1 - cos 5 deg).
-% - The turn example (1.5 m/s * 0.3 rad/s = 0.45 m/s^2 -> 2.6 deg if not
-%   compensated) could be quoted; ArduPilot's EKF compensates most of it.
-% - Check the signs of eq. (levelling-tilt) against the tilt-sign unit test
-%   (M5.1b) once it exists.
 
 \subsection{Static Landmarks}
 \label{sec:assumption-static-landmarks}
 
-Buoys are handled as 2D points $\vect{m}_j$, the centre of buoy $j$ on the water plane,
-as the height of the buoys does not help SLAM.
-A LiDAR only sees the side of a buoy facing the boat, so a centre computed from its
-points is biased towards the boat by up to the buoy's radius (0.10--0.33~m on the course).
-The simulated detector gives the true centre, optionally shifted by this bias. The LiDAR
-detector computes the centre from the points it actually sees, so its detections carry
-the bias. It is measured for each LiDAR and buoy class, and the nominal
-filter subtracts it from the range
-(Section~\ref{sec:implementation-lidar-processing}).
-
-Buoys are handled as stationary, so for every landmark $j$:
-
+Buoys are handled as stationary 2D points, the centre $\vect{m}_j$ of buoy
+$j$ on the water plane, as the height of a buoy does not help SLAM:
 \begin{equation}
 \vect{m}_{j,t}=\vect{m}_{j,t-1}.
 \end{equation}
+A LiDAR only sees the side of a buoy facing the boat, so a centre computed
+from its points is biased towards the boat; this bias is measured and
+removed by the filter (Section~\ref{sec:implementation-lidar-processing}).
 
-In practice, buoys move in a circular pattern centred on their anchor points and up and down with waves.
-This movement greatly depends on the anchoring of the buoys and the weather
-conditions. As the real-world course is in a sheltered lake with small
-waves, these motions are expected to be small. The buoys of the simulation
-are fixed in place, so in the nominal experiments this assumption holds
-exactly. To test it, the moving-buoy study moves the buoys within a watch
-circle around their anchors
-(Section~\ref{sec:simulation-environment-conditions}), while the filter
-still assumes static buoys. Already at a radius of 0.1~m the filter
-becomes overconfident, and a random walk on the landmarks restores the
-consistency of the pose only at the cost of the map accuracy
-(Section~\ref{sec:evaluation-moving-buoys}).
-% TODO needs review: rewritten from the moving-buoy study (M6.2f); check
-%   the wording of the result against Table tab:evaluation-moving-buoys.
+Real buoys swing around their anchors and move with the waves, by an amount
+that depends on the anchoring and the weather. On a sheltered lake this
+motion is expected to be small. The buoys of the simulation are fixed, so in
+the nominal experiments the assumption holds exactly. The moving-buoy study
+breaks it on purpose (Section~\ref{sec:evaluation-moving-buoys}).
 
 \subsection{Local Flat-Earth Navigation Frame}
 \label{sec:assumption-local-frame}
 
-The GNSS receiver gives the position of its antenna as latitude, longitude and
-height on the WGS84 ellipsoid~\citep{nga2014wgs84}. Doing SLAM directly in these
-coordinates would be impractical, as latitude and longitude are angles, not distances,
-so the filter works in a local East-North-Up (ENU) frame instead. This frame is a plane
-tangent to the ellipsoid at a fixed reference point, with $x$ pointing east, $y$ north
-and $z$ up. The map frame of the filter is the same as this world frame, with the same
-origin and axes.
+The GNSS gives positions as latitude, longitude and height on the WGS84
+ellipsoid~\citep{nga2014wgs84}, but the filter works in a local
+East-North-Up (ENU) frame: a plane tangent to the ellipsoid at a fixed
+reference point, which is also the map frame of the filter.
 
-The reference point is the origin of the simulated world ($27.367256^\circ$\,N,
-$82.451120^\circ$\,W), and not the first GNSS fix. As the antenna is 0.83~m away from
-the body origin, using the first fix would shift the whole map and trajectory by the
-lever arm.
+The reference point is the origin of the simulated world
+($27.367256^\circ$\,N, $82.451120^\circ$\,W), and not the first GNSS fix. As
+the antenna is 0.83~m away from the body origin, using the first fix would
+shift the whole map and trajectory by the lever arm.
 
-Treating the Earth as flat around this point is an assumption of the estimator.
-The further the boat gets from the reference point, the more the tangent plane departs
-from the real surface; at a distance $\rho$, the surface drops below the plane by about
-
-\begin{equation}
-\Delta h \approx \frac{\rho^2}{2R_E},
-\end{equation}
-
-where $R_E \approx 6371$~km is the radius of the Earth. The buoys of the course are all
-within about 50~m of the origin, where this is about 0.2~mm, and even at 100~m it is only
-0.8~mm. The horizontal distortion is even smaller. This is far below the RTK-fixed noise,
-so the flat-Earth assumption holds for the whole course. The conversion between WGS84
-and ENU is the same as the one Gazebo uses, so in the simulation it adds no error;
-it is described in Section~\ref{sec:system-design-coordinate-frames}.
-% REVIEW: WGS84 is now cited as nga2014wgs84. The course is within 50.4 m of the origin (buoys_gt.yaml);
-% 100 m is a safe bound for the boat's path, check it once the trajectories
-% are recorded.
+Treating the Earth as flat around this point is an assumption of the
+estimator. At a distance $\rho$ from the reference point, the surface drops
+below the tangent plane by about $\rho^2 / 2R_E$, where
+$R_E \approx 6371$~km is the radius of the Earth. The buoys are all within
+about 50~m of the origin, where this is about 0.2~mm, far below the
+RTK-fixed noise. The conversion between WGS84 and ENU is the one Gazebo
+uses, so in the simulation it adds no error
+(Section~\ref{sec:system-design-coordinate-frames}).
 
 \subsection{Rigid Mounting and Known Extrinsics}
 \label{sec:assumption-extrinsics}
 
-All sensors are assumed to be rigidly attached to the hull, so their positions and
-orientations relative to the body frame, the extrinsics, are known and do not change
-during a run. The bending of the LiDAR mast and vibrations of the hull are not modelled.
+All sensors are assumed to be rigidly attached to the hull, so their
+positions and orientations relative to the body frame, the extrinsics, are
+known and do not change during a run. The bending of the LiDAR mast and
+vibrations of the hull are not modelled. The lever arm of the primary GNSS
+antenna enters the GNSS observation model
+(Section~\ref{sec:system-design-observation-models}), the heading offset of
+the antenna baseline is assumed to be configured in the receiver, and the
+LiDAR extrinsics are used to level the points.
 
-Not every extrinsic matters equally for the filter. The position of the IMU does not
-matter for the gyroscope, as every point of a rigid body turns with the same angular
-rate; only its alignment with the body frame does. The primary GNSS antenna gives the
-position, so its lever arm enters the GNSS observation model
-(Section~\ref{sec:system-design-observation-models}). The two antennas sit near the tips
-of diagonally opposite hulls.
-This offset is assumed to be configured in the receiver, so the measured
-heading refers to the bow of the boat. The LiDAR detector uses the LiDAR extrinsics
-to level the points with Equation~\eqref{eq:leveling}. Of the camera extrinsics, only the
-position and yaw are used, to decide whether a buoy is in a camera's view.
-
-In the simulation this assumption holds exactly, as the Gazebo model and the frames
-used by the filter are generated from the same configuration file. On the real boat the
-extrinsics have to be measured or calibrated, and their errors are not studied in this
-thesis. The heading offset is the most sensitive one: an error of $0.5^\circ$ in it
-would bias the heading by $0.5^\circ$, which is about eight times the standard deviation
-of the heading measurement.
-% REVIEW:
-% - Placement-dependent numbers (from config/asv_frames.yaml): baseline
-%   1.657 m, 23.5 deg offset, "tips of diagonally opposite hulls", and the
-%   heading sigma derived from the baseline. Update them once the sensor
-%   placement study is done. Planar Motion also uses the antenna height
-%   (18.5 cm) and the LiDAR height (0.62 m, via the 5.4 cm).
-% - Heading sigma: 0.1 deg / 1.657 m baseline -> 1.05 mrad = 0.06 deg
-%   (Noise Models); 0.5 / 0.06 = 8.3.
+In the simulation this assumption holds exactly, as the Gazebo model and the
+frames used by the filter are generated from the same configuration file. On
+the real boat the extrinsics have to be calibrated, and their errors are not
+studied in this thesis. The heading offset is the most sensitive one: an
+error of $0.5^\circ$ in it would bias the heading by about eight times the
+standard deviation of the heading measurement.
+% REVIEW: placement-dependent numbers (config/asv_frames.yaml): baseline
+%   1.657 m; heading sigma 0.1 deg / 1.657 m -> 0.06 deg; 0.5 / 0.06 = 8.3.
 
 \subsection{Common Time Base}
 \label{sec:assumption-time}
 
-All measurements are assumed to be stamped on one common clock, at the time they were
-measured, and not at the time they arrive at the filter. In the simulation this clock is
-the simulation time of Gazebo, which every node uses, so the assumption holds exactly.
-This also makes the results independent of how fast the simulation runs: a headless
-run is slower than real time, at a real-time factor of about 0.85, but the
-measurements and their timestamps are the same.
+All measurements are assumed to be stamped on one common clock, at the time
+they were measured, and not at the time they arrive at the filter. In the
+simulation this clock is the simulation time of Gazebo, which every node
+uses, so the assumption holds exactly
+(Section~\ref{sec:simulation-environment-time}). The filter takes every time
+step from the timestamps, never from the nominal rate of a sensor, and puts
+the measurements into a queue sorted by timestamp, so that a measurement
+that arrives late, such as the GNSS velocity, is still applied in order
+(Section~\ref{sec:implementation-integration}).
 
-The filter takes every time step from the timestamps, and never from the nominal rate of
-a sensor, as the two can differ. In the simulation, for example, a sensor can only take a
-sample at the end of a 4~ms physics step. The IMU was first simulated at 200~Hz, the rate
-of the real IMU, which gave intervals of 8, 4, 4 and 4~ms instead of a steady 5~ms. To fix
-this, the IMU rate was raised to 250~Hz, one sample per physics step
-(Section~\ref{sec:simulation-environment-vehicle-sensors}).
-% REVIEW: the IMU-rate story is told almost word for word in Chapter 4
-%   (Limitations of the Gazebo Sensors). Keep it in one place and refer to
-%   it from the other, as in the "explain each topic once" rule.
-
-Measurements do not always arrive in the order they were taken. The GNSS velocity, for
-example, is computed from the fixes before and after the current one, so it is sent one
-epoch (0.1~s) late, but with the timestamp of the current fix. To handle this, the filter
-puts every measurement into a queue sorted by timestamp, and only processes it after a
-short fixed delay. A measurement that arrives later than this delay is counted and
-reported, instead of being applied to the wrong pose. The queue is described in
-Section~\ref{sec:implementation-integration}.
-
-On the real boat this assumption does not hold by itself. The sensors have their own
-clocks that have to be synchronized, and transport and processing delays have to be known.
-The IMU data from ArduPilot, for example, is stamped when it is published, after its
-low-pass filters have added about 56~ms of delay to the gyroscope. At a yaw rate of
-0.15~rad/s this would mean a heading error of about $0.5^\circ$. These effects are not
-modelled in this thesis.
-% REVIEW:
-% - 56 ms: ArduPilot Rover default 4 Hz gyro low-pass [SRC ArduPilot
-%   AP_InertialSensor]; cite it. 0.15 rad/s is the turn rate measured in the
-%   actuator check; 0.15 * 0.056 = 0.0084 rad = 0.48 deg.
-% - RTF 0.85: measured headless (design.md 13), with the corruptor 0.857.
+On the real boat this assumption does not hold by itself. The sensors have
+their own clocks that have to be synchronized, and transport and processing
+delays have to be known. The IMU data from ArduPilot, for example, is
+stamped when it is published, after its low-pass filters have added about
+56~ms of delay to the gyroscope; at a yaw rate of 0.15~rad/s this would mean
+a heading error of about $0.5^\circ$. These effects are not modelled in this
+thesis.
+% REVIEW: 56 ms: ArduPilot Rover default 4 Hz gyro low-pass [SRC ArduPilot
+%   AP_InertialSensor]; cite it. 0.15 * 0.056 = 0.0084 rad = 0.48 deg.
 
 \subsection{Sensor Noise Model}
 \label{sec:assumption-noise}
-To get data that is close to the real world, noise has to be added to the
-sensor measurements. The filter expects zero-mean, Gaussian, white noise, both
-in the measurements and in the process. In the simulation this is broken in
-several places, as it is in the real world, to test the consistency of the
-filter. The simulated errors themselves are described in
+
+The filter expects zero-mean, Gaussian, white noise, both in the
+measurements and in the process. In the simulation this is broken in several
+places, as it is in the real world, to test the consistency of the filter.
+The simulated errors are described in
 Section~\ref{sec:simulation-environment-sensor-errors}; this section only
 states what the filter assumes about them.
 
-Namely, the gyroscope has, other than the standard white noise, a constant
-turn-on bias and a slowly varying Gauss--Markov part. A filter that expects
-only white noise would treat this slowly varying part as white noise as well.
-As the error stays nearly the same for many samples in a row, the heading
-would drift, while its covariance stays small. To fix this problem, the
-gyroscope bias is added to the state. This way the filter can remove the bias
-from every gyroscope sample with a simple subtraction. In the filter the bias
-is modelled as a random walk, which is close to the Gauss--Markov process, as
-its correlation time of 300~s is longer than a typical run. The turn-on bias
-is covered by the initial covariance of the bias. The accelerometer is not
-used by the filter (Section~\ref{sec:system-design-motion-model}), so its
-biases do not affect the estimate.
+The gyroscope has, besides white noise, a constant turn-on bias and a slowly
+varying Gauss--Markov part. A filter that treated this slow part as white
+noise would let the heading drift while its covariance stays small. The
+gyroscope bias is therefore added to the state, so it can be subtracted from
+every sample. It is modelled as a random walk, which is close to the
+Gauss--Markov process, as the correlation time of 300~s is longer than a
+typical run; the turn-on bias is covered by the initial covariance of the
+bias. The accelerometer is not used by the filter
+(Section~\ref{sec:system-design-motion-model}), so its biases do not affect
+the estimate.
 
-The GNSS position error has the same structure: a slow part, which is common
-to consecutive fixes, and white noise. The slow part is also added to the
+The GNSS position error has the same structure: a slow part, common to
+consecutive fixes, and white noise. The slow part is also added to the
 state, as a Gauss--Markov process on each horizontal axis, and is reset when
 the receiver changes mode. Treating it as white noise instead would make the
 filter overconfident, unless the covariance of the fixes is inflated by a
 large factor. Both options are compared in
-Section~\ref{sec:evaluation-consistency}. The covariances that the filter
-uses are given in Section~\ref{sec:system-design-noise-models}.
+Section~\ref{sec:evaluation-consistency}.
 
-The consistency of the filter is evaluated using the normalized estimation
-error squared (NEES). It compares the actual error of the estimate with the
-covariance that the filter reports: for a consistent filter it equals, on
-average, the number of evaluated states, while a larger value means that the
-filter is overconfident. A single run gives one NEES at each time step, which
-depends on the seed of the noise. This is why every study is run with several
-seeds, and the average NEES (ANEES) over the runs is used. Both are defined in
-Section~\ref{sec:evaluation-nees}. As a reference, the filter is also run
-on noise that matches its assumptions, with white noise and a constant
-gyroscope bias only (Section~\ref{sec:simulation-environment-conditions}).
-This shows that the filter is consistent when the assumptions hold, so an
-inconsistency in the other runs can be traced back to the broken assumptions.
-
-Not having access to the hardware makes it impossible to measure the
-real-world noise of the sensors. The noise values in this thesis are
-therefore taken from the datasheets of the sensors, and are estimates where
-the datasheet gives no value. The simulated noise is verified to follow these
-models, but the models themselves are not validated against the real
-hardware. Datasheet values are also often better than real-life noise, as
-they are measured under ideal conditions, not on a vibrating boat. This is
-one of the reasons for the noise sweeps. Every error of the gyroscope is
-multiplied by 2 and by 5, and a higher-grade IMU is added as a lower level
-(Section~\ref{sec:simulation-environment-conditions}). This shows at which
-noise level the filter becomes overconfident or less accurate. The filter
-is tuned for the nominal noise values, so a rise in ANEES is expected as
-the noise grows. The results are given in Section~\ref{sec:evaluation-imu}.
-
+The noise values are taken from the datasheets, or are estimates where the
+datasheet gives none; as real noise on a vibrating boat is often larger,
+the gyroscope noise is also swept (Section~\ref{sec:evaluation-imu}).
 
 \subsection{GNSS Availability and Heading Observability}
 \label{sec:assumption-gnss}
-In the nominal case, the filter assumes that an RTK-fixed GNSS position and a
-dual-antenna heading are available throughout the run, at 10~Hz. The heading
-is measured from the baseline of the two antennas. With the 1.66~m baseline
-of the boat, its standard deviation is $0.06^\circ$ (1.05~mrad)
-(Section~\ref{sec:simulation-environment-sensor-errors}). This is an
-assumption of the estimator. In the nominal simulations it holds exactly, as
-the receiver stays in the RTK fixed mode for the whole run.
 
-As discussed in Section~\ref{sec:literature-review-method-selection},
-conditions on the course are close to ideal. The course is on an open lake
-with few buildings close to it, so the sky is not blocked, and multipath from
-nearby structures is small.
+In the nominal case, the filter assumes that an RTK-fixed GNSS position and
+a dual-antenna heading are available throughout the run, at 10~Hz. With the
+1.66~m baseline of the boat, the heading has a standard deviation of
+$0.06^\circ$ (1.05~mrad)
+(Section~\ref{sec:simulation-environment-sensor-errors}). The course is on
+an open lake with few buildings nearby, so the sky is not blocked and
+multipath is small. In the nominal simulations the receiver stays in RTK
+fixed for the whole run, so the assumption holds exactly.
 
-A measured heading is also important for the filter itself. As discussed in
-Section~\ref{sec:literature-review-probabilistic-state-estimation}, the
-typical cause of the overconfidence of EKF-SLAM is the heading uncertainty:
-the range-bearing model is only close to linear when the heading is known
-well. With the heading measured at every fix, its uncertainty stays around a
-milliradian, so the Jacobians of the measurement model stay accurate. The
-heading measurement also makes the gyroscope bias observable. The bias is
-not part of the measurement model, but it is correlated with the heading
-through the prediction, so every heading update also corrects the bias
-(Section~\ref{sec:assumption-noise}).
+The measured heading keeps the heading uncertainty around a milliradian, so
+the range-bearing model stays close to linear and the main cause of EKF-SLAM
+overconfidence is avoided
+(Section~\ref{sec:literature-review-probabilistic-state-estimation}). It
+also makes the gyroscope bias observable: the bias is correlated with the
+heading through the prediction, so every heading update also corrects it.
 
 The assumption is broken on purpose in the GNSS experiments
-(Section~\ref{sec:evaluation-gnss}). First, the receiver is kept in
-the RTK float or the standalone mode for the whole run, which makes the
-position error larger and slowly varying. The heading does not need the RTK
-corrections, so it is still available in these modes. Second, outages of 10,
-30 and 60~s are added, either in the first lap, while the map is still being
-built, or in the second lap, when the map is already known. In an outage,
-when the antennas cannot see the satellites, neither the position, the
-velocity nor the heading is measured. The filter then holds the last
-velocity and lets the position uncertainty grow, while the heading is
-integrated from the gyroscope with its estimated bias. The mapped buoys are
-then the only source of position for the filter.
-
-On the real boat, the RTK corrections can also be lost when the radio link
-to the base station drops, and the receiver falls back to the float mode
-(Section~\ref{sec:literature-review-gnss-aided-navigation}). The receiver
-reports the quality of the fix only through the covariance of the position,
-and the filter recognizes the mode from it
+(Section~\ref{sec:evaluation-gnss}), with the receiver kept in RTK float or
+standalone mode, and with outages in which neither position, velocity nor
+heading is measured. On the real boat, the RTK corrections can also be lost
+when the radio link to the base station drops
+(Section~\ref{sec:literature-review-gnss-aided-navigation}); the filter
+recognizes the mode from the reported covariance
 (Section~\ref{sec:system-design-observation-models}).
 % TODO: Check that the RoboBoat venue has no tall structures near the course
 %   (same TODO as in Method Selection).
 
 \subsection{Landmark Detection and Data Association}
 \label{sec:assumption-detection}
-The filter does not process point clouds or images. Every buoy reaches it as
-a detection: a range $r$ and a bearing $\beta$ in the level frame
+
+The filter does not process point clouds or images. Every buoy reaches it
+as a detection: a range $r$ and a bearing $\beta$ in the level frame
 (Section~\ref{sec:assumption-planar-motion}), and a colour, which is either
 one of the four buoy colours or unknown. The filter assumes that the errors
 of the range and bearing are zero-mean, Gaussian and white, independent from
 scan to scan and from buoy to buoy, with a known covariance for each buoy
-class. This is an assumption of the estimator.
-
-The filter is not told which buoy it sees: the correspondences are unknown,
-and the filter has to find them itself. A detection can only be matched to a
-landmark of the same colour, while a detection of unknown colour can be
-matched to any landmark. Within the colour, a detection is matched to a
-landmark if it is close to it in the Mahalanobis distance, which weighs the
-innovation by its covariance, so the gate is wide when the landmark or the
-pose is uncertain, and narrow when both are known well. A new landmark is
-only started from a coloured detection that is far from every known
-landmark, and it is only confirmed after it has been seen several times. The
-association and the map management are described in
-Section~\ref{sec:system-design-data-association}.
-
-The colour is what makes the association reliable on a RoboBoat course. The
-buoys are few, and most of them are several metres apart, so a buoy of the
-same colour is rarely close enough to be confused with another. Buoys of
-different colours can be told apart by colour alone, no matter how close they
-are. To find where the association breaks, the test courses also hold eight
-close pairs of buoys, 0.8 to 4.0~m apart, five of them of the same colour
+class. The correspondences are unknown: the filter has to find which buoy it
+sees by itself, with the colour and a Mahalanobis gate
+(Section~\ref{sec:system-design-data-association}). The colour is what makes
+this reliable on a RoboBoat course, as buoys of different colours can be
+told apart no matter how close they are. To find where the association
+breaks, the test courses also hold close pairs of buoys of the same colour
 (Section~\ref{sec:simulation-environment-world}).
 
-Two detectors are used in this thesis, and they meet the assumption to a
-different degree. The simulated detector
-(Section~\ref{sec:simulation-environment-detector}) computes the detections
-from the ground truth and adds noise with exactly the shape that the filter
-assumes, so the assumption holds exactly. Its misses, false alarms and colour
-errors are switched on separately in the experiments
-(Section~\ref{sec:evaluation-detector}). Results obtained with it are
-optimistic, as the filter is tested on the same model it was built on. The
-LiDAR detector (Section~\ref{sec:implementation-lidar-processing}) computes
-the range and bearing from the simulated point cloud, by levelling,
-filtering and clustering the points. Its errors depend on the shape of the
-buoy and on how it is seen, for example the centre of a cluster is biased
-towards the boat (Section~\ref{sec:assumption-static-landmarks}), so they
-repeat from scan to scan and break the white-noise assumption. For each
-LiDAR, the mean range error of each buoy class is measured from the errors of
-its detector; the filter subtracts this range bias from the measured range,
-and its covariance is measured from the errors that remain
-(Section~\ref{sec:system-design-noise-models}). The part of the error that
-changes with the viewing angle is left, and is still correlated.
-
-Only the colour and the class are not perceived. A camera detector is
-outside the scope of
-% MOVING-BUOYS: with --buoy-motion the replay moves the colour stage's
-%   objects to the table position at each scan stamp, so the gate and the
-%   camera check use where the buoy is. Ghosts (perturbation stage) and the
-%   live lidar_detector node keep the anchors. Mention if relevant.
-this thesis, so the LiDAR detector takes the colour from the true map: the
-cluster is placed in the world with the true pose, and gets the colour and
-the class of the true buoy next to it, if a camera on the boat could see that
-buoy. The range bias above is chosen by this class, so on the real boat the
-correction would need a classifier as well. A cluster
-with no buoy next to it, a false alarm, always has an unknown colour. As only
-coloured detections can start a landmark, false alarms of the LiDAR detector
-can never add a buoy to the map, which a real camera detector would not
-guarantee. This remains a limitation. As the LiDAR detector does not
-estimate the size of a cluster, the LiDARs are only compared on the
-\texttt{big} course, so these results hold for the large buoys only.
+Two detectors are used, and they meet the assumption to a different degree.
+The simulated detector (Section~\ref{sec:simulation-environment-detector})
+adds noise of exactly the assumed shape, so the assumption holds exactly,
+and results obtained with it are optimistic. The LiDAR detector
+(Section~\ref{sec:implementation-lidar-processing}) computes the detections
+from the simulated point cloud. Its errors depend on the shape of the buoy
+and on how it is seen, so they repeat from scan to scan and break the
+white-noise assumption; this is tested in
+Section~\ref{sec:evaluation-consistency}. The colour of both detectors comes
+from the true map (Section~\ref{sec:implementation-camera-classification}),
+so a false alarm can never start a landmark, which a real camera detector
+would not guarantee.
 
 \subsection{Map Size}
 \label{sec:assumption-map-size}
+
 The filter assumes that the map stays small, at most a few tens of buoys.
 This is why it uses the full EKF-SLAM formulation, with one dense covariance
-matrix over the pose and every landmark, without submaps, sparsification or
-a limit on the number of landmarks
-(Section~\ref{sec:literature-review-alternative-approaches}). This is an
-assumption of the estimator.
-
-The state holds the pose ($x$, $y$, $\psi$), the gyroscope bias, the two
-components of the slow GNSS error, and two coordinates for every landmark, so
-its size is $6 + 2N$. For the 50 buoys of the \texttt{mixed} course this is
-106 values, and the covariance matrix has $106^2 = 11\,236$ entries, about
-90~kB. A buoy update only involves the pose and the one buoy that was seen,
-so it is written to use only those columns of the covariance, and its cost
-grows with the square of the state size, not with its cube. The prediction
-only changes the pose block and the cross terms between the pose and the
-landmarks, so its cost grows only linearly with $N$. As discussed in
-Section~\ref{sec:literature-review-ekf-slam-limitations}, the quadratic cost
-becomes a problem for maps with thousands of landmarks, not for a RoboBoat
-course with tens of buoys.
-
-% MOVING-BUOYS: "the buoys are static" no longer holds in the study;
-%   check the spurious-landmark count there (a moved buoy outside the gate
-%   could be mapped twice) and adjust this argument.
-The map also does not grow without limit during a run. The buoys are static
-(Section~\ref{sec:assumption-static-landmarks}), so a buoy that is seen again
-updates its landmark instead of adding a new one, and a tentative landmark
-that is not confirmed is removed again
-(Section~\ref{sec:assumption-detection}). The state can only grow beyond the
-number of buoys if the data association fails and maps a buoy twice, which
-is measured in the experiments.
-
-In the simulation, the assumption holds: the \texttt{big} course has 30 buoys
-and the \texttt{mixed} course 50
-(Section~\ref{sec:simulation-environment-world}). The computational cost of
-the filter is not measured in this thesis. All experiments are replayed
-offline from the recordings, and the results do not depend on how fast the
-filter runs (Section~\ref{sec:assumption-time}). Whether the filter, together
-with the LiDAR processing, runs in real time on the computer of the boat
-therefore remains open (Section~\ref{sec:conclusion-future-work}).
+over the pose and every landmark, without submaps or sparsification. The
+state has $6 + 2N$ values; for the 50 buoys of the \texttt{mixed} course
+this is 106, and the covariance takes about 90~kB. As a buoy update only
+involves the pose and one landmark, its cost grows with the square of the
+state size (Section~\ref{sec:system-design-ekf-slam-formulation}), which
+only becomes a problem for maps with thousands of landmarks
+(Section~\ref{sec:literature-review-ekf-slam-limitations}). The map only
+grows beyond the number of buoys if the data association maps a buoy twice,
+which is measured in the experiments. Whether the filter runs in real time
+on the computer of the boat is not measured
+(Section~\ref{sec:conclusion-future-work}).
 
 \subsection{Environment}
 \label{sec:assumption-environment}
+
 The RoboBoat course is on a sheltered lake, with calm water, small waves and
-an open view of the sky~\citepdoc{robonation2025roboboat}. The filter assumes
-these conditions in three ways: the boat stays nearly level
-% MOVING-BUOYS: "the buoys stay in place" -> the filter assumes it; the
-%   moving-buoys study breaks it on purpose.
-(Section~\ref{sec:assumption-planar-motion}), the buoys stay in place
-(Section~\ref{sec:assumption-static-landmarks}), and GNSS is available with
-little multipath (Section~\ref{sec:assumption-gnss}). This section adds what
-the filter does not need to know about the environment, and what the
-simulation leaves out.
+an open view of the sky~\citepdoc{robonation2025roboboat}. The filter
+relies on this through the assumptions above: the boat stays nearly level,
+the buoys stay in place, and GNSS is available with little multipath.
 
 The filter does not model wind or water current. This is not an assumption
 of calm air or still water, as the motion model is kinematic: it is driven
-by the measured GNSS velocity over ground and the gyroscope, not by the forces
-on the boat (Section~\ref{sec:system-design-motion-model}). A current or a
-wind changes the velocity over ground, which the filter measures and uses as
-it is. If the boat drifts sideways, its course differs from its heading
-(Section~\ref{sec:assumption-planar-motion}), but the filter uses the
-velocity vector, not the direction of the bow, so the drift is still
-followed. Only in a GNSS outage, when the last velocity is held, would a
-change of the wind or current go unseen. The growing position uncertainty of
-the outage has to cover this.
-
-% MOVING-BUOYS: in VRX the static buoys do not move with the waves; the
-%   buoy motion of the study is scripted (buoy_mover system), not caused by
-%   the wave field. Say so here or in Chapter 4.
-The simulated world has waves, but no wind and no current. The waves are
-generated by the VRX wave field~\citepdoc{bingham2019toward}, with a period of
-4~s. In the nominal setting the boat rolls and pitches by about $0.1^\circ$
-(standard deviation) and heaves by about 1~cm. In the wave study, the wave
-height is raised up to a level where the roll and pitch reach about
-$0.4^\circ$ and $0.6^\circ$ and the heave about 5~cm
-(Section~\ref{sec:simulation-environment-conditions}). As the motion model
-does not depend on wind and current, leaving them out of the simulation does
-not favour the filter while GNSS is available.
-
-The simulation also leaves out the effects of the water on the sensors
-(Section~\ref{sec:simulation-environment-limitations}). The simulated LiDAR
-gets no returns from the water surface or spray, no camera images are
-simulated, so the sun's reflection on the water cannot blind a camera, and
-the GNSS has no multipath from the shore. On the real course, these effects
-would mainly reach the filter
-as false alarms and missed detections
-(Section~\ref{sec:literature-review-perception}), and as jumps or slowly
-varying errors of the GNSS position. Their effect on the filter is tested
-indirectly: the detector sweeps add misses and false alarms
-(Section~\ref{sec:assumption-detection}), and the GNSS error has a slowly
-varying part and changes of mode (Section~\ref{sec:assumption-noise}). The
-real sources of these errors are not simulated, so their size on the real
-course remains unknown.
+by the measured GNSS velocity over ground and the gyroscope, not by the
+forces on the boat (Section~\ref{sec:system-design-motion-model}). A
+current or a wind changes the velocity over ground, which the filter
+measures and uses as it is, so even a sideways drift is followed. Only in a
+GNSS outage, when the last velocity is held, would a change of the wind or
+current go unseen; the growing position uncertainty of the outage has to
+cover this. The simulated world has small waves but no wind and no current
+(Section~\ref{sec:simulation-environment-conditions}); what else the
+simulation leaves out is listed in
+Section~\ref{sec:simulation-environment-limitations}.
 % TODO: Check that the 2026 handbook describes the venue (sheltered lake,
 %   calm water); same check as in Planar Motion.
 
+\begin{table}[!htb]
+  \centering
+  \caption{Assumptions of the estimator, whether they hold in the
+    simulation, and where they are tested.}
+  \label{tab:assumptions}
+  \small
+  \begin{tabular}{p{0.3\textwidth}p{0.36\textwidth}p{0.22\textwidth}}
+    \hline
+    Assumption & In the simulation & Tested in \\
+    \hline
+    planar motion & small wave motion
+      & \ref{sec:evaluation-waves} \\
+    static landmarks & holds; buoys moved in one study
+      & \ref{sec:evaluation-moving-buoys} \\
+    flat-Earth frame & holds & -- \\
+    known extrinsics & holds & -- \\
+    common time base & holds & -- \\
+    white Gaussian noise & broken: biases, slow GNSS error
+      & \ref{sec:evaluation-consistency}, \ref{sec:evaluation-imu} \\
+    RTK fixed and heading & holds nominally; other modes and outages
+      & \ref{sec:evaluation-gnss} \\
+    white detection noise & holds for the simulated, broken for the LiDAR
+      detector
+      & \ref{sec:evaluation-consistency}, \ref{sec:evaluation-detector},
+        \ref{sec:evaluation-lidars} \\
+    small map & holds (30 and 50 buoys) & \ref{sec:evaluation-association} \\
+    calm environment & holds & \ref{sec:evaluation-waves} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 \section{Sensor Configuration}
 \label{sec:system-design-sensor-configuration}
@@ -597,19 +348,13 @@ Section~\ref{sec:literature-review-perception}. The models, rates and main
 parameters of the sensors are listed in
 Table~\ref{tab:simulation-environment-sensors}.
 
-The basic configuration is one LiDAR on the mast of the boat. This sensor
-handles the range and bearing of the landmarks, which are the landmark
-measurements of the filter (Section~\ref{sec:assumption-detection}). The
-camera system handles the colour and size of the buoys. Cameras do not
-return accurate range measurements, so they are not used for this purpose.
-The depth of a stereo camera is not used either, as it is accurate only at
-close ranges, where the LiDAR is also accurate. The plan for the real boat
-is one or more cameras
-whose video is fed into a YOLO object detector, which gives the class, the
-colour and a rough position of each buoy
-(Section~\ref{sec:implementation-camera-classification}). In the simulation the
-colour is given by the simulated detector instead
-(Section~\ref{sec:simulation-environment-detector}).
+One LiDAR on the mast of the boat gives the range and bearing of the
+buoys, which are the landmark measurements of the filter
+(Section~\ref{sec:assumption-detection}). The cameras give the colour and
+class of the buoys, as their range is not accurate enough; on the real boat
+a YOLO object detector is planned for this, while in the simulation the
+colour comes from a stand-in
+(Section~\ref{sec:implementation-camera-classification}).
 
 The pose is estimated from the IMU and the dual-antenna GNSS receiver. The IMU
 drives the prediction step (Section~\ref{sec:system-design-motion-model}). The
@@ -651,41 +396,16 @@ estimate or, when the filter is not running, to the ground truth.
   \label{fig:frame-tree}
 \end{figure}
 
-The GNSS fixes arrive as latitude $\phi_G$, longitude $\lambda_G$ and height
-$h_G$ on the WGS84 ellipsoid, and are converted to the world frame in two
-steps~\citep{groves2013principles}. First, the fix is converted to
-Earth-centred, Earth-fixed (ECEF) coordinates:
-\begin{equation}
-  \vect{p}_E =
-  \begin{bmatrix}
-    (R_N + h_G) \cos\phi_G \cos\lambda_G \\
-    (R_N + h_G) \cos\phi_G \sin\lambda_G \\
-    \left( (1 - e^2) R_N + h_G \right) \sin\phi_G
-  \end{bmatrix},
-  \qquad
-  R_N = \frac{a}{\sqrt{1 - e^2 \sin^2\phi_G}},
-  \label{eq:geo-to-ecef}
-\end{equation}
-where $R_N$ is the radius of curvature in the prime vertical. Then the
-difference from the reference point $\vect{p}_0$ is rotated into the east,
-north and up axes of the reference point:
-\begin{equation}
-  \vect{p}_\mathcal{W} =
-  \begin{bmatrix}
-    -\sin\lambda_0 & \cos\lambda_0 & 0 \\
-    -\sin\phi_0 \cos\lambda_0 & -\sin\phi_0 \sin\lambda_0 & \cos\phi_0 \\
-    \cos\phi_0 \cos\lambda_0 & \cos\phi_0 \sin\lambda_0 & \sin\phi_0
-  \end{bmatrix}
-  \left( \vect{p}_E - \vect{p}_0 \right).
-  \label{eq:ecef-to-enu}
-\end{equation}
-This is an exact rotation, not an approximation; the only approximation is
-that the filter then treats the tangent plane as flat, which is discussed in
-Section~\ref{sec:assumption-local-frame}. The simulator uses the same
-conversion in the other direction to generate the fixes
-(Section~\ref{sec:simulation-environment-sensor-errors}). The GNSS velocity is
-already given in ENU, and the heading is converted from azimuth to yaw with
-Equation~\eqref{eq:yaw-azimuth}.
+The GNSS fixes arrive as latitude, longitude and height on the WGS84
+ellipsoid. They are converted to the world frame with the standard
+transformation: first to Earth-centred, Earth-fixed (ECEF) coordinates,
+then the difference from the reference point is rotated into its east,
+north and up axes~\citep{groves2013principles}. This rotation is exact; the
+only approximation is that the filter then treats the tangent plane as
+flat (Section~\ref{sec:assumption-local-frame}). The simulator uses the same
+conversion in the other direction to generate the fixes. The GNSS velocity
+is already given in ENU, and the heading is converted from azimuth to yaw
+with Equation~\eqref{eq:yaw-azimuth}.
 
 \section{Vehicle Motion Model}
 \label{sec:system-design-motion-model}
@@ -899,18 +619,8 @@ block-diagonal,
   \label{eq:prediction-jacobian}
 \end{equation}
 where $\mat{F}_t$ is the Jacobian of Equation~\eqref{eq:motion-model} with
-respect to the vehicle states. With $s = \sin\psi$ and $c = \cos\psi$, its
-only non-zero entries are
-\begin{equation}
-  \begin{aligned}
-    \frac{\partial \dot{x}}{\partial \psi} &= \hat{\omega}\,(l_x c - l_y s), &
-    \frac{\partial \dot{x}}{\partial b_g} &= -(l_x s + l_y c), \\
-    \frac{\partial \dot{y}}{\partial \psi} &= \hat{\omega}\,(l_x s + l_y c), &
-    \frac{\partial \dot{y}}{\partial b_g} &= l_x c - l_y s, \qquad
-    \frac{\partial \dot{\psi}}{\partial b_g} = -1.
-  \end{aligned}
-  \label{eq:motion-jacobian}
-\end{equation}
+respect to the vehicle states
+(Equation~\eqref{eq:jac-motion-state} in Appendix~\ref{chap:jacobians}).
 As the landmark block of $\mat{G}_t$ is the identity, the prediction only
 changes the vehicle block of the covariance and its cross terms with the
 landmarks, so its cost grows only linearly with $N$
@@ -933,40 +643,12 @@ is updated in the Joseph form,
 which keeps the covariance symmetric and positive definite despite rounding
 errors~\citep{barshalom2001estimation}.
 
-The Jacobians $\mat{H}_t$ are sparse. The GNSS position depends only on
-$x$, $y$, $\psi$ and $\hat{\vect{\beta}}_G$, and the heading only on $\psi$:
-\begin{equation}
-  \mat{H}_p =
-  \begin{bmatrix}
-    1 & 0 & -l_x s - l_y c & 0 & 1 & 0 & \mat{0} \\
-    0 & 1 & l_x c - l_y s & 0 & 0 & 1 & \mat{0}
-  \end{bmatrix},
-  \qquad
-  \mat{H}_\alpha =
-  \begin{bmatrix}
-    0 & 0 & -1 & 0 & 0 & 0 & \mat{0}
-  \end{bmatrix}.
-  \label{eq:gnss-jacobians}
-\end{equation}
-A buoy measurement depends only on the pose and on buoy $j$. With $\vect{d}$
-and $q$ as in Equation~\eqref{eq:buoy-model}, its non-zero blocks are
-\begin{equation}
-  \mat{H}_{j,v} =
-  \begin{bmatrix}
-    -d_x / \sqrt{q} & -d_y / \sqrt{q} & 0 & 0 \\
-    d_y / q & -d_x / q & -1 & 0
-  \end{bmatrix},
-  \qquad
-  \mat{H}_{j,m} =
-  \begin{bmatrix}
-    d_x / \sqrt{q} & d_y / \sqrt{q} \\
-    -d_y / q & d_x / q
-  \end{bmatrix},
-  \label{eq:buoy-jacobian}
-\end{equation}
-on the vehicle states and on $\vect{m}_j$. Because of this sparsity, the
-update is computed only from the columns of the covariance that belong to
-these states, which keeps its cost quadratic in $N$
+The Jacobians $\mat{H}_t$ are sparse: the GNSS position depends only on
+$x$, $y$, $\psi$ and $\hat{\vect{\beta}}_G$, the heading only on $\psi$, and
+a buoy measurement only on the pose and on buoy $j$. They are derived in
+Appendix~\ref{chap:jacobians}. Because of this sparsity, the update is
+computed only from the columns of the covariance that belong to these
+states, which keeps its cost quadratic in $N$
 (Section~\ref{sec:assumption-map-size}).
 
 \subsection{State Augmentation}

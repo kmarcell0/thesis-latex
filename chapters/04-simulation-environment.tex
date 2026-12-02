@@ -17,26 +17,16 @@
 \label{sec:simulation-environment-toolchain}
 
 The simulation runs in Gazebo Harmonic (gz-sim~8)~\citedoc{koenig2004design},
-and all other software runs in ROS~2 Jazzy~\citedoc{macenski2022ros2}. Gazebo
-simulates the physics of the boat and the water, the course elements and the sensors. ROS~2 is the
-middleware that connects the rest of the system: the sensor error models, the
-simulated buoy detector, the filter and the tools that drive the boat and
-record data, each running as a separate node, which exchange messages over
-topics.
-The \texttt{ros\_gz\_bridge} translates between the two: it publishes the
-sensor data, the ground-truth odometry and the simulation clock from Gazebo as
-ROS~2 topics, and passes the thruster commands from ROS~2 to Gazebo.
+which simulates the physics of the boat and the water, the course and the
+sensors. All other software runs as nodes in ROS~2
+Jazzy~\citedoc{macenski2022ros2}, which exchange messages over topics; the
+\texttt{ros\_gz\_bridge} translates between the two.
 
-The water and the vessel dynamics come from the Virtual RobotX (VRX) simulation
-environment~\citedoc{bingham2019toward, osrf_vrx}, which was built for
-ASV competitions. VRX provides the wave field, the buoyancy and hydrodynamic
-plugins that move the boat, and the visual water surface. The thrusters use
-Gazebo's own thruster plugin. The VRX boat and course models are not used: the
-boat model and the RoboBoat 2026 course elements were built for this work, the
-latter by a script that places the buoys and markers with the dimensions given
-in the RoboBoat 2026 handbook~\citedoc{robonation2025roboboat}. Both are
-described in Sections~\ref{sec:simulation-environment-world}
-and~\ref{sec:simulation-environment-vehicle-sensors}.
+The water and the vessel dynamics come from the Virtual RobotX (VRX)
+environment~\citedoc{bingham2019toward, osrf_vrx}, which provides the wave
+field and the buoyancy and hydrodynamic plugins. The boat model and the
+RoboBoat 2026 course elements were built for this work, the latter with the
+dimensions of the RoboBoat 2026 handbook~\citedoc{robonation2025roboboat}.
 
 Gazebo advances the physics in fixed steps of 4~ms. The simulation does not
 run in real time: without a display, the measured real-time factor was about
@@ -44,29 +34,11 @@ run in real time: without a display, the measured real-time factor was about
 load). Every node therefore runs on the simulation clock published by Gazebo
 (Section~\ref{sec:simulation-environment-time}).
 
-The software is split into ROS~2 packages, listed in
-Table~\ref{tab:simulation-environment-packages}. The mathematics of the sensor
-error models, the simulated detector and the filter is in \texttt{asv\_core},
-which does not depend on ROS~2, so it can be unit tested on its own.
-
-\begin{table}[ht]
-  \centering
-  \caption{ROS~2 packages of the simulation and the estimator.}
-  \label{tab:simulation-environment-packages}
-  \begin{tabular}{lp{10cm}}
-    \hline
-    Package & Contents \\
-    \hline
-    \texttt{asv\_core}       & ROS-free mathematics: angle and geodesy helpers, sensor error models, simulated detector, EKF-SLAM \\
-    \texttt{asv\_msgs}       & message types: buoy detections, landmarks, GNSS heading and status \\
-    \texttt{asv\_sim}        & Gazebo models and worlds, bridge configuration, launch files, live nodes \\
-    \texttt{asv\_sensor\_sim} & conversion between ROS~2 messages and the error models and detector of \texttt{asv\_core} \\
-    \texttt{asv\_perception} & LiDAR detector: levelling, clustering and the colour stand-in \\
-    \texttt{asv\_slam}       & filter configuration and the replay tool \\
-    \texttt{asv\_eval}       & evaluation of the replayed runs: localization and map error, NEES, NIS \\
-    \hline
-  \end{tabular}
-\end{table}
+The software is split into seven ROS~2 packages
+(Table~\ref{tab:simulation-environment-packages} in
+Appendix~\ref{chap:software}). The mathematics of the sensor error models,
+the simulated detector and the filter is in \texttt{asv\_core}, which does
+not depend on ROS~2, so it can be unit tested on its own.
 
 Running Gazebo is the slowest part of an experiment, so every experiment is
 split into two stages: the boat is first driven through the course in Gazebo
@@ -74,17 +46,12 @@ while the clean sensor data and the ground truth are recorded, and the
 recording is then replayed offline with the sensor errors, the detector and
 the filter (Section~\ref{sec:simulation-environment-replay}).
 
-The whole toolchain runs in a Docker container~\citedoc{merkel2014docker} built
-on the official ROS~2 Jazzy image. The container fixes the operating system,
-the ROS~2 distribution and the Gazebo release, so the experiments can be
-repeated on another computer with the same software. As the packages are
-installed at the versions current when the image is built, the versions used
-in this work are recorded in Table~\ref{tab:software-versions}, together with
-the VRX revision.
+The whole toolchain runs in a Docker container~\citedoc{merkel2014docker}, so
+the experiments can be repeated on another computer with the same software
+(Table~\ref{tab:software-versions}).
 
 % REVIEW: manual page break; remove it and fix the layout only in the final
 %   version (with \clearpage if still needed).
-\break
 
 \section{World and Course Layout}
 \label{sec:simulation-environment-world}
@@ -94,12 +61,14 @@ Both share the same layout, built around the route of the ASV
 (Section~\ref{sec:simulation-environment-guidance}). The \texttt{big} course
 contains only the larger buoys: 13 Polyform A-2 buoys, 10 Sur-Mark buoys and
 7 indicator buoys. The \texttt{mixed} course is the \texttt{big} course with
-20 additional small Polyform A-0 buoys. The sizes of the buoy classes are
-listed in Table~\ref{tab:simulation-environment-buoys}.
+20 additional small Polyform A-0 buoys. The diameters of the classes are
+0.20~m (A-0), 0.37~m (A-2), 0.46~m (Sur-Mark) and 0.65~m (indicator); the
+A-2 buoys come in red, green, black and yellow, the others in red and
+green, and the A-0 also in black.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=\textwidth]{figures/04-simulation-environment/course_lidar.pdf}
+  \includegraphics[width=0.8\textwidth]{figures/04-simulation-environment/course_lidar.pdf}
   \caption{The two LiDAR test courses with one lap of the follower route (the
     route is driven twice). (a)~The \texttt{big} course. (b)~The \texttt{mixed}
     course: the \texttt{big} course with 20 additional Polyform A-0 buoys.
@@ -108,51 +77,20 @@ listed in Table~\ref{tab:simulation-environment-buoys}.
   \label{fig:courses}
 \end{figure}
 
-\begin{table}[!htb]
-  \centering
-  \caption{Buoy classes used in the test courses. The diameter is the largest
-    horizontal diameter of the collision shape in the simulation.}
-  \label{tab:simulation-environment-buoys}
-  % REVIEW: tables in this chapter use \hline, Chapter 2 uses booktabs
-  %   (\toprule, \midrule, \bottomrule); use one style everywhere.
-  \begin{tabular}{lll}
-    \hline
-    Class & Diameter [m] & Colours \\
-    \hline
-    Polyform A-0    & 0.20 & red, green, black \\
-    Polyform A-2    & 0.37 & red, green, black, yellow \\
-    Sur-Mark        & 0.46 & red, green \\
-    Indicator buoy  & 0.65 & red, green \\
-    \hline
-  \end{tabular}
-\end{table}
+The buoys are placed at different distances from the route, some deliberately
+beyond the detection range of some of the LiDARs. To test the data association,
+eight pairs of buoys are placed close together, 0.8 to 4.0~m apart, while every
+other pair of large buoys is at least 5~m apart. The \texttt{mixed} course adds
+further close A-0 pairs and A-0 buoys next to larger ones. The positions were
+randomly perturbed from a regular grid, so that the buoys do not stand in
+straight rows.
 
-The buoys are placed at different distances from the route, so the ASV
-sees them at different ranges. Some of them are deliberately placed beyond the
-detection range of some of the LiDARs: for example, the two A-0 buoys in the
-middle of the loop are about 8~m from the route, which is further than the
-Livox Mid-360 can detect an A-0 buoy, but within the range of the Ouster
-OS1-64. To test the data association, eight pairs of buoys are placed close
-together, 0.8 to 4.0~m apart, while every other pair of large buoys is at least
-5~m apart. The \texttt{mixed} course adds further close A-0 pairs and A-0 buoys
-next to larger ones. The positions were randomly perturbed from a regular grid,
-so that the buoys do not stand in straight rows.
 
-The colours of the buoys are used by the data association
-% MOVING-BUOYS: static by default; optionally moved by a motion table
-%   (sim.launch.py buoy_motion:=<csv>, Gazebo system libasv_buoy_mover.so).
-%   Describe the motion model once, probably here or in Conditions, and
-%   refer to it from Static Landmarks (Ch. 3).
-(Section~\ref{sec:system-design-data-association}), and all buoys are static
-(Section~\ref{sec:assumption-static-landmarks}).
 
-The simulated GNSS receivers need a geographic reference point, which maps the
-local world frame to latitude and longitude. The reference point is the same as
-in the Nathan Benderson Park world of VRX ($27.367256^\circ$\,N,
-$82.451120^\circ$\,W), the
-venue of the RoboBoat competition. The world frame is East-North-Up (ENU),
-with its origin at the reference point. The ASV spawns at the origin, heading
-east, so at the start its body frame is aligned with the world frame.
+The world frame is the ENU frame of Section~\ref{sec:assumption-local-frame},
+with its origin at the reference point of the Nathan Benderson Park world of
+VRX, the venue of the RoboBoat competition. The ASV spawns at the origin,
+heading east.
 
 \section{Vehicle and Sensor Models}
 \label{sec:simulation-environment-vehicle-sensors}
@@ -172,29 +110,20 @@ increased, as the boat slid sideways too easily in turns.
 
 The model is generated by a Python script from a single description file,
 \texttt{asv.yaml}, which lists the hulls, the thrusters, the masses and the
-sensors with their positions. From this file the script generates the Gazebo
-model (SDF), the bridge configuration, and the static transforms of the
-sensor frames, together with a report of the mass, the centre of gravity and
-the hydrostatics. Because every output comes from the same file, a sensor can
-be moved or exchanged by changing a single line, and the sensor positions used
+sensors with their positions. The Gazebo model, the bridge configuration and
+the static transforms of the sensor frames all come from this file, so a
+sensor can be moved by changing a single line, and the sensor positions used
 by the estimator always match the simulated boat
 (Section~\ref{sec:assumption-extrinsics}).
-% TODO: add a rendering of the boat model in Gazebo, with the sensors labelled,
-% and reference it here.
 
 \subsection{Sensors}
 
 The sensors of the ASV are listed in
 Table~\ref{tab:simulation-environment-sensors}. The two GNSS antennas are
 near the tips of diagonally opposite hulls, which gives nearly the longest
-baseline on the boat, 1.66~m, for the heading measurement. The boat model
-also carries a stereo camera, but camera-based perception is outside the
-scope of this thesis: the camera images are not processed, and the buoy
-colours are given by the simulated detector instead
-(Section~\ref{sec:simulation-environment-detector}). A wide-angle front
-camera (Arducam AR0234) is also part of the model, but it is not used in
-the simulation; it is only included so that its mass is part of the
-boat.
+baseline on the boat, 1.66~m, for the heading measurement. The stereo
+camera is part of the model, but its images are not processed
+(Section~\ref{sec:implementation-camera-classification}).
 
 \begin{table}[!htb]
   \centering
@@ -214,19 +143,16 @@ boat.
   \end{tabular}
 \end{table}
 
-The LiDAR is the only sensor for which several models are compared. For the
-other sensors, a different model mainly means different noise, which can be
-varied in software (Section~\ref{sec:simulation-environment-sensor-errors}).
-A different LiDAR, however, has a different number of beams, field of view and
-range, which decides which buoys are hit at all; this cannot be reproduced by
-adding noise. Five boat variants were therefore made, which differ only in the
-LiDAR (Table~\ref{tab:simulation-environment-lidars}). All LiDARs are mounted
-at the position of the Mid-360, and all variants use the Mid-360's mass, so
-the boat moves the same way in every variant. The spinning LiDARs are mounted
-upright. The Mid-360 and the Unitree LiDARs only see above themselves, so they
-hang upside down; as a result, the Unitree LiDARs also see a large part of the
-boat itself: 51\,\% (L2) and 54\,\% (L1) of their beams hit the boat, compared
-with 19\,\% for the Mid-360 and none for the spinning LiDARs.
+The LiDAR is the only sensor for which several models are compared, as its
+beams, field of view and range decide which buoys are hit at all, which cannot
+be reproduced by adding noise. Five boat variants were therefore made, which
+differ only in the LiDAR (Table~\ref{tab:simulation-environment-lidars}). All
+LiDARs are mounted at the position of the Mid-360, and all variants use the
+Mid-360's mass, so the boat moves the same way in every variant. The spinning
+LiDARs are mounted upright. The Mid-360 and the Unitree LiDARs only see above
+themselves, so they hang upside down; as a result, the Unitree LiDARs also see a
+large part of the boat itself: 51\,\% (L2) and 54\,\% (L1) of their beams hit
+the boat, compared with 19\,\% for the Mid-360 and none for the spinning LiDARs.
 
 \begin{table}[!htb]
   \centering
@@ -254,17 +180,17 @@ with 19\,\% for the Mid-360 and none for the spinning LiDARs.
 \label{sec:simulation-environment-gazebo-limits}
 
 Gazebo is not a perfect replication of the real world, and its sensor models
-have limitations beyond the assumptions of Section~\ref{sec:system-design-assumptions}.
-The noise of a Gazebo sensor is set in the model file and is fixed for the
-whole run, so every noise level would need a new, time-consuming simulation
-run. Some of the noise models are also not suitable: the GNSS horizontal noise
-is applied in degrees instead of metres~\citedoc{gzsensors325}, the IMU's
-orientation output has no noise at all, and there is no dual-antenna heading
-sensor. Gazebo's own noise of the IMU, the GNSS and the LiDAR is therefore
-switched off: Gazebo produces clean data for these sensors, and their errors
-are added afterwards
-(Section~\ref{sec:simulation-environment-sensor-errors}). Only the pixel
-noise of the cameras is left on.
+have limitations beyond the assumptions of
+Section~\ref{sec:system-design-assumptions}. The noise of a Gazebo sensor is set
+in the model file and is fixed for the whole run, so every noise level would
+need a new, time-consuming simulation run. Some of the noise models are also not
+suitable: the GNSS horizontal noise is applied in degrees instead of
+metres~\citedoc{gzsensors325}, the IMU's orientation output has no noise at all,
+and there is no dual-antenna heading sensor. Gazebo's own noise of the IMU, the
+GNSS and the LiDAR is therefore switched off: Gazebo produces clean data for
+these sensors, and their errors are added afterwards
+(Section~\ref{sec:simulation-environment-sensor-errors}). Only the pixel noise
+of the cameras is left on.
 
 The simulated LiDAR does not see the water surface at all: reflections from
 the water, spray and water drops on the sensor window are not modelled.
@@ -330,11 +256,8 @@ with $T_c = 300$~s and $\sigma_{ss}$ of $2 \cdot 10^{-4}$~rad/s and
 0.005~m/s$^2$. The datasheet only gives the noise density, so the bias values
 are estimates.
 
-The corrupted IMU message contains only the angular rate and the
-specific force; the orientation computed by Gazebo is removed, as it would give
-the filter the true heading. The scale-factor and axis-misalignment errors of
-the IMU are not modelled. Neither is the filtering of the flight controller on
-the real boat (ArduPilot), which low-pass filters and delays the IMU data.
+The orientation computed by Gazebo is removed from the IMU message, as it
+would give the filter the true heading.
 
 \subsection{GNSS Position}
 
@@ -376,15 +299,11 @@ variance of the current mode.
 
 \subsection{GNSS Velocity and Heading}
 
-The UM982 receiver also measures the velocity of the primary antenna, from the
-Doppler shift of the satellite signals. Gazebo has no such output, so the true
-velocity is computed as the central difference of the clean positions of the
-previous and the next fix. The velocity of a fix can therefore only be sent
-when the next fix has arrived, one epoch (0.1~s) late; it keeps the time stamp
-of its own fix. White noise of 0.03~m/s is added on each axis, in every
-receiver mode. Since the antenna is not at the origin of the boat, this
-velocity also contains the rotation of the boat, which the filter has to take
-into account.
+The receiver also measures the velocity of the primary antenna. Gazebo has
+no such output, so it is computed as the central difference of the clean
+positions of the previous and the next fix, and sent one epoch (0.1~s) late
+with the time stamp of its own fix; white noise of 0.03~m/s is added on each
+axis.
 
 The heading is the azimuth of the bow, measured from the baseline of the two
 antennas. Its true value is the true yaw of the boat, interpolated to the time
@@ -415,32 +334,21 @@ set by a noise profile, which multiplies the nominal values above and sets the
 schedule of the GNSS modes
 (Section~\ref{sec:simulation-environment-conditions}).
 
-The error models are verified in two ways. Unit tests compare the Allan
-deviation~\cite{allan1966statistics} of long simulated records of the IMU
-noise with its analytic value, for the white noise, the Gauss--Markov bias and
-their sum. A second check takes a recording, removes the known parts from each
-corrupted measurement (the clean value, the true bias, the true slow GNSS
-error), and checks that the remainder has zero mean and the configured
-standard deviation, for every sensor and GNSS mode. These checks show that the
-corruptor implements its error models correctly. They do not show that the
-models match the real sensors; for that, they would have to be compared with
-measurements of the real hardware.
-% TODO: optional figure: Allan deviation of the simulated gyro (3 h, nominal
-% values) against the analytic curve.
+The error models are verified by unit tests that compare the Allan
+deviation~\cite{allan1966statistics} of long simulated IMU records with its
+analytic value, and by removing the known parts from each corrupted
+measurement of a recording and checking that the remainder has zero mean and
+the configured standard deviation. This shows that the corruptor implements
+its models correctly, not that the models match the real sensors.
 
 \section{Simulated Buoy Detector}
 \label{sec:simulation-environment-detector}
 
-The filter does not process point clouds or images: it receives every buoy as
-a detection, a range $r$ and bearing $\beta$ in the level frame with a colour
-(Section~\ref{sec:assumption-planar-motion}). The simulated detector produces
-% MOVING-BUOYS: the moving-buoys study uses the LiDAR detector only
-%   (--buoy-motion is lidar perception only); the simulated detector keeps
-%   the anchor positions. Say so if the study is described.
-these detections directly from the ground truth and the true map, without any
-perception. It stands in for the camera entirely, and for the LiDAR in the
-experiments that vary the noise; the LiDAR detector that works on the
-simulated point cloud is described in
+The simulated detector produces the detections of
+Section~\ref{sec:assumption-detection} directly from the ground truth and the
+true map, without any perception. It stands in for the camera entirely, and for
+the LiDAR in the experiments that vary the noise; the LiDAR detector that works
+on the simulated point cloud is described in
 Section~\ref{sec:implementation-lidar-processing}.
 
 A scan is taken at 10~Hz, the rate of the LiDAR, using the true pose at the
@@ -450,11 +358,13 @@ in any direction.
 % FIXME: the table has no detection range for the indicator buoys, and the
 %   camera distances below list no indicator buoy either, but both courses
 %   hold 7 of them. Add the indicator column / value.
-For buoy $j$ at $\vect{m}_j$, seen from the true position $\vect{p}$ and heading $\psi$, the detection is
+For buoy $j$ at $\vect{m}_j$, seen from the true position $\vect{p}$ and heading
+$\psi$, the detection is
 \begin{equation}
-  \tilde{r} = \lVert \vect{m}_j - \vect{p} \rVert - c\,\tfrac{\pi}{4} r_{b,j} + n_r,
-  \qquad
-  \tilde{\beta} = \operatorname{wrap}\!\left(\operatorname{atan2}(\Delta y, \Delta x) - \psi + n_\beta\right),
+\tilde{r} = \lVert \vect{m}_j - \vect{p} \rVert - c\,\tfrac{\pi}{4} r_{b,j} +
+n_r, \qquad \tilde{\beta} =
+\operatorname{wrap}\!\left(\operatorname{atan2}(\Delta y, \Delta x) - \psi +
+n_\beta\right),
   \label{eq:simulated-detector}
 \end{equation}
 where $[\Delta x, \Delta y]^\top = \vect{m}_j - \vect{p}$,
@@ -488,11 +398,9 @@ from the output of the LiDAR detector, one for each LiDAR of
 Table~\ref{tab:simulation-environment-lidars}, so the simulated detector can
 reproduce the errors of a given LiDAR while keeping its speed.
 
-The simulated detector is the main simplification of the simulation. Its
-errors have exactly the shape that the filter assumes: zero-mean Gaussian
-noise, independent from scan to scan and from buoy to buoy. Results obtained
-with it are therefore optimistic, and are checked against the LiDAR detector
-where possible.
+Its errors have exactly the shape that the filter assumes, so results
+obtained with it are optimistic
+(Section~\ref{sec:assumption-detection}).
 
 \section{Vehicle Guidance for Experiments}
 \label{sec:simulation-environment-guidance}
@@ -505,59 +413,16 @@ is independent of the sensors and the filter. It is moved by its thrusters
 rather than by setting its pose directly, so its motion, including the roll
 and pitch in the waves, stays physically consistent.
 
-\subsection{Waypoint Follower}
-
-The waypoint follower drives the boat along a route given as a list of
-waypoints, with a reference speed for each segment. It uses line-of-sight (LOS)
-guidance~\cite{fossen2021handbook}: on the current segment, the boat steers
-towards a point that lies a fixed lookahead distance $\Delta$ ahead of its
-projection onto the segment. The follower moves on to the next segment when the
-boat's distance to the end waypoint, measured along the segment, falls below
-the switch distance $R_\mathrm{switch}$. Unlike a circle around the
-waypoint, this test also fires when the boat passes the waypoint to the
-side.
-The heading is tracked by a PD controller that turns the thrusters, and the
-speed by a PI controller on the thrust; for large heading errors the boat
-first turns in place by differential thrust. The main parameters are listed in
-Table~\ref{tab:simulation-environment-follower}.
-
-\begin{table}[!htb]
-  \centering
-  \caption{Main parameters of the waypoint follower on the LiDAR courses.}
-  \label{tab:simulation-environment-follower}
-  \small
-  \begin{tabular}{lr}
-    \hline
-    Parameter & Value \\
-    \hline
-    Control rate              & 20~Hz \\
-    Lookahead distance $\Delta$ & 3.0~m \\
-    Switch distance $R_\mathrm{switch}$ & 1.5~m \\
-    Reference speed           & 1.0~m/s \\
-    Heading gains $K_\psi$, $K_\omega$ & 1.2, 0.6 \\
-    Speed gains $K_p$, $K_i$  & 0.3, 0.05 \\
-    \hline
-  \end{tabular}
-\end{table}
-
-Both courses use the same route, shown in Figure~\ref{fig:courses}. From the
-spawn point the boat drives east to $(12, 0)$~m, goes twice counter-clockwise
-around a 36~m $\times$ 16~m rectangle, and returns to $(12, 0)$~m, about 206~m
-in total. The corners are cut at $45^\circ$, 3~m from the corner on both legs,
-as the boat overshot the square corners by up to 1.5~m and came within a few
-centimetres of a buoy.
-
-\subsection{Manoeuvre Player}
-
-Some tests need a motion that is simpler, or more aggressive, than following a
-route, for example to check the IMU and GNSS part of the filter without any
-buoys. For these, a manoeuvre player sends a fixed sequence of thruster commands,
-each held for a set time, without any feedback. Three manoeuvres are defined: a
-straight run, a zigzag with alternating steering steps, and a turn in place
-followed by circles of about 20~m diameter in open water.
-
-Both tools are test equipment only, not contributions of this thesis. They
-rely on the ground truth, so they cannot be used on the real boat.
+A waypoint follower drives the boat along a route given as a list of
+waypoints, with line-of-sight (LOS) guidance~\cite{fossen2021handbook}: the
+boat steers towards a point a fixed lookahead distance ahead of its
+projection onto the current segment, with a PD controller on the heading
+and a PI controller on the speed. Its parameters are listed in
+Table~\ref{tab:simulation-environment-follower} in
+Appendix~\ref{chap:supplementary}. For tests without buoys, a manoeuvre
+player instead sends a fixed sequence of thruster commands, such as a
+zigzag or circles. Both tools rely on the ground truth, so they are test
+equipment only and cannot be used on the real boat.
 
 \section{Ground Truth, Timing and Data Recording}
 \label{sec:simulation-environment-ground-truth}
@@ -584,50 +449,20 @@ of the true positions.
 \subsection{Time}
 \label{sec:simulation-environment-time}
 
-All nodes and timers run on the simulation clock, never on the computer's
-clock, so the results do not depend on how fast the simulation runs. The time
-of a measurement is given only by the timestamp in its header, not by when it
-arrives at a node. The corruptor keeps the timestamp of each clean message.
-Every time step, such as that of a Gauss--Markov process, is computed from
-the timestamps rather than from the nominal rate, and the recordings are also
-made in simulation time. The filter sorts the measurements by timestamp in its
-measurement queue (Section~\ref{sec:assumption-time}); measurements with equal
-timestamps are ordered by a fixed rank per sensor, with the inputs of the
-prediction (IMU, GNSS velocity) before the updates (GNSS fix, heading, buoy
-detections).
+All nodes, timers and recordings use the simulation clock, never the
+computer's clock, so the results do not depend on how fast the simulation
+runs. The time of a measurement is given only by the timestamp in its
+header, which the corruptor keeps from the clean message, and every time
+step, such as that of a Gauss--Markov process, is computed from the
+timestamps. The filter orders the measurements by these timestamps
+(Section~\ref{sec:implementation-integration}).
 
 \subsection{Data Recording}
 
-Recording every topic, including all camera images and the depth cloud, would
-produce more than 10~GB per minute, so only the topics an experiment needs are
-recorded, grouped into three nested recording profiles
-(Table~\ref{tab:simulation-environment-recording}): \texttt{nav} for the
-simulated detector, \texttt{nav\_lidar} for the LiDAR detector and
-\texttt{perception} for camera-based perception.
-
-\begin{table}[!htb]
-  \centering
-  \caption{Recording profiles. The data rate was measured per minute of
-    simulation time.}
-  \label{tab:simulation-environment-recording}
-  \small
-  \begin{tabular}{lp{0.5\textwidth}r}
-    \hline
-    Profile & Topics & Data rate \\
-    \hline
-    \texttt{nav}        & clean IMU and GNSS, ground truth, true map,
-                          thrusters, guidance & 8.2~MB/min \\
-    \texttt{nav\_lidar} & \texttt{nav} + clean LiDAR point cloud & 393~MB/min \\
-    \texttt{perception} & \texttt{nav\_lidar} + left camera image & 2.9~GB/min \\
-    \hline
-  \end{tabular}
-\end{table}
-
-After each recording, a script checks that no messages were lost: for every
-sensor topic, the number of recorded messages has to match the nominal rate
-times the duration of the recording within 1\,\%. The camera is not checked,
-because its frames land on the 4~ms physics steps, so it runs at 15.15~Hz
-instead of the nominal 15~Hz.
+Recording every topic, including all camera images and the depth cloud,
+would produce more than 10~GB per minute, so only the topics an experiment
+needs are recorded. The recording profiles and the check for lost messages
+are given in Appendix~\ref{sec:software-recording}.
 
 \subsection{Replay and Run Folders}
 \label{sec:simulation-environment-replay}
@@ -644,24 +479,17 @@ recording. This is what makes the statistical evaluation of
 Chapter~\ref{chap:evaluation} feasible.
 
 Each replay, that is one recording with one filter configuration, noise
-profile and seed, writes one run folder. It holds a manifest (code version,
-recording, command line, seeds, and the counts of processed, late and dropped
-measurements), the settings as used, the estimated trajectory with its
-covariance and the interpolated ground truth, the final map, and every
-innovation and detection. The evaluation reads only the run folder and the
-% MOVING-BUOYS: replay flag --buoy-motion <csv>; without it the replay is
-%   byte-identical to before. One nav_lidar recording per motion level
-%   (bags m62fb_r<R>, Mid-360, big course, wave gain 0.1, seed 1, so the
-%   levels are one path scaled).
-true map. Running the same replay twice gives byte-identical files, so every
-result can be reproduced from its recording.
-
+profile and seed, writes one run folder with the settings as used, the
+estimated trajectory and covariance, the interpolated ground truth, the
+final map and every innovation and detection
+(Appendix~\ref{sec:software-recording}). Running the same replay twice
+gives byte-identical files, so every result can be reproduced from its
+recording.
 
 \section{Environmental Conditions and Noise Profiles}
 \label{sec:simulation-environment-conditions}
 
-This section names the conditions that the experiments are run under, so that
-Chapter~\ref{chap:evaluation} can refer to them. The nominal condition is the
+The nominal condition is the
 \texttt{big} course with the Mid-360 LiDAR, the LiDAR route of
 Section~\ref{sec:simulation-environment-guidance} (two laps, 228~s), a wave
 gain of 0.1, static buoys and the \texttt{nominal} noise profile. Every
@@ -748,21 +576,14 @@ Table~\ref{tab:noise-profiles}.
 \end{table}
 
 The \texttt{white\_only} profile is the reference: its errors are exactly the
-ones the filter models (Section~\ref{sec:assumption-noise}), so it shows the
-filter when its assumptions hold. The \texttt{slow\_gnss} profiles add the slow
-GNSS error to this reference, one mode at a time. In both, the simulated
-detector has no misses, false alarms or colour errors
-(Section~\ref{sec:simulation-environment-detector}). The outage schedules
-test the two cases of Section~\ref{sec:assumption-gnss}: an outage in the
-first lap, while the map is still being built, and one in the second lap,
-when the map is already known. Only the gyroscope is scaled in the gyroscope
-levels, as the filter does not use the accelerometer
-(Section~\ref{sec:system-design-motion-model}). The higher-grade level takes
+ones the filter models (Section~\ref{sec:assumption-noise}), and the
+\texttt{slow\_gnss} profiles add the slow GNSS error to it, one mode at a
+time. The outages fall in the first lap, while the map is being built, or
+in the second, when it is known. The higher-grade level takes
 the white noise and the turn-on bias from the datasheet of the MicroStrain
 3DM-CV7; its wandering bias keeps the correlation time of 300~s, with a
 size chosen so that the peak of its Allan deviation equals the floor of the
-Allan deviation in the datasheet. In the gyroscope experiments the filter
-keeps its nominal noise values, so it is mismatched to the true noise.
+Allan deviation in the datasheet.
 % TODO: add the MicroStrain 3DM-CV7 datasheet to the doc bibliography and
 %   cite it here (Doc 8400-0141 Rev E).
 
@@ -770,44 +591,30 @@ keeps its nominal noise values, so it is mismatched to the true noise.
 \section{Limitations of the Simulation}
 \label{sec:simulation-environment-limitations}
 
-The simulation is built to test the filter, not to reproduce the lake. Many
-of its simplifications are therefore deliberate, and most of them are
-discussed where they appear. This section collects them, and states what they
-mean for the real boat.
+The simulation is built to test the filter, not to reproduce the lake. This
+section collects its simplifications and what they mean for the real boat.
 
-The environment is simpler than the real course. There is no wind and no
-current, which the filter does not need, as its motion model is driven by the
-measured velocity (Section~\ref{sec:assumption-environment}). The waves are
-small and regular (Section~\ref{sec:simulation-environment-conditions}), and
-the buoys do not move with them; their motion in the moving-buoy study is
-scripted. The drag of the boat is not calibrated against the real hull
-(Section~\ref{sec:simulation-environment-vehicle-sensors}), which only changes
-the path of the boat, not the filter.
+The environment is simpler than the real course: there is no wind and no
+current (Section~\ref{sec:assumption-environment}), the waves are small and
+regular, the buoys do not move with them, and the drag of the boat is not
+calibrated, which only changes its path, not the filter.
 
 The effects of the water on the sensors are missing. The simulated LiDAR gets
-no returns from the water surface, spray or drops on its window, and no
-dropouts from wet or dark surfaces
-(Section~\ref{sec:simulation-environment-gazebo-limits}). It also scans a
-regular grid of beams, all at the same instant, so the non-repetitive pattern
-of the Mid-360 is only approximated, and the scan is not distorted by the
-motion of the boat during the 0.1~s of a real scan
-(Section~\ref{sec:simulation-environment-vehicle-sensors}). No camera images
-are processed: the buoy colours come from the true map
-(Section~\ref{sec:assumption-detection}). On the real course these effects
-would mainly reach the filter as false alarms, missed detections and colour
-errors (Section~\ref{sec:literature-review-perception}). They are tested only
-indirectly, with the detector perturbations
-(Section~\ref{sec:simulation-environment-detector}).
+no returns from the water surface, spray or drops on its window
+(Section~\ref{sec:simulation-environment-gazebo-limits}); it scans a regular
+grid of beams, all at the same instant, so the non-repetitive pattern of the
+Mid-360 and the motion during a scan are not reproduced. No camera images
+are processed (Section~\ref{sec:implementation-camera-classification}). On
+the real course these effects would mainly reach the filter as false
+alarms, missed detections and colour errors
+(Section~\ref{sec:literature-review-perception}), which are tested only
+indirectly, with the detector perturbations.
 
-The GNSS has no multipath and no loss of satellites near the shore; its
-errors follow the models of
-Section~\ref{sec:simulation-environment-sensor-errors}, whose sizes are taken
-from the datasheets and are not validated against the real receiver. The
-simulated heading is the true yaw plus noise, so the tilt of the antenna
-baseline under roll and pitch is not reproduced. The IMU has no scale-factor
-or misalignment errors, and its data is not filtered and delayed by the
-flight controller. Every sensor is also stamped with the exact simulation
-time, so the timing errors of the real boat are not present
+The GNSS has no multipath and no loss of satellites near the shore, and its
+error sizes are not validated against the real receiver; the simulated
+heading ignores the tilt of the antenna baseline. The IMU has no
+scale-factor or misalignment errors and no filtering delay, and every
+sensor is stamped with the exact simulation time
 (Section~\ref{sec:assumption-time}).
 
 For the real boat, this means that the absolute numbers of

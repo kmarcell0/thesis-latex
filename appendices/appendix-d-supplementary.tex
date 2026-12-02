@@ -1,0 +1,341 @@
+%----------------------------------------------------------------------------
+\chapter{Supplementary Material}
+\label{chap:supplementary}
+%----------------------------------------------------------------------------
+
+This appendix holds material that supports, but is not needed to follow,
+the main text.
+
+\section{Waypoint Follower}
+\label{sec:supplementary-follower}
+
+The parameters of the waypoint follower of
+Section~\ref{sec:simulation-environment-guidance}. The follower moves on to
+the next segment when the distance to the end waypoint, measured along the
+segment, falls below $R_\mathrm{switch}$; for large heading errors the boat
+first turns in place by differential thrust.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Main parameters of the waypoint follower on the LiDAR courses.}
+  \label{tab:simulation-environment-follower}
+  \small
+  \begin{tabular}{lr}
+    \hline
+    Parameter & Value \\
+    \hline
+    Control rate              & 20~Hz \\
+    Lookahead distance $\Delta$ & 3.0~m \\
+    Switch distance $R_\mathrm{switch}$ & 1.5~m \\
+    Reference speed           & 1.0~m/s \\
+    Heading gains $K_\psi$, $K_\omega$ & 1.2, 0.6 \\
+    Speed gains $K_p$, $K_i$  & 0.3, 0.05 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Detection Noise per Buoy Class}
+\label{sec:supplementary-detector-sigma}
+
+The error table of the simulated detector
+(Section~\ref{sec:implementation-lidar-processing}).
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{figures/05-implementation/detector_sigma.pdf}
+  \caption{Error table of the simulated detector for each LiDAR,
+    fitted on the \texttt{mixed} course: standard deviation of the range
+    (top) and bearing errors (bottom) per buoy class and 3~m distance
+    bin.}
+  \label{fig:implementation-detector-sigma}
+\end{figure}
+
+\section{HSV Colour Demo}
+\label{sec:supplementary-camera-demo}
+% TODO needs review: written from the M5.2 report (m5_plan.md, 2026-11-29)
+%   and config/camera/hsv.yaml; check the figure choice and the numbers.
+
+To show what a simple colour classifier can do, a demo was made on still
+images. It is not connected to the filter, so it changes no result of
+Chapter~\ref{chap:evaluation}. The boat was placed at five poses on the
+\texttt{big} course, a few metres in front of buoys, and one frame of the
+left ZED camera was saved at each, together with one far frame of an
+earlier recording. Each frame is converted to the HSV colour space, which
+describes a pixel by its hue, saturation and value. A mask is made for each
+buoy colour from the ranges of Table~\ref{tab:implementation-hsv}, and
+cleaned with a morphological opening and closing of 3~px. Red needs two hue
+ranges, as it lies at both ends of the hue circle. The outlines are found
+with the Canny edge detector on the blurred grey image. A blob of one
+colour counts as a buoy if its area is at least 12~px$^2$ and at least
+30\,\% of its border lies on an edge, and it is labelled with its colour and
+the size of its box in pixels (Figure~\ref{fig:implementation-camera-demo}).
+
+\begin{table}[!htb]
+  \centering
+  \caption{Colours of the buoys in the camera frames and the HSV ranges of
+    the demo, on the OpenCV scale (hue 0--179, saturation and value
+    0--255). The sky and the water have a hue of 97--120 and a value of at
+    least 121.}
+  \label{tab:implementation-hsv}
+  \small
+  \begin{tabular}{lccc}
+    \hline
+    Colour & Measured $(H, S, V)$ & Hue range & Saturation, value \\
+    \hline
+    red    & (0, 192, 138)  & 0--10 and 170--179 & $S \geq 120$, $V \geq 60$ \\
+    green  & (70, 183, 121) & 55--85             & $S \geq 120$, $V \geq 60$ \\
+    yellow & (27, 197, 149) & 18--36             & $S \geq 150$, $V \geq 60$ \\
+    black  & (0, 0, 25)     & any                & $V \leq 60$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/05-implementation/camera_hsv_surmark.png}
+
+  \vspace{2mm}
+  \includegraphics[width=0.8\textwidth]{figures/05-implementation/camera_hsv_green_yellow.png}
+  \caption{Two frames of the left ZED camera on the \texttt{big} course,
+    annotated by the HSV demo. Top: the two red Sur-Mark buoys touch in the
+    image and give one box. Bottom: buoys of every colour at several
+    distances; the far ones are only a few pixels wide.}
+  \label{fig:implementation-camera-demo}
+\end{figure}
+
+In the close frames, every visible buoy is boxed with its correct colour,
+but the demo also shows the limits of fixed thresholds. Yellow and the
+lower, bluer part of the water have nearly the same grey value, 129
+against 133--140, so the grey image has no outline around a yellow buoy
+seen against it, and the buoy is missed. Touching buoys of one colour merge
+into one box, such as the red Sur-Mark pair of
+Figure~\ref{fig:implementation-camera-demo} with 141$\times$215~px. The
+demo finds colours, not classes, so a black vessel or the red square of an
+indicator also counts as a buoy. Far buoys are only 5--10~px wide. Finally,
+the buoys of Gazebo are flat-shaded, so each colour is nearly a single HSV
+value; real light, glare and haze would need wider ranges, which would let
+in false alarms. The real boat will therefore use a learned detector, as
+described in Section~\ref{sec:implementation-camera-classification}.
+
+
+\section{Routes of the Experiments}
+\label{sec:supplementary-routes}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{figures/06-evaluation/fig01_courses.pdf}
+  \caption{The true path of the four routes on the \texttt{big} course,
+    seed 1. Marker shape shows the buoy class, fill the buoy colour. Both
+    courses are shown in Figure~\ref{fig:courses}.}
+  \label{fig:evaluation-courses}
+\end{figure}
+
+\section{Results of the Sensitivity Studies}
+\label{sec:supplementary-results}
+
+The full results of the studies of Section~\ref{sec:evaluation-sensitivity}
+and Section~\ref{sec:evaluation-accuracy}, summarized in the text.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Gyroscope levels in RTK fixed and in the 60~s outage of the
+    first lap.}
+  \label{tab:evaluation-imu}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \hline
+    & \multicolumn{3}{c}{RTK fixed} & \multicolumn{3}{c}{60~s, lap 1} \\
+    Level & head. & pos. & ANEES & head. & $\varepsilon_\mathrm{end}$
+      & ANEES \\
+    & (mrad) & (cm) & & (mrad) & (cm) & \\
+    \hline
+    nominal & $0.242 \pm 0.006$ & 1.04 & 3.28 & $1.043 \pm 0.079$
+      & $29.4 \pm 7.7$ & 38.8 \\
+    $2\times$ & $0.296 \pm 0.008$ & 1.04 & 4.16 & $1.064 \pm 0.077$
+      & $29.4 \pm 7.7$ & 39.6 \\
+    $5\times$ & $0.538 \pm 0.012$ & 1.04 & 10.3 & $1.194 \pm 0.073$
+      & $29.4 \pm 7.7$ & 45.1 \\
+    3DM-CV7 & $0.224 \pm 0.006$ & 1.04 & 3.03 & $1.036 \pm 0.079$
+      & $29.4 \pm 7.7$ & 38.6 \\
+    $5\times$, matched & $0.366 \pm 0.005$ & 1.04 & 2.90 & $1.664 \pm 0.143$
+      & $30.8 \pm 7.9$ & 38.0 \\
+    3DM-CV7, matched & $0.159 \pm 0.005$ & 1.04 & 3.18 & $0.537 \pm 0.032$
+      & $29.3 \pm 7.5$ & 33.7 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Detector errors, LiDAR detector, RTK fixed. $k$: scale of the
+    range and bearing noise; abs: noise set to 5~cm, 5~mrad (1) or
+    20~cm, 20~mrad (2); $c$: range bias in units of the centroid bias;
+    bursts of misses last 2~s. Wrong: wrong updates per run.}
+  \label{tab:evaluation-detector}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \hline
+    Setting & pos. (cm) & map (cm) & spurious & colour & wrong & ANEES \\
+    \hline
+    nominal & $1.04 \pm 0.05$ & $1.28 \pm 0.06$ & 0.6 & 1.000 & 0 & 3.28 \\
+    $k = 2$ & $1.11 \pm 0.07$ & $3.23 \pm 0.16$ & 42.5 & 1.000 & 0 & 3.48 \\
+    $k = 5$ & $1.22 \pm 0.07$ & $10.7 \pm 0.7$ & 165 & 1.000 & 4.0 & 3.67 \\
+    abs 1 & $1.15 \pm 0.07$ & $2.41 \pm 0.06$ & 30.8 & 1.000 & 0 & 3.68 \\
+    abs 2 & $1.22 \pm 0.07$ & $7.48 \pm 0.21$ & 182 & 1.000 & 12.2 & 3.62 \\
+    $k = 5$, matched & $0.90 \pm 0.04$ & $1.91 \pm 0.15$ & 1.0 & 1.000 & 22.2
+      & 2.07 \\
+    abs 2, matched & $0.91 \pm 0.05$ & $1.58 \pm 0.07$ & 0.02 & 1.000 & 36.6
+      & 2.07 \\
+    $c = -1$ & $7.64 \pm 0.11$ & $13.3 \pm 0.1$ & 5.5 & 1.000 & 0 & 92.6 \\
+    $c = +1$ & $6.37 \pm 0.12$ & $11.4 \pm 0.1$ & 10.1 & 1.000 & 0 & 63.5 \\
+    $c = -1$, matched & $1.02 \pm 0.05$ & $1.16 \pm 0.06$ & 0.5 & 1.000 & 0
+      & 3.19 \\
+    $c = +1$, matched & $1.06 \pm 0.05$ & $1.49 \pm 0.07$ & 0.9 & 1.000 & 0
+      & 3.39 \\
+    $P_\mathrm{miss} = 0.2$ & $1.02 \pm 0.05$ & $1.26 \pm 0.06$ & 0.7 & 1.000
+      & 0 & 2.98 \\
+    $P_\mathrm{miss} = 0.5$ & $0.99 \pm 0.05$ & $1.23 \pm 0.06$ & 0.4 & 1.000
+      & 0 & 2.63 \\
+    $P_\mathrm{miss} = 0.8$ & $0.93 \pm 0.05$ & $1.21 \pm 0.06$ & 0.1 & 1.000
+      & 0 & 2.22 \\
+    bursts, 0.5 & $1.01 \pm 0.05$ & $1.34 \pm 0.07$ & 0.3 & 1.000 & 0 & 2.71 \\
+    $\lambda = 0.5$ & $1.04 \pm 0.05$ & $1.27 \pm 0.06$ & 0.9 & 1.000 & 1.0
+      & 3.29 \\
+    $\lambda = 10$ & $1.04 \pm 0.05$ & $1.73 \pm 0.22$ & 6.5 & 0.999 & 108
+      & 3.34 \\
+    $\lambda = 50$ & $1.05 \pm 0.05$ & $2.22 \pm 0.25$ & 102 & 0.983 & 2512
+      & 3.43 \\
+    ghost, open water & $1.03 \pm 0.05$ & $1.27 \pm 0.06$ & 1.6 & 1.000 & 997
+      & 3.25 \\
+    ghost, 0.8~m from a buoy & $1.04 \pm 0.05$ & $1.27 \pm 0.06$ & 1.9 & 1.000
+      & 1057 & 3.26 \\
+    $p_c = 0.05$ & $1.00 \pm 0.05$ & $1.59 \pm 0.05$ & 30.7 & 0.758 & 0
+      & 3.01 \\
+    $p_c = 0.2$ & $1.00 \pm 0.06$ & $1.83 \pm 0.07$ & 77.7 & 0.526 & 0 & 3.01 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Wave gains, RTK fixed. Reference: simulated detector, filter
+    matched to \texttt{slow\_gnss\_rtk\_fixed}.}
+  \label{tab:evaluation-waves}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \hline
+    & \multicolumn{3}{c}{Nominal} & \multicolumn{3}{c}{Reference} \\
+    Gain & pos. (cm) & map (cm) & ANEES & head. (mrad) & ANEES
+      & in band \\
+    \hline
+    0 & $1.17 \pm 0.07$ & $1.28 \pm 0.05$ & 3.59 & $0.173 \pm 0.005$ & 2.93
+      & 96.5\,\% \\
+    0.1 & $1.04 \pm 0.05$ & $1.28 \pm 0.06$ & 3.28 & $0.173 \pm 0.005$ & 2.95
+      & 97.1\,\% \\
+    0.3 & $1.15 \pm 0.08$ & $1.00 \pm 0.06$ & 3.40 & $0.184 \pm 0.006$ & 3.16
+      & 89.4\,\% \\
+    0.5 & $1.06 \pm 0.07$ & $0.90 \pm 0.04$ & 3.26 & $0.241 \pm 0.007$ & 4.25
+      & 44.0\,\% \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Moving buoys, RTK fixed, without and with the landmark process
+    noise $q_m$. $d^2 > 5.99$: fraction of the landmarks above the 95\,\%
+    quantile of the landmark NEES.}
+  \label{tab:evaluation-moving-buoys}
+  \small
+  \begin{tabular}{llrrrrr}
+    \hline
+    $q_m$ & Radius (m) & pos. (cm) & map (cm) & spurious & $d^2 > 5.99$
+      & ANEES \\
+    \hline
+    0 & 0 & $1.14 \pm 0.07$ & $1.17 \pm 0.04$ & 0.9 & 12\,\% & 3.51 \\
+    0 & 0.1 & $1.27 \pm 0.06$ & $1.66 \pm 0.03$ & 4.1 & 30\,\% & 5.36 \\
+    0 & 0.2 & $1.99 \pm 0.08$ & $4.20 \pm 0.03$ & 21.3 & 82\,\% & 9.87 \\
+    0 & 0.4 & $3.00 \pm 0.09$ & $8.29 \pm 0.05$ & 63.0 & 100\,\% & 17.6 \\
+    on & 0 & $0.90 \pm 0.04$ & $3.41 \pm 0.09$ & 0.9 & 14\,\% & 1.98 \\
+    on & 0.1 & $0.90 \pm 0.04$ & $4.87 \pm 0.08$ & 1.4 & 38\,\% & 2.02 \\
+    on & 0.2 & $0.95 \pm 0.04$ & $6.95 \pm 0.10$ & 3.6 & 64\,\% & 2.18 \\
+    on & 0.4 & $1.18 \pm 0.04$ & $11.7 \pm 0.1$ & 27.3 & 78\,\% & 3.06 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{figures/06-evaluation/fig11_route_spread.pdf}
+  \caption{Spread over the four routes, $s_\mathrm{route}$, next to
+    the spread over the seeds, $s_\mathrm{seed}$, for each GNSS setting:
+    position RMSE, map RMSE and, for the outages, the error at the end of
+    the outage. Logarithmic axes.}
+  \label{fig:evaluation-route-spread}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{figures/06-evaluation/fig05_gnss.pdf}
+  \caption{GNSS modes and outages on the LiDAR route. Left: position
+    RMSE, mean $\pm$ standard deviation over the 50 seeds, logarithmic
+    axis. Right: ANEES over the whole run and over the outage; the dashed
+    line is the expected value 3. \texttt{out30\_lap1}: a 30~s outage in
+    the first lap.}
+  \label{fig:evaluation-gnss}
+\end{figure}
+
+\begin{table}[!htb]
+  \centering
+  \caption{LiDAR comparison, RTK fixed. Seen: buoys reported at least once
+    with a colour, out of 30.}
+  \label{tab:evaluation-lidars}
+  \small
+  \begin{tabular}{lrrrrrrr}
+    \hline
+    LiDAR & pos. (cm) & head. (mrad) & map (cm) & seen & missed & spurious
+      & ANEES \\
+    \hline
+    Mid-360 & $1.04 \pm 0.05$ & 0.242 & $1.28 \pm 0.06$ & 30 & 0.14 & 0.60
+      & 3.28 \\
+    VLP-16 & $0.80 \pm 0.05$ & 0.178 & $0.73 \pm 0.05$ & 30 & 0 & 5.12 & 2.41 \\
+    OS1-64 & $0.82 \pm 0.05$ & 0.168 & $0.58 \pm 0.04$ & 30 & 0 & 4.22 & 2.27 \\
+    Unitree L2 & $1.00 \pm 0.05$ & 0.213 & $1.44 \pm 0.08$ & 29.5 & 0.92 & 0.98
+      & 2.42 \\
+    Unitree L1 & $0.95 \pm 0.05$ & 0.213 & $6.29 \pm 0.81$ & 20.6 & 0.24 & 0
+      & 2.15 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Detection Noise from the Other Course}
+\label{sec:supplementary-q-transfer}
+
+The results of the study of Section~\ref{sec:evaluation-q-transfer}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Detection noise fitted on one course and tested on the other,
+    RTK fixed. The first row is the nominal scenario.}
+  \label{tab:evaluation-q-transfer}
+  \small
+  \begin{tabular}{llrrrrr}
+    \hline
+    Tested on & Noise & pos. (cm) & head. (mrad) & map (cm) & spurious
+      & ANEES \\
+    \hline
+    \texttt{big} & \texttt{mixed} fit & $1.04 \pm 0.05$ & 0.242
+      & $1.28 \pm 0.06$ & 0.6 & 3.28 \\
+    \texttt{big} & \texttt{big} fit & $1.04 \pm 0.05$ & 0.244 & $1.24 \pm 0.06$
+      & 0.7 & 3.32 \\
+    \texttt{big} & $0.5 \times$ & $1.12 \pm 0.05$ & 0.274 & $1.38 \pm 0.07$
+      & 5.8 & 4.44 \\
+    \texttt{big} & $2 \times$ & $1.01 \pm 0.05$ & 0.217 & $1.27 \pm 0.06$ & 0.04
+      & 2.68 \\
+    \texttt{mixed} & \texttt{mixed} fit & $1.08 \pm 0.07$ & 0.233
+      & $1.07 \pm 0.05$ & 0.9 & 3.38 \\
+    \texttt{mixed} & \texttt{big} fit & $1.16 \pm 0.06$ & 0.286
+      & $2.29 \pm 0.02$ & 1.0 & 4.43 \\
+    \hline
+  \end{tabular}
+\end{table}

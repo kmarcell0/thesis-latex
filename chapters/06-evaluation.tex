@@ -23,19 +23,9 @@ scored by comparing the estimates of the filter with the ground truth of the
 simulation (Section~\ref{sec:simulation-environment-ground-truth}). This
 section defines the numbers that are computed; the tools that compute them
 are described in Section~\ref{sec:implementation-evaluation-tools}. The
-metrics answer four questions:
-\begin{enumerate}
-  \item How far is the estimated pose from the true pose?
-    (Section~\ref{sec:evaluation-metrics-localization})
-  \item How close is the map to the true buoys?
-    (Section~\ref{sec:evaluation-metrics-map})
-  \item How often is a detection given to the wrong landmark?
-    (Section~\ref{sec:evaluation-metrics-association})
-  \item Does the filter know how large its errors are?
-    (Sections~\ref{sec:evaluation-nees} and~\ref{sec:evaluation-nis})
-\end{enumerate}
-The first three questions are about accuracy, the last one about
-consistency.
+metrics measure the accuracy of the pose, of the map and of the data
+association, and the consistency of the filter: whether it knows how large
+its errors are.
 
 A single run depends on the random noise drawn for it. Every setting is
 therefore run $N_r = 50$ times with different noise seeds. Each metric is
@@ -76,12 +66,10 @@ mean of the east and north errors are reported. The mean is close to zero
 when the estimate scatters around the true position, and it is not when the
 estimate is shifted to one side (a bias).
 
-Many SLAM evaluations first align the estimated trajectory to the true one
-with a rigid transformation, because a SLAM system without absolute
-measurements knows its trajectory only up to an unknown starting pose. No
-alignment is made here. The GNSS fixes put the estimate in the world frame,
-and an alignment would remove exactly the error that is to be measured, for
-example the shift of the whole trajectory in standalone mode.
+Unlike many SLAM evaluations, the estimated trajectory is not aligned to
+the true one first: the GNSS fixes put the estimate in the world frame, and
+an alignment would remove exactly the error that is to be measured, such as
+the shift of the whole trajectory in standalone mode.
 
 During a GNSS outage (Section~\ref{sec:simulation-environment-conditions}),
 the error grows until the fixes return. Averaged over the whole run, this
@@ -100,20 +88,12 @@ the buoy that it stands for. The landmarks carry no buoy identity, so they
 are paired by their position: landmarks and buoys are matched one to one so
 that the sum of the distances of the pairs is the smallest, which is solved
 by the Hungarian algorithm~\citep{kuhn1955hungarian}. A pair that is further
-apart than a cutoff of 1.0~m is not accepted; it counts as one missed buoy
-and one spurious landmark. The cutoff is below half of the smallest distance
-between two mapped buoys, 2.438~m. A landmark within the cutoff of a buoy is
-therefore closer to that buoy than to any other, so it cannot be paired with
-a neighbouring buoy. The value of the cutoff is an estimate.
+apart than a cutoff of 1.0~m, below half of the smallest distance between
+two mapped buoys, counts as one missed buoy and one spurious landmark.
 
-Only the confirmed landmarks take part in the matching, as tentative ones
-may still be removed (Section~\ref{sec:system-design-data-association}). On
-the side of the truth, only the buoys that the detector reported at least
-once with a colour are used, and vessels are left out. A buoy that was never
-detected cannot be in the map, and this is not an error of the filter.
-Likewise, only a coloured detection can start a landmark, so a buoy that was
-only ever seen with an unknown colour is counted separately and not as
-missed.
+Only the confirmed landmarks take part in the matching, and only the buoys
+that the detector reported at least once with a colour, as a buoy that was
+never seen in colour cannot be in the map.
 
 From the matching, four map metrics are computed:
 \begin{itemize}
@@ -143,19 +123,6 @@ which is the copy that most detections update; on a tie, the matched
 landmark is kept. Equation~\eqref{eq:map-rmse} is then evaluated with
 these landmarks. Without duplicates, both values are equal.
 
-With moving buoys (Section~\ref{sec:simulation-environment-conditions}), a
-buoy has no single true position. The filter models the buoys as static, so
-the best its landmark can do is to settle near the mean position of the
-buoy. The map is therefore scored against the mean of the true position of
-each buoy over the run,
-\begin{equation}
-  \bar{\vect{m}}_j = \frac{1}{t_e - t_s} \int_{t_s}^{t_e} \vect{m}_j(t)\,
-    \mathrm{d}t,
-  \label{eq:buoy-mean-position}
-\end{equation}
-where $t_s$ and $t_e$ are the times of the first and the last estimate. The
-results are given in Section~\ref{sec:evaluation-moving-buoys}.
-
 \subsection{Data Association Errors}
 \label{sec:evaluation-metrics-association}
 
@@ -169,21 +136,14 @@ ghost, Section~\ref{sec:simulation-environment-detector}), or if it was
 caused by a buoy other than the owner. The metric is the number of wrong
 updates in a run.
 
-The count misses one case. When a coloured false alarm starts a landmark
-next to a buoy that is not yet mapped, the later detections of that buoy
-update the landmark, the buoy becomes its owner, and none of the updates is
-wrong. Such an error shows in the map metrics instead, as a spurious or a
-wrong-coloured landmark.
+A coloured false alarm that starts a landmark next to a buoy not yet mapped
+is not counted, as the buoy becomes its owner; it shows in the map metrics
+instead.
 
-When the joint compatibility test (JCBB) is used for the pairing
-(Section~\ref{sec:system-design-data-association}), its cost is measured as
-the number of nodes of the search tree visited in a scan: the mean over the
-scans with at least one gated pair, and the largest. The number of scans in
-which the search reached its limit of $10^5$ nodes and fell back to the
-greedy pairing is counted as well. Unlike the computing time, the node count
-does not depend on the computer. The cost of the filter on the computer of
-the boat is not measured in this thesis
-(Section~\ref{sec:conclusion-future-work}).
+When the joint compatibility test (JCBB) is used
+(Section~\ref{sec:system-design-data-association}), its cost is measured
+as the number of nodes of its search tree, which, unlike the computing
+time, does not depend on the computer.
 
 \subsection{Normalized Estimation Error Squared}
 \label{sec:evaluation-nees}
@@ -284,12 +244,9 @@ and a mean inside the band does not prove that the buoy model is consistent.
 \section{Experimental Scenarios}
 \label{sec:evaluation-scenarios}
 
-Every experiment starts from one nominal scenario and changes one factor
-at a time. The nominal scenario is the nominal condition of
-Section~\ref{sec:simulation-environment-conditions}: the \texttt{big}
-course with the Mid-360, the LiDAR route, a wave gain of 0.1, static buoys
-and the \texttt{nominal} noise profile, with the receiver in RTK fixed for
-the whole run. The buoys are found by the LiDAR detector
+Every experiment starts from the nominal condition of
+Section~\ref{sec:simulation-environment-conditions} and changes one factor
+at a time. The buoys are found by the LiDAR detector
 (Section~\ref{sec:implementation-lidar-processing}), and the filter uses
 the detection noise and range bias fitted on the \texttt{mixed} course, so
 the \texttt{big} course is out of sample. Every setting is replayed with
@@ -313,17 +270,8 @@ with three laps, and an inner route whose legs pass the close pairs of
 buoys (Section~\ref{sec:simulation-environment-world}). Each route needs
 its own recording, as does each LiDAR, wave gain and watch-circle radius
 (Section~\ref{sec:simulation-environment-replay}). The four routes are
-shown in Figure~\ref{fig:evaluation-courses}.
-
-\begin{figure}[!htb]
-  \centering
-  \includegraphics[width=\textwidth]{figures/06-evaluation/fig01_courses.pdf}
-  \caption{The true path of the four routes on the \texttt{big} course,
-    seed 1. Marker shape shows the buoy class, fill the buoy colour. Both
-    courses are shown in Figure~\ref{fig:courses}.}
-  \label{fig:evaluation-courses}
-\end{figure}
-
+shown in Figure~\ref{fig:evaluation-courses} in
+Appendix~\ref{chap:supplementary}.
 \begin{table}[!htb]
   \centering
   \caption{Factors of the experiments. Each factor is changed alone from
@@ -432,28 +380,23 @@ profile its ANEES stays between 1.6 and 2.1 over the run. It is below 3
 on purpose, as the filter assumes a larger slow error than the simulated
 one. The state model is therefore used in every other experiment.
 
-The main model error is the LiDAR detector. With the LiDAR detector and
-its effective noise, which holds the bias of the cluster centre as white
-noise, the ANEES is 71, more than 20 times too high, and with only the
-detector mismatched it is even higher. The errors of the cluster centre
-depend on the shape of the buoy and on the viewing angle
-(Section~\ref{sec:assumption-static-landmarks}), so they repeat from scan
-to scan and from seed to seed, which a white noise cannot model. The
-simulated detector with the same effective noise does not reproduce this
-either: its RMSE is within 0.92 to 1.18 times that of the LiDAR detector,
-but the map counts differ on every LiDAR, and its NEES is just as high.
-For this reason, every detector study runs on the LiDAR detector
-(Section~\ref{sec:evaluation-detector}). Removing the range bias of each
-buoy class (Section~\ref{sec:implementation-lidar-processing}) brings the
-ANEES of the nominal scenario down from 70.9 to 3.28. The mean is inside
-the band, but the ANEES varies over the run and is inside the band only
-29.0\,\% of the time, so the nominal filter is still not consistent. The
-part of the detector error that the bias correction leaves explains the
-ANEES of the nominal scenario in Section~\ref{sec:evaluation-accuracy} and
-of the studies in Section~\ref{sec:evaluation-sensitivity}.
-Figure~\ref{fig:evaluation-nees-time} shows the ANEES over the run: the
-nominal filter leaves the band on every leg of the route, while the
-reference with the simulated detector stays inside it.
+The main model error is the LiDAR detector. With the LiDAR detector and its
+effective noise, which holds the bias of the cluster centre as white noise, the
+ANEES is 71, more than 20 times too high, and with only the detector mismatched
+it is even higher. The errors of the cluster centre depend on the shape of the
+buoy and on the viewing angle, so they repeat from scan to scan and from seed to
+seed, which a white noise cannot model, and which the simulated detector does
+not reproduce either; every detector study therefore runs on the LiDAR detector.
+Removing the range bias of each buoy class
+(Section~\ref{sec:implementation-lidar-processing}) brings the ANEES of the
+nominal scenario down from 70.9 to 3.28. The mean is inside the band, but the
+ANEES varies over the run and is inside the band only 29.0\,\% of the time, so
+the nominal filter is still not consistent. The part of the detector error that
+the bias correction leaves explains the ANEES of the nominal scenario in
+Section~\ref{sec:evaluation-accuracy} and of the studies in
+Section~\ref{sec:evaluation-sensitivity}. Figure~\ref{fig:evaluation-nees-time}
+shows the ANEES over the run: the nominal filter leaves the band on every leg of
+the route, while the reference with the simulated detector stays inside it.
 
 \begin{figure}[!htb]
   \centering
@@ -557,12 +500,9 @@ first sighting is 21.1~cm, the correlation is 0.60 and 0.65: there, the
 pose error is copied into the map, as
 Section~\ref{sec:literature-review-slam-problem} describes.
 
-Each route has its own recording, so a route changes both the path and
-the motion of the boat. To tell whether the route matters, the spread
-over the routes (the standard deviation of the four route means) is
-compared with the spread over the seeds (the mean of the four standard
-deviations over the seeds). For the position and heading RMSE, the route
-spread is about half of the seed spread (0.50 and 0.44), so the nominal
+To tell whether the route matters, the spread over the four route means is
+compared with the spread over the seeds. For the position and heading
+RMSE, the route spread is about half of the seed spread, so the nominal
 pose accuracy holds on every route. For the map RMSE, the two are about
 equal (1.06): the LiDAR route has the largest map error, 1.28~cm against
 0.88--0.94~cm. The spurious landmarks depend on the route as well, with
@@ -570,17 +510,8 @@ the most on the inner route, whose legs pass the close pairs of buoys
 (Section~\ref{sec:simulation-environment-world}); duplicate landmarks are
 studied in Section~\ref{sec:evaluation-association}. The
 ANEES is within 2.7--3.3 on every route. The two spreads are compared for
-every GNSS setting in Figure~\ref{fig:evaluation-route-spread}.
-
-\begin{figure}[!htb]
-  \centering
-  \includegraphics[width=\textwidth]{figures/06-evaluation/fig11_route_spread.pdf}
-  \caption{Spread over the four routes, $s_\mathrm{route}$, next to
-    the spread over the seeds, $s_\mathrm{seed}$, for each GNSS setting:
-    position RMSE, map RMSE and, for the outages, the error at the end of
-    the outage. Logarithmic axes.}
-  \label{fig:evaluation-route-spread}
-\end{figure}
+every GNSS setting in Figure~\ref{fig:evaluation-route-spread} in
+Appendix~\ref{chap:supplementary}.
 % FIXME: the cause of the larger map RMSE on the LiDAR route is not known.
 % FIXME: if the GNSS-only baseline (M7.9, D27) is run, compare it with
 %   SLAM here (expected: equal in RTK fixed, SLAM better in outages).
@@ -659,78 +590,28 @@ the correlated errors of the LiDAR detector
 (Section~\ref{sec:evaluation-consistency}), which the GNSS hides while it
 is available.
 
-The outages of the first lap also depend on the route
-(Section~\ref{sec:evaluation-accuracy}). The largest error of the 60~s
-outage of the first lap is 0.76, 0.20, 0.21 and 0.06~m on the LiDAR,
-clockwise, fast and inner routes, and its route spread is 8.7 times its
-seed spread. In the second lap, the ratio stays at or below 1.5 for every
-metric except the largest error of the 30~s outage (4.0).
-Figure~\ref{fig:evaluation-gnss} summarizes the study; the error over a
-30~s outage of the first lap is shown in
-Figure~\ref{fig:evaluation-position-error}.
-
-\begin{figure}[!htb]
-  \centering
-  \includegraphics[width=\textwidth]{figures/06-evaluation/fig05_gnss.pdf}
-  \caption{GNSS modes and outages on the LiDAR route. Left: position
-    RMSE, mean $\pm$ standard deviation over the 50 seeds, logarithmic
-    axis. Right: ANEES over the whole run and over the outage; the dashed
-    line is the expected value 3. \texttt{out30\_lap1}: a 30~s outage in
-    the first lap.}
-  \label{fig:evaluation-gnss}
-\end{figure}
-
+The outages of the first lap also depend on the route: the largest error
+of the 60~s outage is 0.76, 0.20, 0.21 and 0.06~m on the LiDAR, clockwise,
+fast and inner routes, while in the second lap the route matters little.
+The error over a 30~s outage of the first lap is shown in
+Figure~\ref{fig:evaluation-position-error}, and the study is summarized in
+Figure~\ref{fig:evaluation-gnss} in Appendix~\ref{chap:supplementary}.
 \subsection{Gyroscope Noise}
 \label{sec:evaluation-imu}
 
 The gyroscope errors are scaled by 2 and 5, or set to those of the
 3DM-CV7 (Section~\ref{sec:simulation-environment-conditions}). The matched
 rows set the gyroscope noise of the filter to the true values. The levels
-are crossed with the six outages; Table~\ref{tab:evaluation-imu} gives RTK
-fixed and the 60~s outage of the first lap, the other outages follow the
-same pattern.
-
-\begin{table}[!htb]
-  \centering
-  \caption{Gyroscope levels in RTK fixed and in the 60~s outage of the
-    first lap.}
-  \label{tab:evaluation-imu}
-  \small
-  \begin{tabular}{lrrrrrr}
-    \hline
-    & \multicolumn{3}{c}{RTK fixed} & \multicolumn{3}{c}{60~s, lap 1} \\
-    Level & head. & pos. & ANEES & head. & $\varepsilon_\mathrm{end}$
-      & ANEES \\
-    & (mrad) & (cm) & & (mrad) & (cm) & \\
-    \hline
-    nominal & $0.242 \pm 0.006$ & 1.04 & 3.28 & $1.043 \pm 0.079$
-      & $29.4 \pm 7.7$ & 38.8 \\
-    $2\times$ & $0.296 \pm 0.008$ & 1.04 & 4.16 & $1.064 \pm 0.077$
-      & $29.4 \pm 7.7$ & 39.6 \\
-    $5\times$ & $0.538 \pm 0.012$ & 1.04 & 10.3 & $1.194 \pm 0.073$
-      & $29.4 \pm 7.7$ & 45.1 \\
-    3DM-CV7 & $0.224 \pm 0.006$ & 1.04 & 3.03 & $1.036 \pm 0.079$
-      & $29.4 \pm 7.7$ & 38.6 \\
-    $5\times$, matched & $0.366 \pm 0.005$ & 1.04 & 2.90 & $1.664 \pm 0.143$
-      & $30.8 \pm 7.9$ & 38.0 \\
-    3DM-CV7, matched & $0.159 \pm 0.005$ & 1.04 & 3.18 & $0.537 \pm 0.032$
-      & $29.3 \pm 7.5$ & 33.7 \\
-    \hline
-  \end{tabular}
-\end{table}
-
-The gyroscope changes only the heading. The position and map RMSE stay
-within 0.1~cm at every level, and the error at the end of the outage
-within 1.4~cm, as the GNSS and then the buoys hold the position. The heading
-RMSE grows with the level, and the ANEES of the mismatched filter grows
-with it, to 10.3 at $5\times$. Matched, it is back at 2.90, as expected in
-Section~\ref{sec:assumption-noise}. In the outages, the detector error of
-Section~\ref{sec:evaluation-gnss} dominates the ANEES at every level. The
-matched 3DM-CV7 lowers the heading RMSE by a third in RTK fixed and
-halves it in the outage.
-At $5\times$, the matched filter has a larger heading error in the outage
-than the mismatched one; it trusts the gyroscope less and follows the
-buoy bearings more, but this was not tested.
+are crossed with the six outages; the table of the results
+(Table~\ref{tab:evaluation-imu} in Appendix~\ref{chap:supplementary})
+gives RTK fixed and the 60~s outage of the first lap, the other outages
+follow the same pattern.
+The gyroscope changes only the heading: the position and map RMSE stay
+within 0.1~cm at every level, as the GNSS and then the buoys hold the
+position. The heading RMSE grows with the level, and the ANEES of the
+mismatched filter with it, to 10.3 at $5\times$; matched, it is back at
+2.90. The matched 3DM-CV7 lowers the heading RMSE by a third in RTK fixed
+and halves it in the outage.
 Figure~\ref{fig:evaluation-imu-outage} shows that the error at the end of
 an outage does not depend on the gyroscope level, only on the outage
 length and the lap.
@@ -754,59 +635,8 @@ mismatched, plus a matched row at the extreme level of the noise and of
 the range bias. The colour errors and the coloured false alarms stand in
 for the errors of a camera classifier
 (Section~\ref{sec:implementation-camera-classification}). The results are
-in Table~\ref{tab:evaluation-detector}.
-
-\begin{table}[!htb]
-  \centering
-  \caption{Detector errors, LiDAR detector, RTK fixed. $k$: scale of the
-    range and bearing noise; abs: noise set to 5~cm, 5~mrad (1) or
-    20~cm, 20~mrad (2); $c$: range bias in units of the centroid bias;
-    bursts of misses last 2~s. Wrong: wrong updates per run.}
-  \label{tab:evaluation-detector}
-  \small
-  \begin{tabular}{lrrrrrr}
-    \hline
-    Setting & pos. (cm) & map (cm) & spurious & colour & wrong & ANEES \\
-    \hline
-    nominal & $1.04 \pm 0.05$ & $1.28 \pm 0.06$ & 0.6 & 1.000 & 0 & 3.28 \\
-    $k = 2$ & $1.11 \pm 0.07$ & $3.23 \pm 0.16$ & 42.5 & 1.000 & 0 & 3.48 \\
-    $k = 5$ & $1.22 \pm 0.07$ & $10.7 \pm 0.7$ & 165 & 1.000 & 4.0 & 3.67 \\
-    abs 1 & $1.15 \pm 0.07$ & $2.41 \pm 0.06$ & 30.8 & 1.000 & 0 & 3.68 \\
-    abs 2 & $1.22 \pm 0.07$ & $7.48 \pm 0.21$ & 182 & 1.000 & 12.2 & 3.62 \\
-    $k = 5$, matched & $0.90 \pm 0.04$ & $1.91 \pm 0.15$ & 1.0 & 1.000 & 22.2
-      & 2.07 \\
-    abs 2, matched & $0.91 \pm 0.05$ & $1.58 \pm 0.07$ & 0.02 & 1.000 & 36.6
-      & 2.07 \\
-    $c = -1$ & $7.64 \pm 0.11$ & $13.3 \pm 0.1$ & 5.5 & 1.000 & 0 & 92.6 \\
-    $c = +1$ & $6.37 \pm 0.12$ & $11.4 \pm 0.1$ & 10.1 & 1.000 & 0 & 63.5 \\
-    $c = -1$, matched & $1.02 \pm 0.05$ & $1.16 \pm 0.06$ & 0.5 & 1.000 & 0
-      & 3.19 \\
-    $c = +1$, matched & $1.06 \pm 0.05$ & $1.49 \pm 0.07$ & 0.9 & 1.000 & 0
-      & 3.39 \\
-    $P_\mathrm{miss} = 0.2$ & $1.02 \pm 0.05$ & $1.26 \pm 0.06$ & 0.7 & 1.000
-      & 0 & 2.98 \\
-    $P_\mathrm{miss} = 0.5$ & $0.99 \pm 0.05$ & $1.23 \pm 0.06$ & 0.4 & 1.000
-      & 0 & 2.63 \\
-    $P_\mathrm{miss} = 0.8$ & $0.93 \pm 0.05$ & $1.21 \pm 0.06$ & 0.1 & 1.000
-      & 0 & 2.22 \\
-    bursts, 0.5 & $1.01 \pm 0.05$ & $1.34 \pm 0.07$ & 0.3 & 1.000 & 0 & 2.71 \\
-    $\lambda = 0.5$ & $1.04 \pm 0.05$ & $1.27 \pm 0.06$ & 0.9 & 1.000 & 1.0
-      & 3.29 \\
-    $\lambda = 10$ & $1.04 \pm 0.05$ & $1.73 \pm 0.22$ & 6.5 & 0.999 & 108
-      & 3.34 \\
-    $\lambda = 50$ & $1.05 \pm 0.05$ & $2.22 \pm 0.25$ & 102 & 0.983 & 2512
-      & 3.43 \\
-    ghost, open water & $1.03 \pm 0.05$ & $1.27 \pm 0.06$ & 1.6 & 1.000 & 997
-      & 3.25 \\
-    ghost, 0.8~m from a buoy & $1.04 \pm 0.05$ & $1.27 \pm 0.06$ & 1.9 & 1.000
-      & 1057 & 3.26 \\
-    $p_c = 0.05$ & $1.00 \pm 0.05$ & $1.59 \pm 0.05$ & 30.7 & 0.758 & 0
-      & 3.01 \\
-    $p_c = 0.2$ & $1.00 \pm 0.06$ & $1.83 \pm 0.07$ & 77.7 & 0.526 & 0 & 3.01 \\
-    \hline
-  \end{tabular}
-\end{table}
-
+in Table~\ref{tab:evaluation-detector} in Appendix~\ref{chap:supplementary}
+and in Figure~\ref{fig:evaluation-detector}.
 With RTK fixed, the position hardly moves under any error except the range
 bias. The range bias is the only error that breaks the consistency, with
 an ANEES of 63--93, and a filter that knows the bias is fully repaired
@@ -823,17 +653,12 @@ scores the closest copy of a buoy. The fair map RMSE
 (Section~\ref{sec:evaluation-metrics-map}) is 11.7~cm at $k = 5$ and
 9.2~cm at abs 2, against 10.7 and 7.5~cm with the matching.
 
-Misses lower the ANEES and even the RMSE slightly, as fewer updates carry
-the correlated error of the detector. Bursts of misses behave like
-independent misses of the same rate. Uniform false alarms rarely fall in a
-gate, so they do not move the pose, but the coloured ones start spurious
-landmarks: 102 per run at $\lambda = 50$. A ghost is mapped as one spurious
-landmark that takes all of its about 1000 detections; 0.8~m from a buoy,
-it is not confused with the buoy. A colour error makes a duplicate of the
-buoy in the wrong colour, as the two colours are not compatible, and the
-map matching sometimes takes the duplicate, which lowers the colour
-accuracy to 0.53 at $p_c = 0.2$. All settings are compared in
-Figure~\ref{fig:evaluation-detector}.
+Misses, even in bursts, lower the ANEES and the RMSE slightly, as fewer
+updates carry the correlated detector error. False alarms rarely fall in a
+gate, but coloured ones start spurious landmarks (102 per run at
+$\lambda = 50$), and a ghost is mapped as one spurious landmark, even
+0.8~m from a buoy. A colour error makes a duplicate of the buoy in the
+wrong colour, which lowers the colour accuracy to 0.53 at $p_c = 0.2$.
 
 \begin{figure}[!htb]
   \centering
@@ -855,31 +680,8 @@ Figure~\ref{fig:evaluation-detector}.
 Each LiDAR of Section~\ref{sec:simulation-environment-vehicle-sensors}
 drives the LiDAR route on its own recording, with the detection noise
 fitted for that LiDAR (Section~\ref{sec:implementation-lidar-processing}).
-The results are in Table~\ref{tab:evaluation-lidars}.
-
-\begin{table}[!htb]
-  \centering
-  \caption{LiDAR comparison, RTK fixed. Seen: buoys reported at least once
-    with a colour, out of 30.}
-  \label{tab:evaluation-lidars}
-  \small
-  \begin{tabular}{lrrrrrrr}
-    \hline
-    LiDAR & pos. (cm) & head. (mrad) & map (cm) & seen & missed & spurious
-      & ANEES \\
-    \hline
-    Mid-360 & $1.04 \pm 0.05$ & 0.242 & $1.28 \pm 0.06$ & 30 & 0.14 & 0.60
-      & 3.28 \\
-    VLP-16 & $0.80 \pm 0.05$ & 0.178 & $0.73 \pm 0.05$ & 30 & 0 & 5.12 & 2.41 \\
-    OS1-64 & $0.82 \pm 0.05$ & 0.168 & $0.58 \pm 0.04$ & 30 & 0 & 4.22 & 2.27 \\
-    Unitree L2 & $1.00 \pm 0.05$ & 0.213 & $1.44 \pm 0.08$ & 29.5 & 0.92 & 0.98
-      & 2.42 \\
-    Unitree L1 & $0.95 \pm 0.05$ & 0.213 & $6.29 \pm 0.81$ & 20.6 & 0.24 & 0
-      & 2.15 \\
-    \hline
-  \end{tabular}
-\end{table}
-
+The results are shown in Figure~\ref{fig:evaluation-lidars}, and listed in
+Table~\ref{tab:evaluation-lidars} in Appendix~\ref{chap:supplementary}.
 With RTK fixed, the GNSS carries the pose, and the position RMSE is
 0.80--1.04~cm for every LiDAR. The map separates them. The VLP-16 and the
 OS1-64 give the most accurate map, but make 4--5 duplicate landmarks per
@@ -889,9 +691,7 @@ its map RMSE is 6.29~cm. The Mid-360 and the L2 lie between them. The
 mean ANEES is 2.15--3.28, but every LiDAR is inside the band at only
 23--49\,\% of the steps, so the detector error of
 Section~\ref{sec:evaluation-consistency} is common to all of them.
-The results are also shown in Figure~\ref{fig:evaluation-lidars}.
-What this means for the choice of the LiDAR is discussed in
-Section~\ref{sec:evaluation-discussion}.
+
 
 \begin{figure}[!htb]
   \centering
@@ -910,36 +710,11 @@ The wave gain is set to 0, 0.1, 0.3 and 0.5
 (Section~\ref{sec:simulation-environment-conditions}), with one recording
 each. Next to the nominal filter, the matched reference of
 Section~\ref{sec:evaluation-consistency} is run on every recording
-(Table~\ref{tab:evaluation-waves}).
-
-\begin{table}[!htb]
-  \centering
-  \caption{Wave gains, RTK fixed. Reference: simulated detector, filter
-    matched to \texttt{slow\_gnss\_rtk\_fixed}.}
-  \label{tab:evaluation-waves}
-  \small
-  \begin{tabular}{lrrrrrr}
-    \hline
-    & \multicolumn{3}{c}{Nominal} & \multicolumn{3}{c}{Reference} \\
-    Gain & pos. (cm) & map (cm) & ANEES & head. (mrad) & ANEES
-      & in band \\
-    \hline
-    0 & $1.17 \pm 0.07$ & $1.28 \pm 0.05$ & 3.59 & $0.173 \pm 0.005$ & 2.93
-      & 96.5\,\% \\
-    0.1 & $1.04 \pm 0.05$ & $1.28 \pm 0.06$ & 3.28 & $0.173 \pm 0.005$ & 2.95
-      & 97.1\,\% \\
-    0.3 & $1.15 \pm 0.08$ & $1.00 \pm 0.06$ & 3.40 & $0.184 \pm 0.006$ & 3.16
-      & 89.4\,\% \\
-    0.5 & $1.06 \pm 0.07$ & $0.90 \pm 0.04$ & 3.26 & $0.241 \pm 0.007$ & 4.25
-      & 44.0\,\% \\
-    \hline
-  \end{tabular}
-\end{table}
-
+(Table~\ref{tab:evaluation-waves} in Appendix~\ref{chap:supplementary}).
 The nominal filter is flat over the gains, as its error is dominated by the
-detector. The reference, whose model is otherwise right, fails at the
-gains 0.3 and 0.5. Its error is mostly in the heading and the gyroscope
-bias, and is common to all seeds. The cause is the yaw rate: the filter
+detector, with an ANEES of 3.26--3.59. The reference, whose model is
+otherwise right, fails at the gains 0.3 and 0.5 (ANEES 3.16 and 4.25),
+mostly in the heading. The cause is the yaw rate: the filter
 takes the $z$ rate of the gyroscope as $\dot{\psi}$, which no longer holds
 under roll and pitch (Section~\ref{sec:assumption-planar-motion}). A
 replay that feeds the true $\dot{\psi}$ instead, as a diagnostic only,
@@ -963,39 +738,16 @@ in Figure~\ref{fig:evaluation-waves}.
 \label{sec:evaluation-moving-buoys}
 
 The buoys move within a watch circle of radius 0, 0.1, 0.2 and 0.4~m
-(Section~\ref{sec:simulation-environment-conditions}), and the map is
-scored against their mean position
-(Equation~\eqref{eq:buoy-mean-position}). The static filter is compared
+(Section~\ref{sec:simulation-environment-conditions}). A moving buoy has
+no single true position, and a static landmark can at best settle near its
+mean, so the map is scored against the mean position of each buoy over the
+run. The static filter is compared
 with one that adds the landmark process noise $q_m$
 (Section~\ref{sec:implementation-ekf-slam}). A single
 $q_m = 4.7 \cdot 10^{-5}$~m$^2$/s, derived from the motion model at 0.1~m,
 is used at every radius, as the filter does not know the watch circle.
-The results are in Table~\ref{tab:evaluation-moving-buoys}.
-
-\begin{table}[!htb]
-  \centering
-  \caption{Moving buoys, RTK fixed, without and with the landmark process
-    noise $q_m$. $d^2 > 5.99$: fraction of the landmarks above the 95\,\%
-    quantile of the landmark NEES.}
-  \label{tab:evaluation-moving-buoys}
-  \small
-  \begin{tabular}{llrrrrr}
-    \hline
-    $q_m$ & Radius (m) & pos. (cm) & map (cm) & spurious & $d^2 > 5.99$
-      & ANEES \\
-    \hline
-    0 & 0 & $1.14 \pm 0.07$ & $1.17 \pm 0.04$ & 0.9 & 12\,\% & 3.51 \\
-    0 & 0.1 & $1.27 \pm 0.06$ & $1.66 \pm 0.03$ & 4.1 & 30\,\% & 5.36 \\
-    0 & 0.2 & $1.99 \pm 0.08$ & $4.20 \pm 0.03$ & 21.3 & 82\,\% & 9.87 \\
-    0 & 0.4 & $3.00 \pm 0.09$ & $8.29 \pm 0.05$ & 63.0 & 100\,\% & 17.6 \\
-    on & 0 & $0.90 \pm 0.04$ & $3.41 \pm 0.09$ & 0.9 & 14\,\% & 1.98 \\
-    on & 0.1 & $0.90 \pm 0.04$ & $4.87 \pm 0.08$ & 1.4 & 38\,\% & 2.02 \\
-    on & 0.2 & $0.95 \pm 0.04$ & $6.95 \pm 0.10$ & 3.6 & 64\,\% & 2.18 \\
-    on & 0.4 & $1.18 \pm 0.04$ & $11.7 \pm 0.1$ & 27.3 & 78\,\% & 3.06 \\
-    \hline
-  \end{tabular}
-\end{table}
-
+The results are in Table~\ref{tab:evaluation-moving-buoys} in
+Appendix~\ref{chap:supplementary}.
 With static landmarks, the ANEES leaves the band already at 0.1~m, and the
 map error, the spurious landmarks and the landmark NEES grow quickly with
 the radius. The outages suffer most: the outage ANEES of the 30~s outage
@@ -1029,34 +781,9 @@ simulated LiDAR that is used in the tests
 (Section~\ref{sec:implementation-lidar-processing}). To check how much the
 results depend on this, the noise is fitted on each course and tested on
 the other, and the nominal noise is scaled by 0.5 and 2 in variance
-(Table~\ref{tab:evaluation-q-transfer}).
+(Table~\ref{tab:evaluation-q-transfer} in
+Appendix~\ref{chap:supplementary}).
 
-\begin{table}[!htb]
-  \centering
-  \caption{Detection noise fitted on one course and tested on the other,
-    RTK fixed. The first row is the nominal scenario.}
-  \label{tab:evaluation-q-transfer}
-  \small
-  \begin{tabular}{llrrrrr}
-    \hline
-    Tested on & Noise & pos. (cm) & head. (mrad) & map (cm) & spurious
-      & ANEES \\
-    \hline
-    \texttt{big} & \texttt{mixed} fit & $1.04 \pm 0.05$ & 0.242
-      & $1.28 \pm 0.06$ & 0.6 & 3.28 \\
-    \texttt{big} & \texttt{big} fit & $1.04 \pm 0.05$ & 0.244 & $1.24 \pm 0.06$
-      & 0.7 & 3.32 \\
-    \texttt{big} & $0.5 \times$ & $1.12 \pm 0.05$ & 0.274 & $1.38 \pm 0.07$
-      & 5.8 & 4.44 \\
-    \texttt{big} & $2 \times$ & $1.01 \pm 0.05$ & 0.217 & $1.27 \pm 0.06$ & 0.04
-      & 2.68 \\
-    \texttt{mixed} & \texttt{mixed} fit & $1.08 \pm 0.07$ & 0.233
-      & $1.07 \pm 0.05$ & 0.9 & 3.38 \\
-    \texttt{mixed} & \texttt{big} fit & $1.16 \pm 0.06$ & 0.286
-      & $2.29 \pm 0.02$ & 1.0 & 4.43 \\
-    \hline
-  \end{tabular}
-\end{table}
 
 On \texttt{big}, the fit from \texttt{mixed} is as good as the fit on
 \texttt{big} itself: the biases of the shared buoy classes agree within
@@ -1084,10 +811,8 @@ updates change by less than three per run, and the position, heading and
 map RMSE by less than 4\,\%. The duplicates stay because a new landmark is
 only started from a detection beyond $\gamma_\mathrm{new}$ of every
 landmark, so it was never a gated pair that a better pairing could fix.
-The search never reached its node limit in 550 runs; the mean number of
-nodes per searched scan is 13.6 in the nominal scenario and 185.6 at
-$k = 2$, and the largest scan visited 64\,546 nodes. Greedy pairing is
-therefore kept.
+The search never reached its node limit in 550 runs, so its cost is not
+a concern, but greedy pairing is kept, as JCBB gives no gain.
 
 The merging and the minimum spacing of
 Section~\ref{sec:implementation-data-association} remove the duplicates
@@ -1112,16 +837,11 @@ and are not repeated here.
 \label{sec:evaluation-discussion-implications}
 
 With RTK fixed, the GNSS carries the pose: the position error is about
-1~cm and the heading error 0.17--0.24~mrad on every route and LiDAR, and
-the position error stays about 1~cm under every detector error except a
-range bias (Sections~\ref{sec:evaluation-accuracy}, \ref{sec:evaluation-detector}
-and~\ref{sec:evaluation-lidars}). The dual-antenna heading keeps the
-heading error small, so the linearization errors that make EKF-SLAM
-inconsistent (Section~\ref{sec:literature-review-ekf-slam-limitations})
-stay small as well; with the model of the filter right, the filter passes
-the consistency test (Section~\ref{sec:evaluation-consistency}). The
-contribution of SLAM in this case is the map, whose error is of the order
-of the pose error.
+1~cm on every route and LiDAR and under every detector error except a
+range bias. The dual-antenna heading keeps the linearization errors of
+EKF-SLAM small, and with its model right, the filter passes the consistency
+test. The contribution of SLAM in this case is the map, whose error is of
+the order of the pose error.
 
 When the GNSS is lost, the buoys carry the position. In a 60~s outage the
 error stays below 0.8~m, where dead reckoning would drift by metres
@@ -1132,14 +852,10 @@ standalone, SLAM cannot remove the slow GNSS error, as the map is built in
 the same shifted frame; the map is then accurate relative to the boat,
 but shifted in the world.
 
-The main source of overconfidence is the LiDAR detector. Its cluster
-centres have errors that depend on the buoy and the viewing angle, so they
-repeat from scan to scan, which a white measurement noise cannot hold
-(Section~\ref{sec:evaluation-consistency}). The range-bias correction
-removes most of it, but the ANEES of the nominal scenario is still inside
-the band at only 29\,\% of the steps, and neither a larger noise
-(Section~\ref{sec:evaluation-q-transfer}) nor the landmark process noise
-(Section~\ref{sec:evaluation-moving-buoys}) closes the gap. With GNSS, this
+The main source of overconfidence is the correlated error of the LiDAR
+detector (Section~\ref{sec:evaluation-consistency}), which neither a larger
+noise (Section~\ref{sec:evaluation-q-transfer}) nor the landmark process
+noise (Section~\ref{sec:evaluation-moving-buoys}) removes. With GNSS, this
 error is hidden; in an outage it is the only source of position, and the
 outage ANEES reaches 115 (Section~\ref{sec:evaluation-gnss}). On the real
 boat, the covariance of the filter should therefore not be trusted during
@@ -1157,9 +873,6 @@ map error of 1.3--1.4~cm with few duplicates, so for localization and
 mapping alone they are sufficient.
 % FIXME: the purchase decision also needs price, weight and mounting, which
 %   are not part of this thesis; say so or point to the TDR.
-
-\subsection{Consistency in Outages}
-\label{sec:evaluation-discussion-outages}
 
 In an outage the GNSS heading is lost as well, so the heading becomes
 unobservable from the measurements, as in plain EKF-SLAM. Whether the
@@ -1197,10 +910,9 @@ Section~\ref{sec:simulation-environment-limitations}:
     of the boat is not measured, only the node count of JCBB
     (Section~\ref{sec:evaluation-metrics-association}).
 \end{itemize}
-A small colour classifier with fixed HSV thresholds was tried on camera
-frames: it misses a yellow buoy against blue water and merges touching
-buoys into one, so the real boat needs a learned detector
-(Section~\ref{sec:implementation-camera-demo}).
+A small HSV colour classifier tried on camera frames shows that the real
+boat needs a learned detector
+(Appendix~\ref{sec:supplementary-camera-demo}).
 
 The study results also left three causes open: the larger map RMSE of the
 LiDAR route (Section~\ref{sec:evaluation-accuracy}), the systematic map

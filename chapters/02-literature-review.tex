@@ -6,43 +6,30 @@
 \section{Probabilistic State Estimation}
 \label{sec:literature-review-probabilistic-state-estimation}
 
-Like all real-world sensors, the sensors used on the ASV are noisy and
-do not return perfect measurements.
-Approximations in the physical and motion models, environmental factors and
-imperfect actuation give rise to a great deal of further
-uncertainty~\citethrun{1}.
-For these reasons, there are scenarios where some quantities of
-interest cannot be measured directly, only inferred from other measurements,
-hence the need for a probabilistic representation of state~\citethrun{2}.
+The sensors of the ASV are noisy, and its models are only
+approximations~\citethrun{1}, so the state cannot be measured directly, only
+inferred, hence the need for a probabilistic representation of
+state~\citethrun{2}.
 
 A belief is a probability distribution over the state, given all the
 measurements and control inputs so far. Here the state is the position and
 heading of the boat~\citethrun{2}; in the following sections, it is extended
 with the landmark positions.
-As all of these measurements carry uncertainty, the state cannot be known
-exactly; it should be described with a distribution whose spread is the
-uncertainty.
+
 
 The Bayes filter is the general algorithm that computes this belief.
 It works recursively, using only the previous belief and the newest control
 input and measurements, so it does not need to recompute from the beginning.
 This recursive nature is made possible by the Markov assumption, which says that
 past and future data are independent if one knows the current state.
-What this means in this case is that if the current state is known, only the
-most recent belief matters in the prediction of the next state. All earlier
-control inputs and measurements have already been taken into account, so only
-the newest measurements and control inputs are needed, which greatly decreases
-computational costs~\citethrun{2}.
+All earlier inputs are already contained in the previous belief, which
+greatly decreases the computational cost~\citethrun{2}.
 
-There are two steps to the filter: first the prediction step, then the
-correction step. The prediction step propagates the previous belief through the
-motion model. This takes the previous belief, control inputs, and the motion
-model, and calculates the new predicted belief ($\belbar(\vect{x}_t)$).
-The uncertainty grows with this step, as the motion model is imperfect. Then the
-correction step weighs the predicted belief by the likelihood of the new
-measurement, then normalizes it. This step usually reduces the
-uncertainty~\citethrun{2}.
-
+The prediction step propagates the previous belief through the motion
+model into the predicted belief $\belbar(\vect{x}_t)$, which grows the
+uncertainty; the correction step then weighs it by the likelihood of the
+new measurement and normalizes it, which usually reduces the
+uncertainty~\citethrun{2}:
 \begin{align}
   \bel(\vect{x}_t) &= p(\vect{x}_t \mid \vect{z}_{1:t}, \vect{u}_{1:t})
     \label{eq:bayes-belief} \\
@@ -61,96 +48,22 @@ stays Gaussian at every step. A Gaussian belief can be fully described by the
 mean and covariance~\citethrun{3}.
 
 The Kalman filter~\citep{kalman1960new} is the Bayes filter for exactly this
-scenario. Like the Bayes filter, it works in two steps.
-The prediction step moves the mean and grows the covariance, while the
-correction step pulls the mean towards the measurement and shrinks the
-covariance. Prediction and measurement are generally not equally reliable, so
-there is a need for a weight. This weight is the Kalman gain ($\mat{K}_t$). The
-Kalman gain has to be calculated every step of the filter from the predicted
-covariance and measurement noise. The Kalman gain is the optimal weighting under
-the above-mentioned linear-Gaussian assumptions~\citethrun{3}.
+scenario. Its prediction step moves the mean and grows the covariance, while
+the correction step pulls the mean towards the measurement and shrinks the
+covariance. The two are weighted by the Kalman gain $\mat{K}_t$, computed at
+every step from the predicted covariance and the measurement noise, which is
+the optimal weighting under the linear-Gaussian
+assumptions~\citethrun{3}.
 
-Below are the equations defining the Kalman filter, with the notation defined in
-Table~\ref{tab:kf-notation}.
-The notation $\mat{R}$ and $\mat{Q}$ follows Thrun's convention, which is the
-reverse of the convention used in most of the literature: here $\mat{R}_t$ is
-the process noise and $\mat{Q}_t$ the measurement noise covariance.
-
-\begin{align}
-  \bar{\vect{\mu}}_t &= \mat{A}_t \vect{\mu}_{t-1} + \mat{B}_t \vect{u}_t
-    \label{eq:kf1} \\
-  \bar{\mat{\Sigma}}_t &=
-    \mat{A}_t \mat{\Sigma}_{t-1} \mat{A}_t^\top + \mat{R}_t \\
-  \mat{K}_t &= \bar{\mat{\Sigma}}_t \mat{C}_t^\top
-    \left( \mat{C}_t \bar{\mat{\Sigma}}_t \mat{C}_t^\top
-      + \mat{Q}_t \right)^{-1} \\
-  \vect{\mu}_t &= \bar{\vect{\mu}}_t
-    + \mat{K}_t \left( \vect{z}_t - \mat{C}_t \bar{\vect{\mu}}_t \right) \\
-  \mat{\Sigma}_t &= (\mat{I} - \mat{K}_t \mat{C}_t)\, \bar{\mat{\Sigma}}_t
-    \label{eq:kf5}
-\end{align}
-
-\begin{table}[htbp]
-  \centering
-  \caption{Kalman filter and extended Kalman filter notation.}
-  \label{tab:kf-notation}
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Symbol & Meaning & Dimension \\
-    \midrule
-    $\vect{x}_t$ & state at time step $t$ & $n_x \times 1$ \\
-    $\vect{u}_t$ & control input & $n_u \times 1$ \\
-    $\vect{z}_t$ & measurement & $n_z \times 1$ \\
-    \midrule
-    $\vect{\mu}_t$, $\mat{\Sigma}_t$ & mean and covariance of the belief
-      & $n_x \times 1$, $n_x \times n_x$ \\
-    $\bar{\vect{\mu}}_t$, $\bar{\mat{\Sigma}}_t$ & predicted mean and covariance
-      & $n_x \times 1$, $n_x \times n_x$ \\
-    \midrule
-    $\mat{A}_t$ & state transition matrix & $n_x \times n_x$ \\
-    $\mat{B}_t$ & control input matrix & $n_x \times n_u$ \\
-    $\mat{C}_t$ & measurement matrix & $n_z \times n_x$ \\
-    $\mat{R}_t$ & motion (process) noise covariance & $n_x \times n_x$ \\
-    $\mat{Q}_t$ & measurement noise covariance & $n_z \times n_z$ \\
-    $\mat{K}_t$ & Kalman gain & $n_x \times n_z$ \\
-    $\mat{I}$ & identity matrix & $n_x \times n_x$ \\
-    \midrule
-    $g(\vect{u}_t, \vect{x}_{t-1})$ & nonlinear motion model
-      & $\mathbb{R}^{n_u} \times \mathbb{R}^{n_x} \to \mathbb{R}^{n_x}$ \\
-    $h(\vect{x}_t)$ & nonlinear measurement model
-      & $\mathbb{R}^{n_x} \to \mathbb{R}^{n_z}$ \\
-    $\mat{G}_t$ & Jacobian of $g$ w.r.t.\ the state, at $\vect{\mu}_{t-1}$
-      & $n_x \times n_x$ \\
-    $\mat{H}_t$ & Jacobian of $h$ w.r.t.\ the state, at $\bar{\vect{\mu}}_t$
-      & $n_z \times n_x$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-As discussed above, the Kalman filter is only optimal for linear models with
-Gaussian noise.
-In the real world most of the models are nonlinear, such as the ASV's
-motion and measurement models. These contain $\sin/\cos$ of the heading, and
-buoys are measured with range and bearing (a square root and
-$\operatorname{atan2}$). None of these functions is linear.
-A Gaussian pushed through a nonlinear function is no longer Gaussian, so the
-Kalman filter cannot be applied directly. The extended Kalman filter (EKF) is
-based on linearizing these nonlinear models instead~\citethrun{3}.
-
-The EKF linearizes these nonlinear models by utilizing
-first-order Taylor expansions around the current estimate. The filter's
-$\mat{A}$ and $\mat{C}$ matrices become Jacobians: $\mat{G}_t$ is the motion
-model's Jacobian with respect to the state, evaluated at the previous mean, and
-$\mat{H}_t$ is the measurement model's Jacobian with respect to the state,
-evaluated at the predicted mean.
-The mean is still propagated through the nonlinear $g$ and $h$
-functions. Only the covariance and gain utilize the linearized $\mat{G}_t$ and
-$\mat{H}_t$ Jacobians~\citethrun{3}.
-
-The extended Kalman filter's equations are listed in
-Equations~\eqref{eq:ekf1}--\eqref{eq:ekf5}. The notation is given in
-Table~\ref{tab:kf-notation}, together with that of the Kalman filter.
-
+Most real models are nonlinear, such as the ASV's motion and measurement
+models: they contain $\sin/\cos$ of the heading, and buoys are measured with
+range and bearing (a square root and $\operatorname{atan2}$). A Gaussian
+pushed through a nonlinear function is no longer Gaussian, so the Kalman
+filter cannot be applied directly. The extended Kalman filter (EKF)
+linearizes the models with first-order Taylor expansions around the current
+estimate~\citethrun{3}. The mean is still propagated through the nonlinear
+motion model $g$ and measurement model $h$, and only the covariance and the
+gain use their Jacobians:
 \begin{align}
   \label{eq:ekf1}
   \bar{\vect{\mu}}_t &= g(\vect{u}_t, \vect{\mu}_{t-1}) \\
@@ -164,6 +77,13 @@ Table~\ref{tab:kf-notation}, together with that of the Kalman filter.
   \mat{\Sigma}_t &= (\mat{I} - \mat{K}_t \mat{H}_t)\, \bar{\mat{\Sigma}}_t
     \label{eq:ekf5}
 \end{align}
+Here $\vect{\mu}_t$ and $\mat{\Sigma}_t$ are the mean and covariance of the
+belief, the bar marks the predicted values, $\vect{u}_t$ is the control
+input and $\vect{z}_t$ the measurement. $\mat{G}_t$ is the Jacobian of $g$
+with respect to the state at the previous mean, and $\mat{H}_t$ that of $h$
+at the predicted mean. The notation follows Thrun~\citethrun{3}, which
+reverses the convention of most of the literature: $\mat{R}_t$ is the
+process noise and $\mat{Q}_t$ the measurement noise covariance.
 
 Like every approximation, linearization comes with a cost. The extended
 Kalman filter is no longer optimal. Furthermore, when models are strongly
@@ -186,22 +106,9 @@ dual-antenna GNSS module greatly decreases the heading uncertainty, in turn
 greatly decreasing the adverse effect of linearization mentioned in the previous
 paragraph~\citep{gade2016seven, bailey2006consistency}.
 
-Other nonlinear filters that were considered for this application are the
-unscented Kalman filter (UKF) and the particle filter. The UKF passes a small
-set of deterministically chosen sample points (sigma points) through the
-nonlinear $g$ and $h$ functions, then recovers the mean and covariance from
-them. It does not use the Jacobian. In cases of strong nonlinearity it is
-typically more accurate than the extended Kalman filter, at a computational cost
-of the same order~\citep{julier2004unscented}. The particle filter represents
-the belief with many weighted samples instead of a Gaussian, so handling of
-non-Gaussian and multimodal beliefs is
-possible~\citethrun{4}. The number of
-particles needed grows quickly with the state dimension, which makes it a
-computationally expensive solution for large states, such as
-maps~\citep{montemerlo2002fastslam}. These filters are discussed
-further in Section~\ref{sec:literature-review-alternative-approaches}, with
-method selection discussed in
-Section~\ref{sec:literature-review-method-selection}.
+Other nonlinear filters, the unscented Kalman filter (UKF) and the particle
+filter, are discussed in
+Section~\ref{sec:literature-review-alternative-approaches}.
 
 So far the state only contained the vessel's position and heading. In the
 following section the state is extended with the landmark positions.
@@ -241,26 +148,15 @@ the whole path of the ASV and the map, from $t=1$ to $t$.
 \end{equation}
 
 Both use the measurements ($\vect{z}_{1:t}$) and control inputs
-($\vect{u}_{1:t}$) from $t=1$ to $t$. A RoboBoat course has only a limited
-number of landmarks, so the joint state is kept small. A filter that keeps
-only the current pose has a cost per step that does not grow over time.
-For this and other reasons
-(Section~\ref{sec:literature-review-method-selection}) this thesis will mainly
-focus on online SLAM.
+($\vect{u}_{1:t}$) from $t=1$ to $t$.
 
-As discussed in previous paragraphs, the uncertainties in pose and landmark
-position are closely linked to each other. If the pose of the ASV is not
-precise, all following landmark measurements will share this pose error.
-Landmarks measured from the same pose will share uncertainty. This attribute of
-the system is used to make the pose more precise after every reobservation of a
-known landmark. Landmark positions become more accurate as well after
-reobservation. If this property is not handled, for example by running every
-landmark through its own filter, the covariance of the belief shrinks faster
-than the real uncertainty, hence the filter becomes optimistic.
-The solution for this is one joint state vector where pose and landmark
-positions are handled together, with a single joint covariance matrix. This
-matrix captures how the errors of landmarks and pose
-correlate~\citep{smith1990estimating}.
+Landmarks measured from the same pose share its error, so every
+reobservation of a known landmark makes both the pose and the landmarks
+more precise. If this correlation is ignored, for example by running every
+landmark through its own filter, the covariance shrinks faster than the
+real uncertainty. The solution is one joint state of the pose and the
+landmarks, with a single joint covariance matrix that captures how their
+errors correlate~\citep{smith1990estimating}.
 
 % MOVING-BUOYS: these convergence results assume static landmarks; if the
 %   study shows a clear effect, a forward reference could go here.
@@ -293,9 +189,7 @@ Occupancy grids divide the space into many small cells. Each cell stores
 the probability that it is occupied~\citethrun{9}.
 Dense point cloud maps are a collection of the LiDAR's points in 3D space. These
 kinds of maps can represent detailed surface geometries and shapes, but are
-computationally expensive. For the use case of an ASV, feature-based
-(landmark-based) mapping is ideal
-(Section~\ref{sec:literature-review-method-selection}).
+computationally expensive.
 
 \section{EKF-SLAM and Its Limitations}
 \label{sec:literature-review-ekf-slam-limitations}
@@ -317,12 +211,9 @@ update is $O(N^2)$. Solutions exist for landmark-rich maps, but they are not
 needed here, as a RoboBoat course has only tens of buoys.
 
 A filter is consistent if its covariance matches the real error of the
-estimate, i.e.\ the filter is neither overconfident nor too
-pessimistic~\citep{barshalom2001estimation}. Consistency matters as much as
-accuracy, because the rest of the system relies on the covariance: data
-association and the decision of how close the boat can pass a buoy both use
-it. How consistency is measured in this thesis is described in
-Section~\ref{sec:evaluation-nees}.
+estimate~\citep{barshalom2001estimation}. This matters as much as accuracy,
+because the data association and the decision of how close the boat can
+pass a buoy both rely on the covariance.
 
 EKF-SLAM is not consistent in general. Even in simple simulated scenarios the
 filter becomes overconfident after some
@@ -334,11 +225,10 @@ different at every step. As a result, the linearized filter gains information
 about the global heading of the map that it cannot have from relative
 measurements alone, so the covariance shrinks faster than the real
 error~\citep{huang2010observability}. The effect grows with
-the heading uncertainty and with time, and once the filter is overconfident it
-does not recover on its own. Several fixes have been proposed, such as
-evaluating the Jacobians so that the unobservable directions stay
-unobservable~\citep{huang2010observability}, but all of them make the
-filter more complex. An absolute heading measurement, such as the dual-antenna
+the heading uncertainty and with time. Fixes such as evaluating the
+Jacobians so that the unobservable directions stay
+unobservable~\citep{huang2010observability} make the filter more complex;
+an absolute heading measurement, such as the dual-antenna
 GNSS, makes the heading observable, which removes the root of this problem
 instead of correcting for it.
 
@@ -359,130 +249,74 @@ cannot be undone: through the covariance, the false update moves the pose and
 every correlated landmark, and the filter treats the result as new
 information. A few wrong associations can be enough for the filter to
 diverge~\citep{neira2001data, bailey2006simultaneous}. The joint compatibility
-test (JCBB) addresses this by checking the associations of all measurements of
-one scan together, rather than one by one, which rejects many of the
-associations that nearest neighbour would accept, at a higher computational
-cost~\citep{neira2001data}. Other methods keep several association
-hypotheses until the measurements decide between
-them~\citep{bailey2006simultaneous}. False detections
-are a related problem: if a false alarm starts a new landmark, it stays in the
-map. The association used in this thesis is described in
-Section~\ref{sec:system-design-data-association}.
+test (JCBB) checks the associations of all measurements of one scan
+together, which rejects many of the associations that nearest neighbour
+would accept, at a higher computational cost~\citep{neira2001data}.
 
-Finally, the EKF represents the belief with a single Gaussian. A Gaussian has
-one peak, so the filter can only hold one hypothesis of the pose and the map at
-a time~\citethrun{3}. When the situation is ambiguous, for example when it is
-unclear which of two close buoys was measured, the filter cannot keep both
-options open; it has to decide, and if the decision is wrong, it cannot go
-back. The uncertainty of a landmark measured with range and bearing is also
-not Gaussian: a small range error and a larger bearing error give a curved,
-banana-shaped distribution, which the Gaussian only
-approximates~\citethrun{10}. Particle filters do not have this limitation, as
-discussed in Section~\ref{sec:literature-review-alternative-approaches}.
+Finally, the EKF represents the belief with a single Gaussian, so it can
+only hold one hypothesis at a time: when it is unclear which of two close
+buoys was measured, it has to decide, and cannot go back~\citethrun{3}. The
+banana-shaped uncertainty of a range-bearing measurement is also only
+approximated by a Gaussian~\citethrun{10}.
 
 \section{Alternative Approaches}
 \label{sec:literature-review-alternative-approaches}
 
 EKF-SLAM is only one way of solving the SLAM problem. The alternatives differ
 in how they represent the belief, and in whether they estimate only the
-current pose (online SLAM) or the whole path (full SLAM). This section
-discusses the three main families: particle filter based SLAM, information
-filter based SLAM and graph-based SLAM. Before these, the unscented Kalman
-filter is briefly revisited, as it is the most direct replacement for the EKF.
+current pose or the whole path.
 
 \subsection{Unscented Kalman Filter SLAM}
 
-The UKF (Section~\ref{sec:literature-review-probabilistic-state-estimation})
-can be used in place of the EKF in the same joint-state formulation. The state
-vector and the full covariance matrix stay the same, only the linearization is
-replaced by sigma points~\citep{julier2004unscented}. The number of sigma
-points is $2n_x+1$, where $n_x$ is the size of the state, so in SLAM the
-number of sigma points grows with the number of landmarks. As every sigma point
-has to be passed through the motion and measurement models, the UKF is in
-practice slower than the EKF, while its accuracy gain is small when the
-nonlinearity is mild~\citep{julier2004unscented, huang2010observability}.
+The UKF passes a small set of deterministically chosen sample points (sigma
+points) through the nonlinear models and recovers the mean and covariance
+from them, without Jacobians; for strongly nonlinear models it is typically
+more accurate than the EKF~\citep{julier2004unscented}. It can replace the
+EKF in the same joint-state formulation, but the number of sigma points,
+$2n_x+1$, grows with the number of landmarks, so in SLAM it is slower than
+the EKF, while its gain is small when the nonlinearity is
+mild~\citep{julier2004unscented, huang2010observability}.
 % TODO: check that huang2010observability supports "the UKF gain is small
 %   when the nonlinearity is mild" (reading list A3); drop the key if not.
-As discussed in
-Section~\ref{sec:literature-review-probabilistic-state-estimation}, with the
-heading measured by dual-antenna GNSS the nonlinearity in this application is
-mild, so the UKF offers little over the EKF.
 
 \subsection{Particle Filter SLAM: FastSLAM}
 
-A plain particle filter cannot be used for SLAM, because the state including
-all landmarks is too large to be covered with
-particles~\citethrun{13}. FastSLAM~\citep{montemerlo2002fastslam}
-solves this with Rao-Blackwellization. The key observation is that if the
-vehicle's path is known exactly, the landmark positions become independent of
-each other. Each particle therefore holds one hypothesis of the vehicle's
-path, and every landmark is estimated with its own small $2 \times 2$ EKF
-inside that particle~\citethrun{13}. This removes the large joint covariance
-matrix: the cost of one update is $O(M \log N)$ instead of $O(N^2)$, where $M$
-is the number of particles and $N$ is the number of landmarks. A further
-advantage is that data association is decided per particle, so a wrong
-association only affects the particles that made it, and those are likely to
-be removed at resampling~\citep{montemerlo2002fastslam}. FastSLAM~2.0 also
-uses the newest measurement when sampling the new poses, which reduces the
-number of particles needed~\citethrun{13}.
-
-The weakness of FastSLAM is particle depletion. Resampling removes the
-unlikely particles, so after some time all particles share the same history,
-and the filter loses the information about the uncertainty of the earlier
-path. As a result, FastSLAM becomes overconfident in long runs, similarly to
-the EKF~\citep{bailey2006simultaneous}.
+A particle filter represents the belief with many weighted samples, so it
+can also hold non-Gaussian and multimodal beliefs~\citethrun{4}, but the
+state of a whole map is too large to be covered with
+particles~\citethrun{13}. FastSLAM~\citep{montemerlo2002fastslam} solves
+this by noting that if the path is known, the landmarks are independent:
+each particle holds one path hypothesis, and every landmark has its own
+small EKF inside it. This removes the joint covariance, and a wrong
+association only affects the particles that made it. Its weakness is
+particle depletion: after resampling, all particles share the same history,
+so FastSLAM also becomes overconfident in long
+runs~\citep{bailey2006simultaneous}.
 
 \subsection{Information Filter SLAM}
 
-The information filter is the Kalman filter written in a different form.
-Instead of the mean $\vect{\mu}$ and covariance $\mat{\Sigma}$, it stores the
-information matrix $\mat{\Omega} = \mat{\Sigma}^{-1}$ and the information
-vector $\vect{y} = \mat{\Sigma}^{-1} \vect{\mu}$~\citethrun{3}. In this
-form the correction step is additive and cheap, while the prediction step
-and recovering the mean require a matrix inversion or the solution of a linear
-system.
-
-The attractive property for SLAM is that the information matrix is nearly
-sparse: most of its off-diagonal entries are close to zero, even though the
-covariance matrix is dense~\citethrun{12}. The
-sparse extended information filter (SEIF) forces these small entries to zero,
-which makes the updates take nearly constant time~\citethrun{12}.
-However, this sparsification is an approximation that makes the filter
-overconfident. Exactly sparse variants avoid the approximation by keeping the
-past poses in the state, which makes the information matrix exactly
-sparse~\citep{bailey2006simultaneous}.
+The information filter stores the inverse of the covariance, the
+information matrix, which is nearly sparse in SLAM~\citethrun{12}. The
+sparse extended information filter (SEIF) forces its small entries to zero,
+which makes the updates take nearly constant time, but this approximation
+makes the filter overconfident~\citethrun{12}.
 
 \subsection{Graph-Based SLAM}
 
 Graph-based SLAM solves the full SLAM problem
-(Equation~\eqref{eq:full-slam}). Every pose and landmark is a node of a graph,
-and every measurement or control input is an edge, which is a soft constraint
-between the nodes it connects~\citep{grisetti2010tutorial}. The solution is
-the configuration of the nodes that best satisfies all constraints, i.e.\ the
-one that minimizes the sum of the squared, covariance-weighted errors of the
-constraints. This is a nonlinear least-squares problem, which is solved
-iteratively, usually with the Gauss--Newton or Levenberg--Marquardt
-method~\citep{grisetti2010tutorial}~\citethrun{11}. In the more general
-factor graph formulation, measurements that involve only one node, such as a
-GNSS position fix, are added as unary factors~\citep{cadena2016past}.
-
-Unlike the filters above, graph-based SLAM relinearizes the models at every
-iteration around the current best estimate, not only once at the time of the
-measurement. This removes most of the linearization error that causes the
-inconsistency of the EKF~\citep{cadena2016past}. The
-underlying matrix is sparse, so the problem can be solved efficiently, and
-incremental solvers make it usable online~\citep{cadena2016past}. Today
-graph-based SLAM is considered the standard approach~\citep{cadena2016past},
-and for GNSS/INS integration it was found to be more accurate than the
-EKF~\citep{wen2021factor}.
-
-The cost of graph-based SLAM is complexity. The graph keeps growing with
-time, so old nodes have to be marginalized or the graph pruned to keep the
-computation bounded. A solver library, a front end that builds the graph and
-a robust handling of wrong data associations are also
-needed~\citep{cadena2016past, grisetti2010tutorial}. Which of these
-approaches suits the RoboBoat use case is discussed in
-Section~\ref{sec:literature-review-method-selection}.
+(Equation~\eqref{eq:full-slam}). Every pose and landmark is a node of a
+graph, and every measurement or control input is an edge, a soft constraint
+between the nodes it connects; the solution minimizes the sum of the
+squared, covariance-weighted errors of the constraints with an iterative
+nonlinear least-squares solver~\citep{grisetti2010tutorial}~\citethrun{11}.
+GNSS fixes are added as unary factors~\citep{cadena2016past}. As it
+relinearizes at every iteration, it avoids most of the linearization error
+of the EKF; it is considered the standard approach
+today~\citep{cadena2016past}, and for GNSS/INS integration it was found
+more accurate than the EKF~\citep{wen2021factor}. Its cost is complexity:
+the graph keeps growing, so old nodes have to be marginalized, and a solver
+library, a front end that builds the graph and a robust handling of wrong
+associations are needed~\citep{cadena2016past, grisetti2010tutorial}.
 
 \section{GNSS-Aided Navigation}
 \label{sec:literature-review-gnss-aided-navigation}
@@ -527,29 +361,22 @@ ranges. Loose coupling is simpler and works with off-the-shelf receivers;
 tight coupling still helps when fewer than four satellites are
 visible~\citep{groves2013principles}.
 
-GNSS aiding is useful here, because the error of landmark detection is closely
-correlated with the error in the pose of the ASV: the buoys are measured
-relative to the vehicle, so every pose error is copied into the map. As
-shown in Section~\ref{sec:literature-review-slam-problem}, the pose
-uncertainty at the time of the first observation is the lower bound of the
-uncertainty of the map. Keeping the pose error to a minimum is therefore
-essential in the mapping problem. Once the map is built, localization is
-further helped by SLAM: when the GNSS degrades, for example during a loss of
-the RTK fix near shore structures, reobserving the mapped buoys keeps the pose
-error bounded~\citep{han2015precision}.
+GNSS aiding is useful for SLAM, because the buoys are measured relative to the
+vehicle, so every pose error is copied into the map
+(Section~\ref{sec:literature-review-slam-problem}). Once the map is built,
+localization is further helped by SLAM: when the GNSS degrades, for example
+during a loss of the RTK fix near shore structures, reobserving the mapped buoys
+keeps the pose error bounded~\citep{han2015precision}.
 % TODO: check that han2015precision supports this claim (reading list A5:
 %   is the bounded error measured or only claimed?); reword if not.
 
 \section{Perception for Surface Vehicles}
 \label{sec:literature-review-perception}
 
-Perception on water adds different challenges, most of which are not evident
-on land~\citep{liu2016unmanned}. Water can give LiDAR returns where there
-is no object, and can scatter beams that should hit one. A calm water surface
-acts like a mirror, so most beams are reflected away and give no return, while
-waves, foam and the wake of the boat can give returns from the
-surface. Water spray droplets can give
-returns in the air, or scatter beams headed for a buoy. The buoys themselves
+Perception on water adds challenges that are not evident on
+land~\citep{liu2016unmanned}. A calm water surface reflects most LiDAR
+beams away, while waves, foam, the wake and spray can give returns where
+there is no object. The buoys themselves
 are small, so at longer ranges only a few points hit
 them~\citep{thompson2019efficient}. Cameras can be blinded
 by the sun's reflection on the water, and reflections of objects on the
@@ -578,10 +405,7 @@ distance.
 
 The two sensors therefore complement each other, and they are often fused:
 the LiDAR gives the position, and the camera gives the
-class~\citep{clunie2021development}. This thesis follows the same split. The
-landmark measurements are the range and bearing from the LiDAR clusters, while
-the buoy colours, which would come from the camera, are given by the simulated
-detector (Section~\ref{sec:simulation-environment-detector}).
+class~\citep{clunie2021development}.
 
 
 \section{State of Practice in RoboBoat}
@@ -594,13 +418,8 @@ competition's archive were reviewed, from 2011 to
 that state the given property, as many reports leave out details such as the
 hull type or the localization method.
 
-Most teams use the same style of craft: a catamaran with two hulls for
-stability, with a deck connecting the two hulls. Between 2024 and 2026, 57 of
-the 75 reports that name the hull type describe a catamaran. The deck also
-gives a platform for the electrical box and battery. Most of these boats are
-steered by the thrust difference of fixed thrusters (40 of 76); a growing
-number uses four thrusters in an X layout, which can also move the boat
-sideways (21 of 76), and only a few use azimuth
+Most teams use a catamaran (57 of the 75 reports from 2024 to 2026 that
+name the hull type), mostly steered by the thrust difference of fixed
 thrusters~\citeptdr{mitarcturus2026tdr, cornell2026tdr}. Nearly all recent boats
 carry a LiDAR (57 of 63), and several teams mount it on a mast for better
 range and more field of view for the sensor~\citeptdr{mitarcturus2026tdr}.
@@ -630,14 +449,9 @@ reduce complexity~\citeptdr{mtc2026tdr}. The buoys are usually handled at task
 level: they are detected, placed into the world with the current GNSS pose,
 and kept in an object list or a costmap.
 
-There are a few outliers. Some teams navigate without GNSS at all: one
-tracked its position with the stereo camera's visual odometry
-alone~\citeptdr{cornell2023tdr}, one used only cameras and sonar sensors
-relative to the course~\citeptdr{sdmines2022tdr}, and one relies on 2D LiDAR
-SLAM~\citeptdr{calibratorz2026tdr}. Unusual hulls also appear, such as a surface
-effect ship driven by air propellers~\citeptdr{virginiatech2012paper}, a
-monohull with outriggers~\citeptdr{umich2016paper} and a round, coracle-inspired
-hull~\citeptdr{hagerty2024tdr}.
+A few teams navigate without GNSS at all, for example with visual
+odometry~\citeptdr{cornell2023tdr} or 2D LiDAR
+SLAM~\citeptdr{calibratorz2026tdr}.
 
 None of the reviewed reports evaluates the accuracy or the consistency of its
 pose and buoy estimates against ground truth. At most, a pass or fail
@@ -672,13 +486,12 @@ EKF-SLAM is relatively simple compared to the other alternatives
 (Section~\ref{sec:literature-review-alternative-approaches}). It needs only
 the motion and measurement models and their Jacobians, and it gives the full
 covariance of the pose and the map directly. Furthermore, most of its
-limitations do not apply to the RoboBoat course. The main one, the quadratic
-growth of the cost with the number of landmarks, only matters for maps with
-thousands of landmarks, while a course has only tens of buoys (at most 50 in
-the courses of Chapter~\ref{chap:simulation-environment}). Methods that were
-designed to avoid this cost, such as FastSLAM and the sparse information
-filters, therefore bring their own drawbacks, particle depletion and an
-overconfident approximation, without a gain in this case. The linearization
+limitations do not apply to the RoboBoat course. The quadratic cost
+(Section~\ref{sec:literature-review-ekf-slam-limitations}) does not matter
+for a course of tens of buoys, so methods designed to avoid it, such as
+FastSLAM and the sparse information filters, would bring their own
+drawbacks, particle depletion and an overconfident approximation, without a
+gain in this case. The linearization
 error of the EKF is kept small by the dual-antenna heading, which keeps the
 heading uncertainty low, so the UKF would add computation for little gain.
 Graph-based SLAM is the most accurate of the alternatives, but it needs a
@@ -689,12 +502,9 @@ Adding GNSS is an obvious choice. The rules do not forbid GNSS on the
 boat~\citepdoc{robonation2025roboboat}, and it is used by most of the other
 teams (Section~\ref{sec:literature-review-roboboat}). With RTK, it gives an
 accurate position throughout the tasks, and the dual-antenna receiver an
-absolute heading. As shown in
-Section~\ref{sec:literature-review-slam-problem}, the pose uncertainty at the
-first observation is the lower bound of the uncertainty of the map, so a
-precise GNSS pose directly gives a more precise map. As the course is on an
-open lake with few buildings close to it and an open view of the sky, GNSS
-outages are expected to be few and brief. Their effect, together with the
-float and standalone modes, is still tested in the experiments of this
+absolute heading, and a precise pose directly gives a more precise map
+(Section~\ref{sec:literature-review-slam-problem}). On the open lake of the
+course, GNSS outages are expected to be few and brief; their effect, together
+with the float and standalone modes, is still tested in the experiments of this
 thesis.
 

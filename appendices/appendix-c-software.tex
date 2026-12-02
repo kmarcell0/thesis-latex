@@ -13,7 +13,53 @@ All the software of this work is in one Git repository.
 Its top level holds the files of the Docker container and the ROS~2
 workspace, which is mounted into the container at \texttt{/ws}
 (Table~\ref{tab:software-repository}). The packages of the workspace are
-described in Table~\ref{tab:simulation-environment-packages}.
+listed in Table~\ref{tab:simulation-environment-packages}, and the
+configuration files in Table~\ref{tab:implementation-config}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{ROS~2 packages of the simulation and the estimator.}
+  \label{tab:simulation-environment-packages}
+  \begin{tabular}{lp{10cm}}
+    \hline
+    Package & Contents \\
+    \hline
+    \texttt{asv\_core}       & ROS-free mathematics: angle and geodesy helpers, sensor error models, simulated detector, EKF-SLAM \\
+    \texttt{asv\_msgs}       & message types: buoy detections, landmarks, GNSS heading and status \\
+    \texttt{asv\_sim}        & Gazebo models and worlds, bridge configuration, launch files, live nodes \\
+    \texttt{asv\_sensor\_sim} & conversion between ROS~2 messages and the error models and detector of \texttt{asv\_core} \\
+    \texttt{asv\_perception} & LiDAR detector: levelling, clustering and the colour stand-in \\
+    \texttt{asv\_slam}       & filter configuration and the replay tool \\
+    \texttt{asv\_eval}       & evaluation of the replayed runs: localization and map error, NEES, NIS \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Configuration files. Each experiment selects one file of each
+    kind by its name.}
+  \label{tab:implementation-config}
+  \small
+  \begin{tabular}{ll}
+    \hline
+    Settings & File \\
+    \hline
+    boat, sensor mounts, datasheet noise
+      & \texttt{asv\_sim/config/asv.yaml} \\
+    true buoy maps
+      & \texttt{asv\_sim/config/buoys\_gt\_<course>.yaml} \\
+    noise profiles
+      & \texttt{asv\_sim/config/noise\_profiles/<name>.yaml} \\
+    detector settings
+      & \texttt{asv\_sim/config/detector/<name>.yaml} \\
+    filter settings
+      & \texttt{asv\_slam/config/<name>.yaml} \\
+    sweeps
+      & \texttt{asv\_eval/config/sweeps/<name>.yaml} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 \begin{table}[ht]
   \centering
@@ -61,12 +107,153 @@ each one command inside the container:
   \item run the sweep of the study with
     \texttt{ros2 run asv\_eval sweep <sweep file>}, which replays the
     recording for every setting and seed
-    (Section~\ref{sec:implementation-evaluation-tools});
+    (Section~\ref{sec:software-evaluation-tools});
   \item write the figures and tables with
     \texttt{ros2 run asv\_eval thesis\_outputs}.
 \end{enumerate}
 The run folders record the settings, the seed and the input files of each
 run, so every number can be traced back to how it was made.
+
+\section{Topics and Messages}
+\label{sec:software-messages}
+
+The three groups of topics of
+Section~\ref{sec:implementation-software-architecture} are listed in
+Table~\ref{tab:implementation-topics}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{The three groups of topics and the nodes allowed to read them.}
+  \label{tab:implementation-topics}
+  \small
+  \begin{tabular}{lp{5.4cm}p{4.0cm}}
+    \hline
+    Group & Example topics & Read by \\
+    \hline
+    clean data   & \texttt{/asv/imu/data}, \texttt{/asv/gnss/fix},
+                   \texttt{/asv/lidar/points}
+                 & corruptor, simulated detector \\
+    with errors  & \texttt{/asv/sensors/imu/data},
+                   \texttt{/asv/sensors/gnss/heading},
+                   \texttt{/asv/perception/buoys}
+                 & filter, LiDAR detector \\
+    ground truth & \texttt{/asv/ground\_truth/odom},
+                   \texttt{/asv/ground\_truth/buoys}
+                 & guidance, evaluation, colour stand-in \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The standard ROS~2 messages cover the IMU, the GNSS fix and the point
+cloud, so the package \texttt{asv\_msgs} defines only four message types
+that ROS~2 does not have. A buoy detection holds the range and the bearing
+of one buoy in the level frame
+(Section~\ref{sec:system-design-coordinate-frames}), its colour, and
+whether it is a buoy or another object, such as a vessel. Two fields are
+left out on purpose. The detection carries no standard deviation, because
+the measurement noise of the filter is a setting of the filter
+(Section~\ref{sec:system-design-noise-models}), not something the detector
+reports. It also carries no identity of the buoy: the filter has to find
+out which buoy it sees by itself (Section~\ref{sec:assumption-detection}),
+and the true identity is only written to the run folder for the
+evaluation. A landmark message holds the position of one buoy of the map
+with its covariance; the same message is used for the estimated map and
+the true map. The GNSS heading message holds the azimuth of the bow
+measured by the two antennas and its standard deviation, and the GNSS
+status message holds the true fix mode of the receiver. The status is
+ground truth, so it is only used by the evaluation, and the filter never
+learns the fix mode from it.
+
+\section{Recordings and Run Folders}
+\label{sec:software-recording}
+
+The topics are recorded in three nested recording profiles
+(Table~\ref{tab:simulation-environment-recording}): \texttt{nav} for the
+simulated detector, \texttt{nav\_lidar} for the LiDAR detector and
+\texttt{perception} for camera-based perception
+(Section~\ref{sec:simulation-environment-ground-truth}).
+
+\begin{table}[!htb]
+  \centering
+  \caption{Recording profiles. The data rate was measured per minute of
+    simulation time.}
+  \label{tab:simulation-environment-recording}
+  \small
+  \begin{tabular}{lp{0.5\textwidth}r}
+    \hline
+    Profile & Topics & Data rate \\
+    \hline
+    \texttt{nav}        & clean IMU and GNSS, ground truth, true map,
+                          thrusters, guidance & 8.2~MB/min \\
+    \texttt{nav\_lidar} & \texttt{nav} + clean LiDAR point cloud & 393~MB/min \\
+    \texttt{perception} & \texttt{nav\_lidar} + left camera image & 2.9~GB/min \\
+    \hline
+  \end{tabular}
+\end{table}
+
+After each recording, a script checks that no messages were lost: for every
+sensor topic, the number of recorded messages has to match the nominal rate
+times the duration of the recording within 1\,\%. The camera is not checked,
+because its frames land on the 4~ms physics steps, so it runs at 15.15~Hz
+instead of the nominal 15~Hz.
+
+Each replay writes one run folder. It holds a manifest (code version,
+recording, command line, seeds, and the counts of processed, late and
+dropped measurements), the settings as used, the estimated trajectory with
+its covariance and the interpolated ground truth, the final map, and every
+innovation and detection. The evaluation reads only the run folder and the
+true map.
+
+\section{Evaluation Tools}
+\label{sec:software-evaluation-tools}
+
+The evaluation package \texttt{asv\_eval}
+(Section~\ref{sec:implementation-evaluation-tools}) consists of the
+following tools.
+The tool \texttt{evaluate\_run} scores one run folder and writes the
+results to a file \texttt{metrics.json} next to it. It interpolates the
+ground truth to the timestamp of every estimate, as described in
+Section~\ref{sec:simulation-environment-ground-truth}, and computes the
+localization error, the map error with its one-to-one matching, the NEES
+of the pose and of the landmarks, and the NIS of each sensor. The NIS is
+taken from the innovation records of the filter
+(Section~\ref{sec:implementation-ekf-slam}), and it is checked against
+the NIS computed again from the recorded innovation and its covariance.
+The wrong associations are counted from the outcomes of the detections
+(Section~\ref{sec:implementation-data-association}). In runs with a GNSS
+outage, the errors and the NEES are also computed over the outage alone.
+
+A few tools combine several runs. The tool \texttt{anees} averages the
+NEES of the seeds of one setting at every time step, with
+Equations~\eqref{eq:anees} and~\eqref{eq:anees-band}; it refuses runs
+whose timestamps do not agree. The tool \texttt{calibrate\_kappa} finds
+the inflation $\kappa_G$ of the white GNSS model
+(Section~\ref{sec:system-design-noise-models}) for one GNSS mode by
+bisection on $\ln \kappa_G$, until the ANEES of the calibration runs is 3.
+The tool \texttt{detector\_stats} compares every LiDAR detection with the
+true buoys, and gives the range bias and the noise of each buoy class used
+by the filter (Section~\ref{sec:implementation-lidar-processing}). The
+tool \texttt{compare\_fake\_lidar} compares the results of the simulated
+and the LiDAR detector, with an interval computed by a seeded bootstrap
+over the seeds (Section~\ref{sec:evaluation-consistency}).
+
+The experiments of Chapter~\ref{chap:evaluation} are run by a sweep
+runner. A sweep file names the recording, the course, the seeds and a
+nominal setting, and lists the other settings. Each setting changes the
+nominal files, either by replacing a file or by changing single keys of
+it, and a key that does not exist stops the sweep before any run. Most
+sweeps change one factor at a time. The runner starts one
+\texttt{slam\_replay} process per run, runs them in parallel on all cores,
+and evaluates each run as soon as it is done. It can be stopped and
+started again: a run is only replayed if it failed, or if its key has
+changed, which is made of the recording, the course, the seed, the input
+files and their SHA-256 hashes. The results are collected in two tables,
+\texttt{runs.csv} with one row per run, and \texttt{settings.csv} with the
+mean and standard deviation of every metric over the seeds and the ANEES
+of each setting. A last tool, \texttt{thesis\_outputs}, makes every
+figure of Chapter~\ref{chap:evaluation} and the parameter tables of
+Appendix~\ref{chap:parameters} from these tables and the configuration
+files with one command.
 
 \section{Software Versions}
 \label{sec:software-versions}
