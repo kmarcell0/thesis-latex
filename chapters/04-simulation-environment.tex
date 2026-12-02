@@ -184,21 +184,17 @@ by the estimator always match the simulated boat
 
 \subsection{Sensors}
 
-The sensors of the ASV are listed in Table~\ref{tab:simulation-environment-sensors}.
-Their positions on the boat are given in Section~\ref{sec:assumption-extrinsics}.
-% FIXME: that section gives only the GNSS baseline and offset, not the sensor
-%   positions; add a table of the mounting positions (asv.yaml) here or there.
-The two GNSS antennas are on diagonally opposite hull tips, which gives the
-longest possible baseline on the boat, 1.66~m, for the heading measurement.
-% FIXME: the antennas are 4 cm in from the hull ends (x = +-0.76 m); tip to
-%   tip would be 1.73 m. Say "near the tips" and "nearly the longest".
-The boat model also carries a stereo camera,
-% FIXME: asv.yaml also has a wide-angle front camera (cam_wide_front,
-%   Arducam AR0234), and Chapter 1 says "two cameras"; list it in
-%   Table tab:simulation-environment-sensors or remove it from the model. but camera-based perception is
-outside the scope of this thesis: the camera images are not processed, and
-the buoy colours are given by the simulated detector instead
-(Section~\ref{sec:simulation-environment-detector}).
+The sensors of the ASV are listed in
+Table~\ref{tab:simulation-environment-sensors}. The two GNSS antennas are
+near the tips of diagonally opposite hulls, which gives nearly the longest
+baseline on the boat, 1.66~m, for the heading measurement. The boat model
+also carries a stereo camera, but camera-based perception is outside the
+scope of this thesis: the camera images are not processed, and the buoy
+colours are given by the simulated detector instead
+(Section~\ref{sec:simulation-environment-detector}). A wide-angle front
+camera (Arducam AR0234) is also part of the model, but it is not used in
+the simulation; it is only included so that its mass is part of the
+boat.
 
 \begin{table}[!htb]
   \centering
@@ -453,8 +449,8 @@ class for the LiDAR on the boat (Table~\ref{tab:simulation-environment-lidars}),
 in any direction.
 % FIXME: the table has no detection range for the indicator buoys, and the
 %   camera distances below list no indicator buoy either, but both courses
-%   hold 7 of them. Add the indicator column / value. For buoy $j$ at $\vect{m}_j$, seen from the true position
-$\vect{p}$ and heading $\psi$, the detection is
+%   hold 7 of them. Add the indicator column / value.
+For buoy $j$ at $\vect{m}_j$, seen from the true position $\vect{p}$ and heading $\psi$, the detection is
 \begin{equation}
   \tilde{r} = \lVert \vect{m}_j - \vect{p} \rVert - c\,\tfrac{\pi}{4} r_{b,j} + n_r,
   \qquad
@@ -516,11 +512,10 @@ waypoints, with a reference speed for each segment. It uses line-of-sight (LOS)
 guidance~\cite{fossen2021handbook}: on the current segment, the boat steers
 towards a point that lies a fixed lookahead distance $\Delta$ ahead of its
 projection onto the segment. The follower moves on to the next segment when the
-boat is within the switching radius $R_\mathrm{switch}$ of the end waypoint.
-% FIXME: the code (guidance.hpp) switches on the along-track progress,
-%   s >= l_i - R_switch, not on a circle around the waypoint. Say "when its
-%   along-track distance to the end waypoint is below R_switch", and rename
-%   "switching radius" to "switch distance" (also in the table).
+boat's distance to the end waypoint, measured along the segment, falls below
+the switch distance $R_\mathrm{switch}$. Unlike a circle around the
+waypoint, this test also fires when the boat passes the waypoint to the
+side.
 The heading is tracked by a PD controller that turns the thrusters, and the
 speed by a PI controller on the thrust; for large heading errors the boat
 first turns in place by differential thrust. The main parameters are listed in
@@ -537,7 +532,7 @@ Table~\ref{tab:simulation-environment-follower}.
     \hline
     Control rate              & 20~Hz \\
     Lookahead distance $\Delta$ & 3.0~m \\
-    Switching radius $R_\mathrm{switch}$ & 1.5~m \\
+    Switch distance $R_\mathrm{switch}$ & 1.5~m \\
     Reference speed           & 1.0~m/s \\
     Heading gains $K_\psi$, $K_\omega$ & 1.2, 0.6 \\
     Speed gains $K_p$, $K_i$  & 0.3, 0.05 \\
@@ -616,7 +611,7 @@ simulated detector, \texttt{nav\_lidar} for the LiDAR detector and
     simulation time.}
   \label{tab:simulation-environment-recording}
   \small
-  \begin{tabular}{llr}
+  \begin{tabular}{lp{0.5\textwidth}r}
     \hline
     Profile & Topics & Data rate \\
     \hline

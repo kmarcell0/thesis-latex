@@ -31,9 +31,9 @@ The main results of Chapter~\ref{chap:evaluation} are:
     the cluster centres repeat from scan to scan. The range-bias correction
     brings the ANEES from 70.9 to 3.28, but it stays inside the band at only
     29\,\% of the steps (Section~\ref{sec:evaluation-consistency}).
-  \item \textbf{GNSS outages.} The buoys hold the position to centimetres
-    in outages of up to 60~s, better in the second lap than in the first,
-    but the filter is overconfident during them. In RTK float and
+  \item \textbf{GNSS outages.} The buoys hold the position in outages of
+    up to 60~s, to centimetres in the second lap and below 0.8~m in the
+    first, but the filter is overconfident during them. In RTK float and
     standalone, the map is shifted together with the pose
     (Section~\ref{sec:evaluation-gnss}).
   \item \textbf{Sensitivity.} The gyroscope noise changes only the heading
@@ -41,7 +41,7 @@ The main results of Chapter~\ref{chap:evaluation} are:
     bias breaks the consistency, and larger random errors, colour errors and
     coloured false alarms create spurious landmarks
     (Section~\ref{sec:evaluation-detector}). The LiDAR changes the map, not
-    the pose (Section~\ref{sec:evaluation-lidars}). Waves above a gain of
+    the pose (Section~\ref{sec:evaluation-lidars}). Waves from a gain of
     0.3 and moving buoys break the planar and static assumptions of the
     filter (Sections~\ref{sec:evaluation-waves}
     and~\ref{sec:evaluation-moving-buoys}). Neither JCBB nor landmark

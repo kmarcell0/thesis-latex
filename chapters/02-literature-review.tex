@@ -617,12 +617,13 @@ of Michigan, for example, ran feature-based EKF-SLAM from 2011 to
 IMU, often with the EKF that is built into the autopilot (such as a
 Pixhawk)~\citeptdr{cornell2026tdr, seasentinel2026tdr}. RTK has become common,
 used by 30 of the 74 recent boats that state their GNSS setup, and 11 use a
-dual-antenna receiver for heading. Only 5 of the 83 reports from 2024 to 2026
+dual-antenna receiver for heading.
+Only 6 of the 83 reports from 2024 to 2026
 describe a SLAM system running on the
 boat~\citeptdr{galaxsea2025tdr, agh2026tdr, mhsseals2026tdr,
 mitarcturus2026tdr, zeronetech2026tdr, calibratorz2026tdr}. These mostly use
 existing packages, such as RTAB-Map~\citeptdr{galaxsea2025tdr, mhsseals2026tdr}.
-One team deliberately chose a local, rolling-window map over global SLAM,
+One team deliberately chose a local, rolling-window SLAM over global SLAM,
 because loop closure on open water was unreliable~\citeptdr{zeronetech2026tdr},
 and another intentionally avoided localization and mapping altogether to
 reduce complexity~\citeptdr{mtc2026tdr}. The buoys are usually handled at task

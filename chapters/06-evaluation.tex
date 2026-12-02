@@ -644,8 +644,9 @@ cannot be told apart from a true shift of the boat with GNSS alone, so the
 map is built in the shifted frame, and its RMSE grows with the mode as
 well. The heading does not depend on the mode.
 
-In an outage, the buoys hold the position to centimetres, where dead
-reckoning alone would drift by about 9~m in 30~s
+In an outage, the buoys hold the position, to centimetres in the second
+lap and below 0.8~m in the first, where dead reckoning alone would drift
+by about 9~m in 30~s
 (Section~\ref{sec:system-design-observation-models}). An outage in the
 first lap, while the map is still being built, is worse than the same
 outage in the second lap: after 60~s, the error at the end is 29.4~cm
@@ -718,14 +719,15 @@ same pattern.
   \end{tabular}
 \end{table}
 
-The gyroscope changes only the heading. The position and map RMSE and the
-outage errors stay within 0.1~cm at every level, in and out of the
-outages, as the GNSS and then the buoys hold the position. The heading
+The gyroscope changes only the heading. The position and map RMSE stay
+within 0.1~cm at every level, and the error at the end of the outage
+within 1.4~cm, as the GNSS and then the buoys hold the position. The heading
 RMSE grows with the level, and the ANEES of the mismatched filter grows
 with it, to 10.3 at $5\times$. Matched, it is back at 2.90, as expected in
 Section~\ref{sec:assumption-noise}. In the outages, the detector error of
 Section~\ref{sec:evaluation-gnss} dominates the ANEES at every level. The
-matched 3DM-CV7 halves the heading RMSE in RTK fixed and in the outage.
+matched 3DM-CV7 lowers the heading RMSE by a third in RTK fixed and
+halves it in the outage.
 At $5\times$, the matched filter has a larger heading error in the outage
 than the mismatched one; it trusts the gyroscope less and follows the
 buoy bearings more, but this was not tested.
@@ -1109,9 +1111,10 @@ and are not repeated here.
 \subsection{Implications for the Real Boat}
 \label{sec:evaluation-discussion-implications}
 
-With RTK fixed, the GNSS carries the pose: the position and heading errors
-are about 1~cm and 0.24~mrad on every route, LiDAR and detector setting
-(Sections~\ref{sec:evaluation-accuracy}, \ref{sec:evaluation-detector}
+With RTK fixed, the GNSS carries the pose: the position error is about
+1~cm and the heading error 0.17--0.24~mrad on every route and LiDAR, and
+the position error stays about 1~cm under every detector error except a
+range bias (Sections~\ref{sec:evaluation-accuracy}, \ref{sec:evaluation-detector}
 and~\ref{sec:evaluation-lidars}). The dual-antenna heading keeps the
 heading error small, so the linearization errors that make EKF-SLAM
 inconsistent (Section~\ref{sec:literature-review-ekf-slam-limitations})

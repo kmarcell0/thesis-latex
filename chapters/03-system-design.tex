@@ -36,12 +36,14 @@ pitch ($\theta$) are not estimated. The boat's pose is therefore:
 \end{equation}
 
 where $\vect{\xi}$ is the ASV's pose, $x$ and $y$ are the east and north
-position in the world frame, and $\psi$ is the yaw. The yaw is measured counter-clockwise from east,
-$\psi \in [-\pi, \pi]$. The point described by $x$ and $y$ lies midway between the two hulls,
-at mid hull length. Frame definitions are given in Section~\ref{sec:system-design-coordinate-frames}.
+position in the world frame, and $\psi$ is the yaw. The yaw is measured
+counter-clockwise from east and kept in $\psi \in (-\pi, \pi]$. The point
+described by $x$ and $y$ lies midway between the two hulls, at mid hull
+length. Frame definitions are given in
+Section~\ref{sec:system-design-coordinate-frames}.
 The ASV's pose is not the whole state: besides the landmark positions, the
-% the state was augmented with other stuff, mention it briefly here aswell
-gyro bias $b_g$ is also part of it. The full state is defined in
+gyroscope bias $b_g$ and the slow GNSS error $\hat{\vect{\beta}}_G$ are also
+part of it. The full state is defined in
 Section~\ref{sec:system-design-ekf-slam-formulation}.
 
 In navigation, several angles are used to describe a direction, and they
@@ -178,10 +180,7 @@ partly mistakes for tilt, are not modelled, and remain a limitation.
 Buoys are handled as 2D points $\vect{m}_j$, the centre of buoy $j$ on the water plane,
 as the height of the buoys does not help SLAM.
 A LiDAR only sees the side of a buoy facing the boat, so a centre computed from its
-points is biased towards the boat by up to the buoy's radius (0.10--0.23~m on the course).
-% FIXME: the courses also hold 7 indicator buoys of 0.65 m diameter
-%   (Table tab:simulation-environment-buoys), so the radius range is
-%   0.10--0.33 m.
+points is biased towards the boat by up to the buoy's radius (0.10--0.33~m on the course).
 The simulated detector gives the true centre, optionally shifted by this bias. The LiDAR
 detector computes the centre from the points it actually sees, so its detections carry
 the bias. It is measured for each LiDAR and buoy class, and the nominal
@@ -651,9 +650,6 @@ estimate or, when the filter is not running, to the ground truth.
     frame and is not part of the tree.}
   \label{fig:frame-tree}
 \end{figure}
-% REVIEW: the wide-angle front camera (cam_wide_front_link) is left out of
-%   the figure; add it if it stays in the model (see the FIXME in Sensor
-%   Configuration and Section 4.3).
 
 The GNSS fixes arrive as latitude $\phi_G$, longitude $\lambda_G$ and height
 $h_G$ on the WGS84 ellipsoid, and are converted to the world frame in two

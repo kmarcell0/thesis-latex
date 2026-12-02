@@ -58,10 +58,10 @@ unit differs from component to component.
   $b_g$ & gyroscope bias (yaw axis) & rad/s \\
   $b_k$ & slowly varying (Gauss--Markov) error at sample $k$; $b_0$ is the
     first value & unit of the signal \\
-  $b_r[k]$, $b_\beta[k]$ & range and bearing bias of the fake detector in
+  $b_r[k]$, $b_\beta[k]$ & range and bearing bias of the simulated detector in
     distance bin $k$ & m, rad \\
   $b_w$ & half width of the boat (half hull spacing plus hull radius) & m \\
-  $c$ & switch of the centroid bias in the fake detector, $c \in \{0, 1\}$
+  $c$ & switch of the centroid bias in the simulated detector, $c \in \{0, 1\}$
     & 1 \\
   $c_j$ & clearance: shortest distance from the boat's outline to the surface
     of buoy $j$ ($< 0$: overlap) & m \\
@@ -124,7 +124,7 @@ unit differs from component to component.
   $n_\mathrm{conf}$ & sightings needed to confirm a tentative landmark & 1 \\
   $n_\mathrm{min}$ & fewest points of a cluster that counts as a detection
     & 1 \\
-  $n_r$, $n_\beta$ & white range and bearing noise of the fake detector
+  $n_r$, $n_\beta$ & white range and bearing noise of the simulated detector
     & m, rad \\
   $n_R$, $n_{RR}$ & linear and quadratic yaw drag coefficient
     & N\,m\,s/rad, N\,m\,s\textsuperscript{2}/rad\textsuperscript{2} \\
@@ -144,7 +144,7 @@ unit differs from component to component.
   $\vect{p}_\mathrm{LOS}$ & line-of-sight target point & m \\
   $p_c$ & probability that a seen colour is swapped for another & 1 \\
   $P_\mathrm{miss}$ & probability that a seen buoy is missed & 1 \\
-  $P_d[k]$ & detection probability of the fake detector in distance bin $k$
+  $P_d[k]$ & detection probability of the simulated detector in distance bin $k$
     & 1 \\
   $q$ & squared distance to a buoy, $q = \vect{d}^\top \vect{d}$
     & m\textsuperscript{2} \\
@@ -254,12 +254,12 @@ unit differs from component to component.
   $\sigma_{b0}$ & standard deviation of the gyroscope bias at the start
     & rad/s \\
   $\sigma_m^2$ & variance a GNSS fix reports in mode $m$ & m\textsuperscript{2} \\
-  $\sigma_r$, $\sigma_\beta$ & standard deviation of the fake detector's
+  $\sigma_r$, $\sigma_\beta$ & standard deviation of the simulated detector's
     white range and bearing noise & m, rad \\
   $\sigma_{r,c}$, $\sigma_{\beta,c}$ & range and bearing noise of buoy class
     $c$ used by the filter & m, rad \\
-  $\sigma_r[k]$, $\sigma_\beta[k]$ & spread of the fake detector's range and
-    bearing in distance bin $k$ & m, rad \\
+  $\sigma_r[k]$, $\sigma_\beta[k]$ & spread of the simulated detector's range
+    and bearing in distance bin $k$ & m, rad \\
   $\sigma_{ss}$ & steady-state standard deviation of a Gauss--Markov error
     & unit of the signal \\
   $\sigma_v$ & standard deviation of the white GNSS velocity error, per ENU
@@ -315,7 +315,7 @@ unit differs from component to component.
   $t$ & time step of the filter; $\vect{z}_{1:t}$ all measurements up to $t$
     \\
   $k$ & sample of a sensor process, which runs at the sensor's own rate, not
-    at the filter's; also the distance bin of the fake detector \\
+    at the filter's; also the distance bin of the simulated detector \\
   $i$ & route segment index; segment $i$ runs from $W_i$ to $W_{i+1}$ \\
   $j$ & buoy (landmark) index \\
   $c$ & buoy class \\

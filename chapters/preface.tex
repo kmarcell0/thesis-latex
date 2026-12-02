@@ -1,25 +1,62 @@
 %----------------------------------------------------------------------------
 \chapter*{\eloszo}\addcontentsline{toc}{chapter}{\eloszo}
 %----------------------------------------------------------------------------
+% \eloszo is "Abstract" in the English setup: this page is the English
+% abstract, the Hungarian one is chapters/summary-foreign.tex.
+% REVIEW: paper-style abstract (one paragraph, about 170 words); keep the
+%   numbers in step with Chapters 6 and 7.
 
-Az előszó legtöbbször személyes hangú, eligazító jellegű írás, amely a mű megírásának okairól, születésének körülményeiről szól. Az előszó nem szerves része a főszövegnek, hanem annak kiegészítése.
-Ugyancsak az előszóban fejtheti ki a szerző a mű megértéséhez szükséges szempontokat, a követett módszereket, utalhat a fontosabb előzményekre és szakirodalomra.
-Az előszó ne legyen terjedelmes.
+This thesis presents a GNSS-aided EKF-SLAM filter that estimates the pose
+of a small autonomous surface vehicle (ASV) together with a map of coloured
+buoys, for the RoboBoat competition. The filter fuses a dual-antenna GNSS
+receiver, which measures the position, velocity and absolute heading, with
+a gyroscope and buoy detections from a LiDAR, and keeps the gyroscope bias
+and the slowly varying GNSS error in its state. It is evaluated in a Gazebo
+simulation of the RoboBoat course, where every setting is replayed with 50
+noise seeds and compared with the ground truth. With RTK-fixed GNSS, the
+position error is about 1~cm, the heading error 0.24~mrad and the map error
+1.3~cm. When the GNSS is lost for 60~s, the mapped buoys keep the position
+error below 0.8~m. The filter is consistent when its sensor models hold,
+but the LiDAR detector makes it overconfident, as the errors of its buoy
+detections repeat from scan to scan. Studies of the GNSS modes, gyroscope
+noise, detector errors, five LiDARs, waves and moving buoys show which
+assumptions of the filter matter in practice.
 
+\vspace{0.3cm}
+% Keywords are defined in thesis.tex
+\paragraph{Keywords} \emph{\keywords}
 
-Jelen dokumentum egy diplomaterv-sablon, amely formai keretet ad a BME Gépészmérnöki Karán végző hallgatók által elkészítendő szakdolgozatnak és diplomatervnek. A sablon használata opcionális. Ez a sablon \LaTeX~alapú, a \emph{TeXLive} \TeX-implementációval és a PDF-\LaTeX~fordítóval működőképes.
-A sablon forrása a Mechatronika Szakosztály GitHub tárhelyén\footnotemark{} elérhető. Amennyiben hibát találtál, vagy észrevételed, javaslatod lenne, kérlek ott jelezd.
+% Abstract on its own page; acknowledgements and the AI declaration follow
+\clearpage
 
-\footnotetext{\url{https://github.com/MechatronikaSzakosztaly/bme-gpk-thesis-latex}}
+\subsubsection*{Acknowledgements}
+% REVIEW: write your own; supervisor and consultant are taken from
+%   thesis.tex. Add the Solar Boat Team or anyone else as you see fit.
+I would like to thank my supervisor, Attila Bojtos, and my consultant,
+Dávid Dudás, for their guidance throughout this work.
 
-\begin{center}
-    $\thicksim \; \thicksim \; \thicksim$
-\end{center}
-
-
-\subsubsection*{Köszönetnyilvánítás}
-\emph{A köszönetnyilvánítás ide írható.} Ez a sablon a Villamosmérnöki és Informatikai Kar Méréstechnika és Információs Rendszerek Tanszék szakdolgozat és diplomaterv sablonja alapján készült. Köszönöm készítőinek és karbantartóinak a munkájukat.
-
+\subsubsection*{Use of Generative AI}
+% REVIEW: check every claim below against what you actually did; the
+%   declaration has to be accurate. The last sentence of the first item
+%   is true only if you keep the drafted English abstract above.
+During this work I used two generative artificial intelligence (AI)
+tools: Claude (Anthropic), mainly through Claude Code, and Gemini (Google).
+I used them for the following tasks:
+\begin{itemize}
+  \item \textbf{Language editing.} Correcting the grammar, spelling and
+    wording of text I had written, and the \LaTeX{} formatting of the
+    thesis.
+  \item \textbf{Programming.} Help in writing and debugging the software
+    of the thesis: the simulation, the filter, the evaluation scripts and
+    the plotting of the figures.
+  \item \textbf{Literature search.} Finding candidate sources. I read the
+    cited sources and wrote their summaries myself.
+\end{itemize}
+The research question, the design of the filter, the experiments, the
+interpretation of the results and the conclusions are my own. I checked
+every output of the AI tools before using it: the code by running and
+testing it, the text by reading it against the sources and the results. I
+take full responsibility for the content of this thesis.
 
 \vspace{0.5cm}
 
