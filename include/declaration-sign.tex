@@ -1,0 +1,28 @@
+%----------------------------------------------------------------------------
+% Stand-alone page of the declaration of own work, to print and sign.
+% Same class, packages and preamble as thesis.tex, so the page matches the
+% thesis exactly (an odd page, like p. vii). No page number: the thesis
+% adds it when it includes the scan.
+%
+% Build from the repository root:
+%   latexmk -pdf include/declaration-sign.tex
+% Save the signed scan (one page, full A4) as include/declaration-signed.pdf;
+% include/declaration.tex then uses it instead of the typeset page.
+%----------------------------------------------------------------------------
+\documentclass[12pt,a4paper,twoside,openright]{report}
+\input{include/packages}
+\input{include/language-setup-en}
+\input{include/preamble}
+\selectbsc
+
+% Keep in step with thesis.tex
+\def\authorFamilyName{Kovács}
+\def\authorGivenName{Marcell}
+\def\neptun{VI6C6K}
+
+\begin{document}
+\selectlanguage{magyar}
+\selecthungarian
+\pagestyle{empty}
+\input{include/declaration-body}
+\end{document}

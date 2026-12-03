@@ -38,8 +38,10 @@ A fő eredmények:
     3,28-ra csökkenti, de az időlépéseknek csak 29\,\%-a esik a
     konfidenciasávba.
   \item \textbf{GNSS-kiesés.} Kiesés alatt a bóják tartják a pozíciót:
-    a hiba 60~s után is 0,8~m alatt marad, míg a holtszámítás több métert
-    sodródna. A második körben, amikor a térkép már kész, a kiesés kevésbé
+    a hiba 60~s után is 0,8~m alatt marad, míg a csak GNSS-re és
+    giroszkópra támaszkodó összehasonlító becslés 76--81~m-t sodródik. Ép
+    RTK fixed GNSS mellett a bóják nem javítanak a pontosságon. A második
+    körben, amikor a térkép már kész, a kiesés kevésbé
     árt, mint az elsőben. A szűrő a kiesés alatt túlzottan magabiztos. RTK
     float és standalone módban a térkép a pozícióval együtt eltolódik.
   \item \textbf{Érzékenység.} A giroszkóp zaja csak az irányt befolyásolja.

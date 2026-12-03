@@ -174,8 +174,11 @@ matrix exponential of twice the size:
 $\mat{R}_t$ is symmetrized after the product to remove rounding errors. The
 matrix $\mat{\Phi} = e^{\mat{F}_c \Delta t}$ is only used here; the covariance
 is propagated with $\mat{G}_t$, the Jacobian of the Euler step. The two
-differ by terms of order $\Delta t^2$, whose effect on the results was
-measured to be negligible.
+differ by terms of order $\Delta t^2$. Propagating the covariance with
+$\mat{\Phi}$ instead was tested on the nominal scenario and on the 60~s
+outage of the first lap (Section~\ref{sec:evaluation-scenarios}): no
+metric changed by more than $10^{-7}$ of its spread over the seeds, so the
+Euler step is kept.
 
 \section{GNSS Position}
 \label{sec:jacobians-gnss-position}

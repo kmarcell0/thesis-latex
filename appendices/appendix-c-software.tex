@@ -235,7 +235,10 @@ true buoys, and gives the range bias and the noise of each buoy class used
 by the filter (Section~\ref{sec:implementation-lidar-processing}). The
 tool \texttt{compare\_fake\_lidar} compares the results of the simulated
 and the LiDAR detector, with an interval computed by a seeded bootstrap
-over the seeds (Section~\ref{sec:evaluation-consistency}).
+over the seeds (Section~\ref{sec:evaluation-consistency}). The tool
+\texttt{baseline\_compare} pairs the runs of the SLAM filter and of the
+GNSS-only baseline by seed, and gives the mean difference with its 95\,\%
+interval (Section~\ref{sec:evaluation-gnss}).
 
 The experiments of Chapter~\ref{chap:evaluation} are run by a sweep
 runner. A sweep file names the recording, the course, the seeds and a

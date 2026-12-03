@@ -20,8 +20,9 @@ The main results of Chapter~\ref{chap:evaluation} are:
 \begin{itemize}
   \item \textbf{Accuracy.} With RTK fixed, the position RMSE is 1.04~cm,
     the heading RMSE 0.242~mrad and the map RMSE 1.28~cm, with almost every
-    buoy mapped in its correct colour. The pose accuracy holds on every
-    route (Section~\ref{sec:evaluation-accuracy}).
+    buoy mapped in its correct colour, as with a GNSS-only baseline. The
+    pose accuracy holds on every route
+    (Section~\ref{sec:evaluation-accuracy}).
   \item \textbf{Consistency.} When its model is right, the filter is
     consistent in every GNSS mode, provided the slow GNSS error is a state
     and not white noise. With the LiDAR detector it is not: the errors of
@@ -30,7 +31,8 @@ The main results of Chapter~\ref{chap:evaluation} are:
     29\,\% of the steps (Section~\ref{sec:evaluation-consistency}).
   \item \textbf{GNSS outages.} The buoys hold the position in outages of
     up to 60~s, to centimetres in the second lap and below 0.8~m in the
-    first, but the filter is overconfident during them. In RTK float and
+    first, where the baseline ends 76--81~m off after 60~s. The filter is
+    overconfident during the outages. In RTK float and
     standalone, the map is shifted together with the pose
     (Section~\ref{sec:evaluation-gnss}).
   \item \textbf{Sensitivity.} The gyroscope noise changes only the heading
@@ -48,7 +50,8 @@ The main results of Chapter~\ref{chap:evaluation} are:
 
 The pose and the map can therefore be estimated jointly to centimetres,
 and the filter is consistent when its measurement models hold; the
-remaining inconsistency comes mainly from the LiDAR detector.
+remaining inconsistency comes mainly from the LiDAR detector. On a
+RoboBoat course, SLAM pays off when the GNSS fails, not while it holds.
 
 \section{Future Work}
 \label{sec:conclusion-future-work}
@@ -73,10 +76,10 @@ by a learned detector such as YOLO~\citep{redmon2016you}, fused with the
 LiDAR clusters; wrong colours and coloured false alarms both create
 spurious landmarks (Section~\ref{sec:evaluation-detector}).
 
-\textbf{Detector error model.} The correlated error of the LiDAR detector,
-the main source of overconfidence, should be traced to the range, the
-viewing angle or the close pairs, and then corrected per class and angle,
-or estimated as a range-bias state per landmark.
+\textbf{Detector error model.} The detection noise of the filter should
+grow with the range, and the correlated error of the LiDAR detector, the
+main source of overconfidence, could be estimated as a range-bias state
+per landmark.
 
 \textbf{Motion model.} The gyroscope should be projected with the roll and
 pitch to give $\dot{\psi}$, the cause of the failure at higher waves
@@ -85,8 +88,5 @@ them as well. For moored buoys, a bounded motion model around the anchor
 would fit better than a random walk
 (Section~\ref{sec:evaluation-moving-buoys}).
 
-\textbf{Other estimators.} A comparison with a graph-based estimator and a
-GNSS-only baseline on the same recordings would show whether the
-linearization matters, and quantify the gain of SLAM in the outages.
-% FIXME: drop the GNSS-only baseline sentence if M7.9 is done and its
-%   result is in Ch. 6.
+\textbf{Other estimators.} A comparison with a graph-based estimator on
+the same recordings would show whether the linearization matters.

@@ -16,17 +16,17 @@
 \section{Toolchain}
 \label{sec:simulation-environment-toolchain}
 
-The simulation runs in Gazebo Harmonic (gz-sim~8)~\citedoc{koenig2004design},
+The simulation runs in Gazebo Harmonic (gz-sim~8)~\citepdoc{koenig2004design},
 which simulates the physics of the boat and the water, the course and the
 sensors. All other software runs as nodes in ROS~2
-Jazzy~\citedoc{macenski2022ros2}, which exchange messages over topics; the
+Jazzy~\citepdoc{macenski2022ros2}, which exchange messages over topics; the
 \texttt{ros\_gz\_bridge} translates between the two.
 
 The water and the vessel dynamics come from the Virtual RobotX (VRX)
-environment~\citedoc{bingham2019toward, osrf_vrx}, which provides the wave
+environment~\citepdoc{bingham2019toward, osrf_vrx}, which provides the wave
 field and the buoyancy and hydrodynamic plugins. The boat model and the
 RoboBoat 2026 course elements were built for this work, the latter with the
-dimensions of the RoboBoat 2026 handbook~\citedoc{robonation2025roboboat}.
+dimensions of the RoboBoat 2026 handbook~\citepdoc{robonation2025roboboat}.
 
 Gazebo advances the physics in fixed steps of 4~ms. The simulation does not
 run in real time: without a display, the measured real-time factor was about
@@ -46,7 +46,7 @@ while the clean sensor data and the ground truth are recorded, and the
 recording is then replayed offline with the sensor errors, the detector and
 the filter (Section~\ref{sec:simulation-environment-replay}).
 
-The whole toolchain runs in a Docker container~\citedoc{merkel2014docker}, so
+The whole toolchain runs in a Docker container~\citepdoc{merkel2014docker}, so
 the experiments can be repeated on another computer with the same software
 (Table~\ref{tab:software-versions}).
 
@@ -185,8 +185,8 @@ Section~\ref{sec:system-design-assumptions}. The noise of a Gazebo sensor is set
 in the model file and is fixed for the whole run, so every noise level would
 need a new, time-consuming simulation run. Some of the noise models are also not
 suitable: the GNSS horizontal noise is applied in degrees instead of
-metres~\citedoc{gzsensors325}, the IMU's orientation output has no noise at all,
-and there is no dual-antenna heading sensor. Gazebo's own noise of the IMU, the
+metres~\citepdoc{gzsensors325}, the IMU's orientation output has no noise at
+all, and there is no dual-antenna heading sensor. Gazebo's own noise of the IMU, the
 GNSS and the LiDAR is therefore switched off: Gazebo produces clean data for
 these sensors, and their errors are added afterwards
 (Section~\ref{sec:simulation-environment-sensor-errors}). Only the pixel noise
@@ -293,7 +293,7 @@ The receiver mode can change during a run, following a schedule set for the
 experiment. When the mode changes, the slow error gets a new random value
 from the new mode's distribution. This reproduces the jump in position that a
 real receiver shows when, for example, it regains its RTK
-corrections~\cite{zhang2026impact}. The quality of the fix reaches the filter
+corrections~\citep{zhang2026impact}. The quality of the fix reaches the filter
 only through the reported covariance of the position, which is the total
 variance of the current mode.
 
@@ -335,7 +335,7 @@ schedule of the GNSS modes
 (Section~\ref{sec:simulation-environment-conditions}).
 
 The error models are verified by unit tests that compare the Allan
-deviation~\cite{allan1966statistics} of long simulated IMU records with its
+deviation~\citep{allan1966statistics} of long simulated IMU records with its
 analytic value, and by removing the known parts from each corrupted
 measurement of a recording and checking that the remainder has zero mean and
 the configured standard deviation. This shows that the corruptor implements
@@ -414,7 +414,7 @@ rather than by setting its pose directly, so its motion, including the roll
 and pitch in the waves, stays physically consistent.
 
 A waypoint follower drives the boat along a route given as a list of
-waypoints, with line-of-sight (LOS) guidance~\cite{fossen2021handbook}: the
+waypoints, with line-of-sight (LOS) guidance~\citep{fossen2021handbook}: the
 boat steers towards a point a fixed lookahead distance ahead of its
 projection onto the current segment, with a PD controller on the heading
 and a PI controller on the speed. Its parameters are listed in
