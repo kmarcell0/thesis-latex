@@ -81,9 +81,10 @@ Here $\vect{\mu}_t$ and $\mat{\Sigma}_t$ are the mean and covariance of the
 belief, the bar marks the predicted values, $\vect{u}_t$ is the control
 input and $\vect{z}_t$ the measurement. $\mat{G}_t$ is the Jacobian of $g$
 with respect to the state at the previous mean, and $\mat{H}_t$ that of $h$
-at the predicted mean. The notation follows Thrun~\citethrun{3}, which
-reverses the convention of most of the literature: $\mat{R}_t$ is the
-process noise and $\mat{Q}_t$ the measurement noise covariance.
+at the predicted mean. The notation follows
+\citet[ch.~3]{thrun2005probabilistic}, which reverses the convention of most
+of the literature: $\mat{R}_t$ is the process noise and $\mat{Q}_t$ the
+measurement noise covariance.
 
 Like every approximation, linearization comes with a cost. The extended
 Kalman filter is no longer optimal. Furthermore, when models are strongly
