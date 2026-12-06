@@ -833,9 +833,8 @@ filter.
 \label{sec:evaluation-discussion}
 
 This section states what the results mean for the real boat, and the
-limitations that the results revealed. The limitations of the simulation
-itself are collected in Section~\ref{sec:simulation-environment-limitations}
-and are not repeated here.
+limitations that the results revealed; those of the simulation itself are
+in Section~\ref{sec:simulation-environment-limitations}.
 
 \subsection{Implications for the Real Boat}
 \label{sec:evaluation-discussion-implications}
@@ -851,28 +850,27 @@ accurate pose (Section~\ref{sec:evaluation-gnss}).
 When the GNSS is lost, the buoys carry the position. In a 60~s outage the
 error stays below 0.8~m, where the GNSS-only baseline is 76--81~m off
 (Section~\ref{sec:evaluation-gnss}); this is what SLAM adds on a RoboBoat
-course. An outage is less harmful in the
-second lap, when the map is already built, so a first lap with GNSS makes
-the boat robust to later outages. In RTK float and
-standalone, SLAM cannot remove the slow GNSS error, as the map is built in
-the same shifted frame; the map is then accurate relative to the boat,
-but shifted in the world.
+course. An outage is less harmful in the second lap, once the map is
+built, so a first lap with GNSS makes the boat robust to later outages. In
+RTK float and standalone, SLAM cannot remove the slow GNSS error, as the
+map is built in the same shifted frame: the map is accurate relative to
+the boat but shifted in the world.
 
 The main source of overconfidence is the correlated error of the LiDAR
 detector (Section~\ref{sec:evaluation-consistency}), which neither a larger
 noise (Section~\ref{sec:evaluation-q-transfer}) nor the landmark process
 noise (Section~\ref{sec:evaluation-moving-buoys}) removes. With GNSS, this
-error is hidden; in an outage it is the only source of position, and the
+error is hidden; in an outage it is the only position source, and the
 outage ANEES reaches 115 (Section~\ref{sec:evaluation-gnss}). On the real
-boat, the covariance of the filter should therefore not be trusted during
-an outage, for example for the gate or the passing distance of a buoy.
+boat, the filter covariance should therefore not be trusted during an
+outage, e.g.\ for the gate or the passing distance of a buoy.
 In the nominal runs, 93\,\% of the range error and 97.5\,\% of the
 bearing error of a detection are the same in every seed, as all seeds
 replay one recording, and the ANEES follows this shared part (correlation
 0.99). The runs are therefore not independent, as the band of
 Equation~\eqref{eq:anees-band} assumes; on 50 independent recordings of
 the route, the shared part of the range error is 25\,\%, and the ANEES
-is 4.02 with 36.8\,\% in the band, a fail as well. The range error
+is 4.02 with 36.8\,\% in the band, also a fail. The range error
 divided by $\sigma_{r,c}$ has a standard deviation of 0.32 at 0--3~m but
 1.3--1.7 beyond 24~m: one $\sigma_{r,c}$
 per class is about three times too large close to the boat, which keeps
@@ -890,7 +888,7 @@ mapping alone they are sufficient.
 %   are not part of this thesis; say so or point to the TDR.
 
 In an outage the GNSS heading is lost as well, so the heading becomes
-unobservable from the measurements, as in plain EKF-SLAM. Whether the
+unobservable, as in plain EKF-SLAM. Whether the
 spurious heading information of
 Section~\ref{sec:literature-review-ekf-slam-limitations} then contributes
 to the outage overconfidence was not tested. The check with the simulated
@@ -913,10 +911,10 @@ Section~\ref{sec:simulation-environment-limitations}:
     pitch (Section~\ref{sec:assumption-planar-motion}), which leaves the
     filter slightly overconfident in $x$ even with white noise
     (Section~\ref{sec:evaluation-consistency}).
-  \item \textbf{Colour from the true map.} The colour of a detection comes
-    from the camera stand-in
-    (Section~\ref{sec:implementation-camera-classification}); the errors of
-    a classifier are only imitated by the perturbations of
+  \item \textbf{Colour from the true map.} Detections get their colour from
+    the camera stand-in
+    (Section~\ref{sec:implementation-camera-classification}); classifier
+    errors are only imitated by the perturbations of
     Section~\ref{sec:evaluation-detector}.
 \end{itemize}
 A small HSV colour classifier tried on camera frames shows that the real
