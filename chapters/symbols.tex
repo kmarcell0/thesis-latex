@@ -4,15 +4,15 @@
 
 The tables list the symbols that are used most often, with their meaning
 and, for physical quantities, their unit. Where possible, the symbols follow
-the notation of the literature, in particular that of Thrun et
-al.~\cite{thrun2005probabilistic}. Other symbols are explained where they
+the notation of the literature, in particular that of
+\citet{thrun2005probabilistic}. Other symbols are explained where they
 appear.
 
 Vectors are set in upright bold lowercase letters ($\vect{x}$, $\vect{\mu}$),
 matrices in upright bold uppercase letters ($\mat{A}$, $\mat{\Sigma}$), and
 scalars in italic letters ($x$, $\psi$). Dimensionless quantities have the
-unit 1; a dash marks vectors, matrices and functions whose
-unit differs from component to component.
+unit 1; vectors, matrices and functions whose components have different
+units are marked \emph{mixed}.
 
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 % Source: docker-sym/docs/glossary.md (Symbols table, 2026-11). Where the
@@ -35,11 +35,11 @@ unit differs from component to component.
   \def\arraystretch{1.3}%
   \begin{longtable}[l]{@{}l p{0.55\textwidth} l@{}}
     \toprule
-    Symbol & Meaning & Unit \\
+    Notation & Name, notes, value & Unit \\
     \midrule
     \endfirsthead
     \toprule
-    Symbol & Meaning & Unit \\
+    Notation & Name, notes, value & Unit \\
     \midrule
     \endhead
     \bottomrule
@@ -49,7 +49,7 @@ unit differs from component to component.
 }
 
 %----------------------------------------------------------------------------
-\subsubsection*{Latin letters}
+\subsubsection*{Latin symbols}
 %----------------------------------------------------------------------------
 \begin{symboltable}
   $b_c$ & centroid range bias of buoy class $c$ & m \\
@@ -60,19 +60,19 @@ unit differs from component to component.
   $e_r$, $e_\beta$ & detection error: measured minus true range and
     bearing & m, rad \\
   $\mat{F}_t$ & Jacobian of the motion model with respect to the vehicle
-    states & -- \\
+    states & mixed \\
   $\mat{F}_c$ & $\mat{F}_t$ extended with the decay of the slow GNSS error
-    (Appendix~\ref{sec:jacobians-motion}) & -- \\
-  $g(\vect{u}_t, \vect{x}_{t-1})$ & nonlinear motion model & -- \\
-  $h(\vect{x}_t)$ & nonlinear measurement model & -- \\
+    (Appendix~\ref{sec:jacobians-motion}) & mixed \\
+  $g(\vect{u}_t, \vect{x}_{t-1})$ & nonlinear motion model & mixed \\
+  $h(\vect{x}_t)$ & nonlinear measurement model & mixed \\
   $h_p$, $h_\alpha$, $h_j$ & measurement model of the GNSS position, the
-    GNSS heading and buoy $j$ & -- \\
+    GNSS heading and buoy $j$ & mixed \\
   $h^{-1}(\vect{x}_t, \vect{z})$ & inverse buoy model: initial position of a
     new landmark from a detection $\vect{z} = [r, \beta]^\top$ & m \\
   $\mat{I}$ & identity matrix & 1 \\
   $\mat{J}_x$, $\mat{J}_z$ & Jacobians of $h^{-1}$ with respect to the
-    vehicle states and to the detection & -- \\
-  $\mat{K}_t$ & Kalman gain & -- \\
+    vehicle states and to the detection & mixed \\
+  $\mat{K}_t$ & Kalman gain & mixed \\
   $m$, $m^*$ & GNSS mode; the mode recognised by the filter & 1 \\
   $\vect{m}_j$ & position of buoy $j$ on the water plane & m \\
   $n_x$, $n_u$, $n_z$ & dimension of the state, control and measurement
@@ -88,28 +88,28 @@ unit differs from component to component.
   $P_\mathrm{miss}$ & probability that a seen buoy is missed & 1 \\
   $q$ & squared distance to a buoy, $q = \vect{d}^\top \vect{d}$
     & m\textsuperscript{2} \\
-  $\mat{Q}_t$ & measurement noise covariance & -- \\
+  $\mat{Q}_t$ & measurement noise covariance & mixed \\
   $r$ & range to a buoy & m \\
   $r_b$, $r_{b,j}$ & buoy radius (of buoy $j$): the largest horizontal radius
     of the body & m \\
-  $\mat{R}_t$ & motion (process) noise covariance & -- \\
+  $\mat{R}_t$ & motion (process) noise covariance & mixed \\
   $\mat{S}$ & innovation covariance,
-    $\mat{S} = \mat{H}\bar{\mat{\Sigma}}\mat{H}^\top + \mat{Q}$ & -- \\
+    $\mat{S} = \mat{H}\bar{\mat{\Sigma}}\mat{H}^\top + \mat{Q}$ & mixed \\
   $T_c$ & correlation time of a Gauss--Markov error & s \\
   $T_G$ & GNSS epoch (0.1~s) & s \\
-  $\vect{u}_t$ & control input & -- \\
+  $\vect{u}_t$ & control input & mixed \\
   $\mat{V}_t$ & Jacobian of the motion model with respect to the inputs and
-    the driving noises & -- \\
+    the driving noises & mixed \\
   $w$ & watermark of the measurement queue & s \\
   $w_b$ & driving noise of the gyroscope-bias random walk
     & rad/s/$\sqrt{\text{s}}$ \\
   $x$, $y$ & position of the boat, east and north & m \\
-  $\vect{x}_t$ & state at time step $t$ & -- \\
-  $\vect{z}_t$ & measurement & -- \\
+  $\vect{x}_t$ & state at time step $t$ & mixed \\
+  $\vect{z}_t$ & measurement & mixed \\
 \end{symboltable}
 
 %----------------------------------------------------------------------------
-\subsubsection*{Greek letters}
+\subsubsection*{Greek symbols}
 %----------------------------------------------------------------------------
 \begin{symboltable}
   $\alpha$ & GNSS azimuth of the bow, clockwise from north,
@@ -127,11 +127,11 @@ unit differs from component to component.
     value plus the tilt of the accelerometer bias & rad \\
   $\kappa_G$ & factor per GNSS mode on the reported covariance & 1 \\
   $\lambda$ & mean number of false alarms per scan (Poisson) & 1/scan \\
-  $\vect{\mu}_t$ & mean of the belief & -- \\
+  $\vect{\mu}_t$ & mean of the belief & mixed \\
   $\vect{\nu}$ & innovation, $\vect{\nu} = \vect{z} - h(\bar{\vect{\mu}})$
-    & -- \\
+    & mixed \\
   $\vect{\xi}$ & state of the ASV: pose $[x, y, \psi]^\top$, in the filter
-    extended with $b_g$ and the buoys & -- \\
+    extended with $b_g$ and the buoys & mixed \\
   $\sigma_r$, $\sigma_\beta$ & standard deviation of the simulated detector's
     white range and bearing noise & m, rad \\
   $\sigma_{r,c}$, $\sigma_{\beta,c}$ & range and bearing noise of buoy class
@@ -140,7 +140,7 @@ unit differs from component to component.
     & unit of the signal \\
   $\sigma_v$ & standard deviation of the white GNSS velocity error, per ENU
     axis & m/s \\
-  $\mat{\Sigma}_t$ & covariance of the belief & -- \\
+  $\mat{\Sigma}_t$ & covariance of the belief & mixed \\
   $\chi$ & course: direction of the boat's velocity & rad \\
   $\psi$ & yaw, counter-clockwise from east, $\psi \in (-\pi, \pi]$ & rad \\
   $\omega$ & yaw rate & rad/s \\
@@ -151,25 +151,29 @@ unit differs from component to component.
 %----------------------------------------------------------------------------
 \subsubsection*{Frames, sets and functions}
 %----------------------------------------------------------------------------
-\begin{symboltable}
-  $\mathcal{W}$ & world frame (ENU), also the map frame of the filter & -- \\
-  $\mathcal{B}$ & body frame of the boat & -- \\
-  $\mathcal{S}$ & sensor frame & -- \\
-  $\mathcal{H}$ & level frame: body origin and yaw, $z$ axis pointing up
-    & -- \\
-  $\mathcal{N}(\mu, \sigma^2)$ & normal distribution & -- \\
-  $\bel(\vect{x}_t)$, $\belbar(\vect{x}_t)$ & belief and predicted belief
-    & -- \\
-  $\operatorname{wrap}(\cdot)$ & wraps an angle to $(-\pi, \pi]$ & -- \\
-\end{symboltable}
+\def\arraystretch{1.3}%
+\begin{longtable}[l]{@{}l p{0.8\textwidth}@{}}
+  \toprule
+  Notation & Name, notes \\
+  \midrule
+  $\mathcal{W}$ & world frame (ENU), also the map frame of the filter \\
+  $\mathcal{B}$ & body frame of the boat \\
+  $\mathcal{S}$ & sensor frame \\
+  $\mathcal{H}$ & level frame: body origin and yaw, $z$ axis pointing up \\
+  $\mathcal{N}(\mu, \sigma^2)$ & normal distribution \\
+  $\bel(\vect{x}_t)$, $\belbar(\vect{x}_t)$ & belief and predicted belief \\
+  $\operatorname{wrap}(\cdot)$ & wraps an angle to $(-\pi, \pi]$ \\
+  \bottomrule
+\end{longtable}
+\def\arraystretch{1}%
 
 %----------------------------------------------------------------------------
-\subsubsection*{Indices and accents}
+\subsubsection*{Subscripts, superscripts and accents}
 %----------------------------------------------------------------------------
 \def\arraystretch{1.3}%
 \begin{longtable}[l]{@{}l p{0.8\textwidth}@{}}
   \toprule
-  Symbol & Meaning \\
+  Notation & Name, notes \\
   \midrule
   $t$ & time step of the filter; $\vect{z}_{1:t}$ all measurements up to $t$
     \\
