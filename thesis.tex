@@ -1,88 +1,52 @@
 %--------------------------------------------------------------------------------------
-% Dokumentum formátuma [Document format]
+% BSc thesis, BME Faculty of Mechanical Engineering (GPK), Dept. MOGI.
+% Layout: faculty template LaTeX_SzD_DT.zip (thesis_main_hun.tex and
+% szd_dt_gpk_hun.sty, received 2026-12-04), adapted for an English thesis in
+% include/szd_dt_gpk_eng.sty. Front matter in Hungarian as in the template.
 %--------------------------------------------------------------------------------------
 
-%TODO Válaszd ki, hogy egyoldalas vagy kétoldalas legyen! [Choose format]
-%\documentclass[12pt,a4paper,oneside]{report}             % Egyoldalas [Single-side]
-\documentclass[12pt,a4paper,twoside,openright]{report}  % Kétoldalas [Duplex]
+% Kétoldalas (nyomtatott dolgozat) forma. For the digital-only form of the
+% template use: \documentclass[12pt, oneside]{report}
+\documentclass[12pt, twoside]{report}
 
-
-%--------------------------------------------------------------------------------------
-% Csomagok inicializálása [Initializing packages]
-%--------------------------------------------------------------------------------------
-\input{include/packages}
-
+\usepackage{include/szd_dt_gpk_eng}  % Faculty layout (adapted)
+\input{include/thesis-macros}        % Thesis macros, bibliography lists
+\input{include/language-setup-en}    % English names (Abstract, Symbols, ...)
 
 %--------------------------------------------------------------------------------------
-% Dokumentum nyelve [Language]
+% Variables
 %--------------------------------------------------------------------------------------
-
-%TODO Válaszd ki a nyelvet! [Select language]
-%\input{include/language-setup-hu} % Beállítások magyar nyelvű dolgozathoz
-\input{include/language-setup-en}    % Settings for English document
-
-% Megjegyzés: 
-%         Ez a beállítás az automatikusan létrehozott címek, hivatkozások
-%         nyelvét adja meg, valamint a nyelvre jellemző behúzási távolságot
-%         használja a bekezdések elején.
-%
-% Note: 
-%         This setting controls the language of generated titles and citations,
-%         moreover the paragraph indentation.
-
-
-%--------------------------------------------------------------------------------------
-% Preambulum (LaTeX beállítások, makrók) [Preamble (LaTeX settings)]
-%--------------------------------------------------------------------------------------
-\input{include/preamble}
-
-
-%--------------------------------------------------------------------------------------
-% Munkatípus [Thesis type]
-%--------------------------------------------------------------------------------------
-
-%TODO Válaszd ki a munkatípust [Select thesis type]
 \selectbsc    % Szakdolgozat [Bachelor's]
-%\selectmsc   % Diplomaterv [Master's]
+\newcommand{\gpkmunkatipusokHU}{Szakdolgozatok}
 
-
-%--------------------------------------------------------------------------------------
-% Változók beállítása [Setting variables]
-%--------------------------------------------------------------------------------------
-
-%TODO Állítsd be az alábbi változókat [Set these variables]
-
-% Szerző [Author]
 \def\authorFamilyName{Kovács}
 \def\authorGivenName{Marcell}
 \def\neptun{VI6C6K}
 
-% Konzulens 1 [Consulent 1]
+% Konzulens [Advisor]; ranks as on the task sheet
 \def\consulentATitle{}
 \def\consulentAFamilyName{Dudás}
 \def\consulentAGivenName{Dávid}
 \def\consulentARank{lecturer}
-
-% Konzulens 2 [Consulent 2], ha nincs hagyd üresen
+\def\consulentARankHU{óraadó}
 \def\consulentBTitle{}
 \def\consulentBFamilyName{}
 \def\consulentBGivenName{}
-\def\consulentBRank{}
-
-% Konzulens 3 [Consulent 3], ha nincs hagyd üresen 
 \def\consulentCTitle{}
 \def\consulentCFamilyName{}
 \def\consulentCGivenName{}
-\def\consulentCRank{}
 
-% Témavezető
+% Témavezető [Supervisor]
 \def\supervisorTitle{}
 \def\supervisorFamilyName{Bojtos}
 \def\supervisorGivenName{Attila}
 \def\supervisorRank{assistant lecturer}
+\def\supervisorRankHU{tanársegéd}
 
-% Dolgozat címe [Thesis title]
 \def\thesisTitle{GNSS-Aided Multi-Sensor Simultaneous Localization and Mapping for Autonomous Surface Vehicles in a Simulation Environment}
+% Hungarian title, as on the task sheet (used on the Hungarian title page)
+\def\thesisTitleHU{GNSS-támogatott, többszenzoros szimultán lokalizáció és
+  térképezés autonóm felszíni járművekhez szimulációs környezetben}
 
 % Kulcsszavak (a PDF-be) [Keywords (to PDF)]
 \def\keywords{SLAM, EKF-SLAM, autonomous surface vehicle, RoboBoat, GNSS,
@@ -91,60 +55,38 @@
 \def\kulcsszavak{SLAM, EKF-SLAM, autonóm vízfelszíni jármű, RoboBoat, GNSS,
   RTK, LiDAR, IMU, szenzorfúzió, szűrőkonzisztencia, Gazebo, ROS 2}
 
-% Tanszék [Department]
 \def\department{\bmemogi}
+\def\departmentHU{Mechatronika, Optika és Gépészeti Informatika Tanszék}
 
-% Változók beállítása a PDF fájlhoz [Apply variables for the PDF file]
 \applyvariables
 
-
 %--------------------------------------------------------------------------------------
-% Dokumentum törzse [Document body]
+% Document
 %--------------------------------------------------------------------------------------
-
 \begin{document}
+\applyheadings   % heading formats of the template (must follow \begin{document})
 
-\pagenumbering{gobble}
-\selectthesislanguage
+%-------------------------------------------------------------
+% 		Előszöveg [Front matter], roman page numbers
+%-------------------------------------------------------------
+\pagenumbering{roman}
 
-% Címoldal [Titlepage]
-\include{include/titlepage-thesis}  % Szakdolgozat/Diplomaterv címlap [Thesis]
+% Pages 1-6: half-title, series title, title, copyright, task sheet,
+% declaration (the declaration must be on page 6)
+\input{include/frontmatter-gpk}
 
+\newpage
+\setcounter{tocdepth}{3}
+\tableofcontents
 
-% Copytightoldal [Copyright page]
-\include{include/copyrightpage}               % Nyílt kezelésű [Open access]
-
-
-% Feladatkiírás [Project page]
-%TODO A nyomtatott verzóban ne szerepeljen! [Remove before printing]
-\include{chapters/project}
-
-
-% Nyilatkozatok [Declarations]
-\include{include/declaration}
-
-\selectthesislanguage
-% Tartalomjegyzék [Table of Contents]
-\setcounter{tocdepth}{3}  % Tartalomjegyzék mélysége [ToC depth]
-\tableofcontents\vfill
-
-
-% Ábrák és táblázatok jegyzéke [List of Figures, Tables]
-%TODO Kommenteld ki, ha használni szeretnéd. [Uncomment to use]
-%\listoffigures\addcontentsline{toc}{chapter}{\listfigurename}   % Ábrák jegyzéke - opcionális
-%\listoftables\addcontentsline{toc}{chapter}{\listtablename}     % Táblázatok jegyzéke - opcionális
-
-
-% Előszó [Preface]
-\include{chapters/preface}
-
-
-% Jelölések jegyzéke [Table of Symbols]
+\include{chapters/preface}   % Abstract, acknowledgements, use of AI
 \include{chapters/symbols}
 
-
-% Főszöveg [The main part of the thesis]
-\cleardoublepage
+%-------------------------------------------------------------
+% 		Főszöveg [Main text]
+%-------------------------------------------------------------
+% The page limit (70 pages) counts from page 1 to the end of the Összefoglalás.
+\clearpage
 \pagenumbering{arabic}
 
 \include{chapters/01-introduction}
@@ -155,42 +97,14 @@
 \include{chapters/06-evaluation}
 \include{chapters/07-conclusion}
 
+% Felhasznált források [References]: one alphabetical list (Harvard)
+\printbibliography[title=References, heading=bibintoc]
 
-% Bibliográfia [Bibliography]: one chapter with three lists, the peer-reviewed
-% literature [1], the competition design reports [T1] and the technical
-% documentation [D1] (datasheets, handbooks, software documentation)
-\chapter*{\bibname}
-\addcontentsline{toc}{chapter}{\bibname}
-\markboth{\bibname}{\bibname}
-{
-    \footnotesize  % Kisebb betűméret [Smaller font size]
-    \newcommand{\bibsec}[1]{%
-        \renewcommand{\bibsection}{%
-            \section*{#1}\addcontentsline{toc}{section}{#1}}}
-    \bibsec{Literature}
-    \bibliography{bib/mybib}
-    {
-        \bibsec{Competition design reports}
-        \bibprefix{T}
-        \bibliographytdr{bib/mybib}
-    }
-    {
-        \bibsec{Technical documentation}
-        \bibprefix{D}
-        \bibliographydoc{bib/mybib}
-    }
-}
+\include{chapters/summary-foreign}  % Összefoglalás (Hungarian summary)
 
-
-% Idegen nyelvű (angol) összefoglaló [Foreign language summary]
-\include{chapters/summary-foreign}
-
-
-% Függelék és mellékletek [Appendices]
-%\excludeFromLocAndLot % A következő ábrákat és a táblázatokat hagyja ki a jegyzékből
-                      % [Exclude following figures and tables from List Of Figures/Tables]
-
-\include{chapters/appendices}        % Függelék
-%\include{chapters/annexes}          % Mellékletek - nem használt
+%-------------------------------------------------------------
+% 		Függelék [Appendix], not counted in the page limit
+%-------------------------------------------------------------
+\include{chapters/appendices}
 
 \end{document}

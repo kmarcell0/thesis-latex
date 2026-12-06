@@ -1,0 +1,95 @@
+%-------------------------------------------------------------------------------
+% Thesis-specific settings and macros, loaded after include/szd_dt_gpk_eng.sty.
+% Taken over from the old template's preamble.tex (2026-12-06); the layout
+% itself now comes from the faculty template.
+%-------------------------------------------------------------------------------
+
+% Numbered headings down to subsubsection; \paragraph stays an unnumbered
+% run-in heading (the faculty template numbers it, which would turn the
+% run-in labels of App. A into numbered headings).
+\setcounter{secnumdepth}{3}
+
+% Language switches (the spacing comes from the faculty template)
+\newcommand{\selecthungarian}{\selectlanguage{magyar}\frenchspacing}
+\newcommand{\selectenglish}{\selectlanguage{english}\nonfrenchspacing}
+
+% Hungarian names for figures and tables in the Hungarian parts
+\addto\captionsmagyar{%
+	\renewcommand{\figurename}{ábra}%
+	\renewcommand{\tablename}{táblázat}}
+
+%-------------------------------------------------------------------------------
+% PDF metadata; called in thesis.tex after the variables are set
+%-------------------------------------------------------------------------------
+\newcommand{\applyvariables}{
+	\author{\authorName}
+	\title{\thesisTitle}
+	\hypersetup{
+		pdftitle={\thesisTitle},
+		pdfauthor={\authorName},
+		pdfsubject={\gpkmunkatipus},
+		pdfkeywords={\keywords},
+		pdfcreator={LaTeX}
+	}
+}
+
+%-------------------------------------------------------------------------------
+% Listings (App. C)
+%-------------------------------------------------------------------------------
+\definecolor{lightgray}{rgb}{0.95,0.95,0.95}
+\lstset{
+	basicstyle=\scriptsize\ttfamily,
+	keywordstyle=\color{black}\bfseries,
+	stringstyle=\scriptsize,
+	showstringspaces=false,
+	aboveskip=3pt,
+	belowskip=3pt,
+	backgroundcolor=\color{lightgray},
+	columns=flexible,
+	keepspaces=true,
+	captionpos=b,
+	breaklines=true,
+	frame=single,
+	float=!ht,
+	tabsize=2
+}
+
+%-------------------------------------------------------------------------------
+% Math
+%-------------------------------------------------------------------------------
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% Vectors and matrices: upright bold. Vectors are lowercase (\vect{x}),
+% matrices uppercase (\mat{A}). Greek letters work too (\vect{\mu},
+% \mat{\Sigma}): inside the macros the lowercase Greek letters are swapped
+% for the upright ones of newpxmath (\muup, ...), so they are not italic.
+\makeatletter
+\newcommand{\upgreek@names}{alpha,beta,gamma,delta,epsilon,varepsilon,zeta,%
+  eta,theta,vartheta,iota,kappa,lambda,mu,nu,xi,pi,varpi,rho,varrho,sigma,%
+  varsigma,tau,upsilon,phi,varphi,chi,psi,omega}
+\newcommand{\upgreek@use}{%
+  \@for\upgreek@n:=\upgreek@names\do{%
+    \@ifundefined{\upgreek@n up}{}{%
+      \expandafter\let\csname\upgreek@n\expandafter\endcsname
+        \csname\upgreek@n up\endcsname}}}
+\newcommand{\vect}[1]{{\upgreek@use\boldsymbol{\mathrm{#1}}}}
+\newcommand{\mat}[1]{{\upgreek@use\boldsymbol{\mathrm{#1}}}}
+\makeatother
+
+% Bayes filter belief and predicted belief (Thrun's notation)
+\newcommand{\bel}{\mathit{bel}}
+\newcommand{\belbar}{\overline{\mathit{bel}}}
+
+%-------------------------------------------------------------------------------
+% Bibliography: one alphabetical list, Harvard style (biblatex, see the .sty)
+%-------------------------------------------------------------------------------
+\addbibresource{bib/mybib.bib}
+
+% The competition design reports and technical documents used to be separate
+% numeric lists ([T1], [D1]); they are now ordinary entries of the single
+% list. The old commands are kept so the chapters need not change.
+\newcommand{\citeptdr}{\citep}
+\newcommand{\citepdoc}{\citep}
+
+% Chapter citation of Thrun et al., Probabilistic Robotics: \citethrun{3}
+\newcommand{\citethrun}[1]{\citep[ch.~#1]{thrun2005probabilistic}}

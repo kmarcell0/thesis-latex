@@ -1,0 +1,123 @@
+%-------------------------------------------------------------------------------
+% Front matter, pages 1-6, in the order and layout of the faculty template
+% (thesis_main_hun.tex). The declaration must be on page 6: the department
+% asks students to sign "the declaration on page 6 of the template".
+%   1 half-title (szennycímoldal)    4 copyright page
+%   2 series title (sorozatcímoldal)  5 signed task sheet (feladatkiírás)
+%   3 title page (címoldal)           6 declaration (nyilatkozat)
+% All in Hungarian with the Hungarian title, also for an English thesis
+% (email of the SzD coordinator, 2026-12-06).
+%-------------------------------------------------------------------------------
+\selecthungarian
+\hypersetup{pageanchor=false}
+
+%------------------------------------
+% 		Szennycímoldal
+%------------------------------------
+\begin{center}
+	\vspace*{2\baselineskip}
+	\MakeUppercase{\authorFamilyName{} \authorGivenName}\\
+	\MakeUppercase{\gpkmunkatipusHU}
+\end{center}
+\thispagestyle{empty}
+
+%------------------------------------
+% 		Sorozatcímoldal
+%------------------------------------
+\newpage
+\begin{center}
+\footnotesize
+	\MakeUppercase{Budapesti Műszaki és Gazdaságtudományi Egyetem}\\
+	\MakeUppercase{Gépészmérnöki Kar}\\
+	\MakeUppercase{\departmentHU}\\
+
+	\vspace*{\baselineskip}
+	\includegraphics[height = 1.99cm]{mogi.png}\\
+
+	\vspace*{\baselineskip}
+	\MakeUppercase{\gpkmunkatipusokHU}\\
+	\normalsize
+\end{center}
+\thispagestyle{empty}
+
+%------------------------------------
+% 		Címoldal
+%------------------------------------
+\newpage
+\begin{center}
+	\MakeUppercase{Budapesti Műszaki és Gazdaságtudományi Egyetem}\\
+	\MakeUppercase{Gépészmérnöki Kar}\\
+	\MakeUppercase{\departmentHU}\\
+	\vspace*{7\baselineskip}
+
+	\Large
+		\textsc{\authorFamilyName{} \authorGivenName}\\
+		\MakeUppercase{\gpkmunkatipusHU}\\
+	\large
+		\thesisTitleHU\\
+		\vspace*{5\baselineskip}
+
+	\normalsize
+	\begin{tabular*}{0.8\textwidth}{@{}l@{\extracolsep{\fill}}l@{}}
+		Konzulens: & Témavezető: \\
+		\hspace{1cm}\textit{\consulentAFamilyName{} \consulentAGivenName}
+			& \hspace{1cm}\textit{\supervisorFamilyName{} \supervisorGivenName}\\
+		\hspace{1cm}\consulentARankHU & \hspace{1cm}\supervisorRankHU
+	\end{tabular*}
+
+	\vspace*{9\baselineskip}
+	\Large
+		\vspace*{\baselineskip}
+		Budapest, \the\year
+	\normalsize
+\end{center}
+\thispagestyle{empty}
+
+%------------------------------------
+% 		Copyrightoldal
+%------------------------------------
+\newpage
+\begin{center}
+	\vspace*{3\baselineskip}
+	Szerzői jog \textcopyright{} \authorFamilyName{} \authorGivenName, \the\year.
+\end{center}
+\thispagestyle{empty}
+
+%------------------------------------
+% 		Feladatkiírás (signed scan)
+%------------------------------------
+\newpage
+\includepdf[pages=1, pagecommand={\thispagestyle{empty}}]%
+	{include/MOGI_SZD_VI6C6K_26o_signed.pdf}
+
+%------------------------------------
+% 		Nyilatkozatoldal
+%------------------------------------
+% The signed scan of this page goes to include/nyilatkozat-signed.pdf. Until
+% it exists, the page is typeset here; print page 6 of the PDF to sign it.
+\newpage
+\IfFileExists{include/nyilatkozat-signed.pdf}{%
+	\includepdf[pages=1, pagecommand={}]{include/nyilatkozat-signed.pdf}%
+}{%
+	\begin{center}
+		\vspace*{2\baselineskip}
+		\large{NYILATKOZAT AZ ÖNÁLLÓ MUNKÁRÓL}
+		\vspace*{2\baselineskip}
+	\end{center}
+
+	Alulírott, \textit{\authorFamilyName{} \authorGivenName} (\neptun), a
+	Budapesti Műszaki és Gazdaságtudományi Egyetem hallgatója, büntetőjogi és
+	fegyelmi felelősségem tudatában kijelentem és sajátkezű aláírásommal
+	igazolom, hogy ezt a \MakeLowercase{\gpkmunkatipustHU} meg nem engedett
+	segítség nélkül, saját magam készítettem, és dolgozatomban csak a megadott
+	forrásokat használtam fel. Minden olyan részt, melyet szó szerint vagy
+	azonos értelemben, de átfogalmazva más forrásból átvettem, egyértelműen, a
+	hatályos előírásoknak megfelelően, a forrás megadásával megjelöltem.
+
+	Budapest, \today\\
+	\vspace*{2\baselineskip}
+	\hspace{10cm}\textit{szigorló hallgató}
+}
+
+\hypersetup{pageanchor=true}
+\selectthesislanguage

@@ -1,0 +1,170 @@
+% Szakdolgozat és Diplomaterv LaTeX sablon -- BME Gépészmérnöki Kar
+% Adapted for an English-language thesis from the faculty template
+% szd_dt_gpk_hun.sty (LaTeX_SzD_DT.zip, received 2026-12-04).
+%
+% Kept from the template: page geometry, page style, paragraph and line
+% spacing, numbering depth, fonts (Palatino), caption style, figure and
+% table numbering (chapter-number), heading formats (see \applyheadings).
+%
+% Changed:
+%  - babel: English main language, Hungarian for the Összefoglalás and the
+%    front-matter pages; figure/table names follow the active language.
+%  - Bibliography: the template's biblatex (Harvard) setup with English
+%    strings, URLs printed, and the typos in its volume+number macro fixed.
+%  - Captions and level-4 headings follow the faculty form (7. melléklet,
+%    SZD_DT_forma 2022): captions 10 pt centred upright, subsubsection
+%    italic at normal size.
+%  - Dropped: physics (clashes with \abs, \norm etc. not used here), tabu
+%    (broken in current TeX Live), matlab-prettifier, the template's \vect,
+%    \matr and \dim redefinitions (the thesis has its own \vect and \mat).
+
+\ProvidesPackage{szd_dt_gpk_eng}
+
+%--------------------------------
+%		Document layout
+%--------------------------------
+\RequirePackage[a4paper, top=20mm, bottom=25mm,
+	inner=20mm, outer=20mm, bindingoffset=10mm]{geometry}
+\RequirePackage[dvipsnames]{xcolor}
+
+%--------------------------------
+%		Math and symbols
+%--------------------------------
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{gensymb}
+\RequirePackage{empheq}
+
+\numberwithin{equation}{chapter}
+
+%--------------------------------
+% 		Typesetting
+%--------------------------------
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+	\pagestyle{fancy}
+		\fancyhf{}
+		\cfoot{\textcolor{Gray}{\thepage}}
+		\renewcommand{\headrulewidth}{0pt}
+		\assignpagestyle{\chapter}{fancy}
+
+\setlength{\parindent}{0.4cm}
+\setlength{\parskip}{2pt}	% 2 pt after, as in the form (template: 3 pt)
+\linespread{1.0}
+
+\setcounter{secnumdepth}{4}
+
+\RequirePackage[hyphens,spaces,obeyspaces]{url}
+	\Urlmuskip=0mu  plus 10mu
+
+%--------------------------------
+%		Language & font
+%--------------------------------
+\RequirePackage{newpxtext,newpxmath}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[magyar,english]{babel}	% last one is the main language
+\RequirePackage{csquotes}
+
+%--------------------------------
+%		Figures and tables
+%--------------------------------
+\RequirePackage[center, font=footnotesize]{caption}	% 10 pt, as in the form
+\RequirePackage{subcaption}
+\RequirePackage{float}
+\RequirePackage[figuresleft]{rotating}	% loads graphicx
+	\graphicspath{ {figures/} }
+
+\renewcommand\thefigure{\thechapter-\arabic{figure}}
+\renewcommand\thetable{\thechapter-\arabic{table}}
+
+\RequirePackage{array,booktabs}
+	\newcolumntype{M}[1]{>{\centering\arraybackslash}m{#1}}
+\RequirePackage{longtable}
+\RequirePackage{multirow}
+\RequirePackage{makecell}
+
+%--------------------------------
+%		Lists and listings
+%--------------------------------
+\RequirePackage{enumerate}
+\RequirePackage{listings}
+	\lstset{
+	basicstyle=\small\ttfamily,
+	columns=flexible,
+	breaklines=true
+	}
+
+%--------------------------------
+%		Bibliography & citations (Harvard, as required by the faculty form)
+%--------------------------------
+\RequirePackage[backend=biber, natbib=true, style=authoryear,
+	citestyle=authoryear, sorting=nyt, maxcitenames=2,
+	maxbibnames=99, uniquelist=false, url=true, dashed=false,
+	urldate=iso, seconds=true]{biblatex}
+
+	\renewcommand*{\bibfont}{\footnotesize}
+
+	\renewcommand{\mkbibnamefamily}[1]{{\footnotesize\textsc{#1}}}
+	\renewcommand{\mkbibnamegiven}[1]{{\footnotesize\textsc{#1}}}
+	\renewcommand{\nameyeardelim}{\addcomma\addspace}
+	\renewcommand{\labelnamepunct}{\addcolon\space}
+	\renewcommand\bibpagespunct{\ifentrytype{article}{\addcolon}{\addcomma}\space}
+	\DeclareFieldFormat{urldate}{(accessed: #1)}
+
+	\renewbibmacro*{volume+number+eid}{%
+		\printfield{volume}%
+		\printfield[parens]{number}%
+		\setunit{\addcomma\space}%
+		\printfield{eid}}
+
+	\DeclareFieldFormat
+		[article, inbook, incollection, inproceedings, patent, thesis, unpublished]
+		{title}{\textit{#1}}
+	\DeclareFieldFormat
+		[article, inbook, incollection, inproceedings, patent, thesis, unpublished]
+		{journaltitle}{#1}
+	\DeclareFieldFormat
+		[article, inbook, incollection, inproceedings, patent, thesis, unpublished]
+		{pages}{#1}	% no "pp." before page ranges
+
+	\renewbibmacro{in:}{%	no "In:" before the journal of an article
+		\ifentrytype{article}{}{%
+		\printtext{\bibstring{in}\intitlepunct}}}
+
+	\DefineBibliographyStrings{english}{
+		andothers={\textsc{et al\adddot}},
+		and={\&},
+	}
+
+%--------------------------------
+%		Other
+%--------------------------------
+\RequirePackage{changepage}
+	\newenvironment{behuzas}[1][1.5em]{\begin{adjustwidth}{#1}{}}{\end{adjustwidth}}
+\RequirePackage{pdfpages}
+\RequirePackage{microtype}
+
+\RequirePackage[unicode]{hyperref}
+\hypersetup{
+	colorlinks = true,
+	linkbordercolor = {white},
+	allcolors = {black}
+}
+
+%--------------------------------
+%		Heading formats
+%--------------------------------
+% The template sets these after \begin{document}; call \applyheadings there.
+\newcommand{\applyheadings}{%
+	\titleformat{\chapter}{\large\raggedright}{\thechapter. }{0em}%
+		{\MakeUppercase}[]%
+	\titlespacing*{\chapter}{0pt}{18pt}{6pt}%
+	\titleformat{\section}{\large\itshape\raggedright}{\thesection. }{0em}{}[]%
+	\titlespacing*{\section}{0pt}{18pt}{6pt}%
+	\titleformat{\subsection}{\normalsize\scshape\raggedright}%
+		{\thesubsection. }{0em}{}[]%
+	\titlespacing*{\subsection}{0pt}{12pt}{6pt}%
+	\titleformat{\subsubsection}{\normalsize\itshape\raggedright}%
+		{\thesubsubsection. }{0em}{}[]%
+	\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}%
+}
