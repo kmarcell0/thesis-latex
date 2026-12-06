@@ -4,10 +4,10 @@
 
 \selectforeignlanguage % angol (magyar) nyelvi beállítások
 
-A RoboBoat versenyen induló autonóm vízfelszíni jármű (ASV) olyan pályán
-halad, amelynek bójáit előre nem ismeri. A GNSS megadja a jármű helyzetét,
+A RoboBoat versenyen induló autonóm vízfelszíni jármű (ASV) előre nem
+ismert bóják között halad. A GNSS megadja a jármű helyzetét,
 de a bójákról nem ad információt, a bóják érzékelése pedig csak akkor
-használható, ha a jármű saját helyzete pontosan ismert. A dolgozat azt
+használható, ha a jármű helyzete pontosan ismert. A dolgozat azt
 vizsgálja, hogyan becsülhető együtt és konzisztensen a jármű helyzete és a
 bóják színes térképe GNSS-, inerciális és LiDAR-mérésekből, és hogyan
 viselkedik ez a becslés változó szenzorzaj, hullámzás, GNSS-kiesés és
@@ -16,15 +16,13 @@ különböző LiDAR-ok esetén.
 A becslő kiterjesztett Kálmán-szűrőn alapuló SLAM (EKF-SLAM). A jármű
 síkbeli mozgását a giroszkóp és a GNSS-sebesség hajtja, a kétantennás
 GNSS-vevő abszolút irányt mér, a GNSS lassan változó hibája pedig a szűrő
-állapotának része. A bójákat egy LiDAR-detektor ismeri fel a pontfelhőből,
+állapotának része. A bójákat LiDAR-detektor ismeri fel a pontfelhőből,
 a színüket a kamerák helyett egy, a valós térképet használó helyettesítő
 adja. A szűrőt a RoboBoat pálya Gazebo-modelljén vizsgáltam, modellezett
 szenzorhibákkal. Minden beállítás ugyanazon a felvételen fut le 50
-különböző zajjal, így a beállítások közvetlenül összehasonlíthatók. A
-pontosságot a hibák négyzetes középértékével (RMSE), a konzisztenciát a
-normalizált becslési hibanégyzettel (NEES) mértem.
-
-A fő eredmények:
+különböző zajjal, így közvetlenül összehasonlíthatók. A pontosságot a
+négyzetes középhibával (RMSE), a konzisztenciát a normalizált becslési
+hibanégyzettel (NEES) mértem. A fő eredmények:
 \begin{itemize}
   \item \textbf{Pontosság.} RTK fixed módban a pozíció hibája 1,04~cm, az
     irányé 0,242~mrad, a térképé 1,28~cm, és szinte minden bója helyes
@@ -44,10 +42,10 @@ A fő eredmények:
     körben, amikor a térkép már kész, a kiesés kevésbé
     árt, mint az elsőben. A szűrő a kiesés alatt túlzottan magabiztos. RTK
     float és standalone módban a térkép a pozícióval együtt eltolódik.
-  \item \textbf{Érzékenység.} A giroszkóp zaja csak az irányt befolyásolja.
+  \item \textbf{Érzékenység.} A giroszkóp zaja csak az irányt rontja.
     A detektorhibák közül csak a távolsághiba rontja el a konzisztenciát; a
     nagyobb zaj, a színhibák és a színes téves detekciók hamis bójákat
-    hoznak létre. A LiDAR típusa a térképet változtatja meg, a pozíciót
+    okoznak. A LiDAR típusa a térképet befolyásolja, a pozíciót
     nem; a Unitree L1 a bóják harmadát nem látja színnel. A 0,3-as és
     nagyobb erősítésű hullámzás és a mozgó bóják sértik a szűrő síkbeli és
     statikus feltevéseit. Sem a JCBB, sem a tereptárgyak összevonása nem
@@ -61,9 +59,8 @@ a szűrő valós járművön való ellenőrzése és élő futtatása, a bóják
 kamerás osztályozása tanított detektorral, valamint a LiDAR-detektor
 hibájának pontosabb modellezése.
 
-\vspace{0.5cm}
 % A kulcsszavak a fő tex fájlban vannak definiálva
-\paragraph{Kulcsszavak} \emph{\kulcsszavak}
+\textbf{Kulcsszavak:} \emph{\kulcsszavak}
 
 
 \selectthesislanguage % térjünk vissza magyar (angol) nyelvre
