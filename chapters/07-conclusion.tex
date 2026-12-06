@@ -5,18 +5,20 @@
 
 \section{Summary of Results}
 \label{sec:conclusion-summary}
-This thesis addressed how the pose of an ASV and the map of classified
+% REVIEW: Chapter rewritten in the first person singular, as the faculty
+%   form (7. melléklet) requires for the results; check the wording.
+In this thesis I examined how the pose of an ASV and the map of classified
 buoys can be estimated jointly and consistently from GNSS, inertial and
 LiDAR measurements, and how this estimate behaves under varying sensor
 noise, waves, GNSS outages and LiDARs
 (Section~\ref{sec:introduction-problem-statement}).
 
-To answer it, an EKF-SLAM filter with a dual-antenna GNSS heading and the
-slow GNSS error as part of the state was designed, and tested in a Gazebo
-simulation of the RoboBoat course with a LiDAR buoy detector and 50 noise
-seeds per setting.
+To answer this, I designed an EKF-SLAM filter with a dual-antenna GNSS
+heading and the slow GNSS error as part of the state, and tested it in a
+Gazebo simulation of the RoboBoat course with a LiDAR buoy detector and 50
+noise seeds per setting.
 
-The main results of Chapter~\ref{chap:evaluation} are:
+My main results (Chapter~\ref{chap:evaluation}) are:
 \begin{itemize}
   \item \textbf{Accuracy.} With RTK fixed, the position RMSE is 1.04~cm,
     the heading RMSE 0.242~mrad and the map RMSE 1.28~cm, with almost every
@@ -48,45 +50,45 @@ The main results of Chapter~\ref{chap:evaluation} are:
     (Section~\ref{sec:evaluation-association}).
 \end{itemize}
 
-The pose and the map can therefore be estimated jointly to centimetres,
-and the filter is consistent when its measurement models hold; the
-remaining inconsistency comes mainly from the LiDAR detector. On a
-RoboBoat course, SLAM pays off when the GNSS fails, not while it holds.
+I therefore conclude that the pose and the map can be estimated jointly to
+centimetres, and that the filter is consistent when its measurement models
+hold; the remaining inconsistency comes mainly from the LiDAR detector. On
+a RoboBoat course, SLAM pays off when the GNSS fails, not while it holds.
 
 \section{Future Work}
 \label{sec:conclusion-future-work}
-The future work starts with the real boat, and then addresses the
+The next step is the real boat; after that, I would address the
 limitations found in Section~\ref{sec:evaluation-discussion-limitations}.
 
 \textbf{Validation on the real boat.} Recordings of the real sensors on the
-lake would allow their noise to be measured, and the filter to be tested
-with the NIS (Section~\ref{sec:evaluation-nis}), which needs no ground
-truth.
+lake would allow me to measure their noise and to test the filter with the
+NIS (Section~\ref{sec:evaluation-nis}), which needs no ground truth.
 
-\textbf{Live filter and computing cost.} A live filter node is needed for
-the boat to use the pose and the map, and with it the computing time of
-the filter and the LiDAR processing on the boat computer.
+\textbf{Live filter and computing cost.} For the boat to use the pose and
+the map, I need to implement a live filter node, and with it measure the
+computing time of the filter and the LiDAR processing on the boat computer.
 % FIXME: design.md 14.8 has a desk estimate (about 45 kflop per buoy update
 %   at N = 50, under 1 % of a core with the sparse H); add it only if
 %   it is timed.
 
-\textbf{Camera classification.} The colour stand-in
-(Section~\ref{sec:implementation-camera-classification}) should be replaced
-by a learned detector such as YOLO~\citep{redmon2016you}, fused with the
-LiDAR clusters; wrong colours and coloured false alarms both create
+\textbf{Camera classification.} I would replace the colour stand-in
+(Section~\ref{sec:implementation-camera-classification}) with a learned
+detector such as YOLO~\citep{redmon2016you}, fused with the LiDAR
+clusters, because wrong colours and coloured false alarms both create
 spurious landmarks (Section~\ref{sec:evaluation-detector}).
 
-\textbf{Detector error model.} The detection noise of the filter should
-grow with the range, and the correlated error of the LiDAR detector, the
-main source of overconfidence, could be estimated as a range-bias state
-per landmark.
+\textbf{Detector error model.} I would let the detection noise of the
+filter grow with the range, and estimate the correlated error of the LiDAR
+detector, the main source of overconfidence, as a range-bias state per
+landmark.
 
-\textbf{Motion model.} The gyroscope should be projected with the roll and
-pitch to give $\dot{\psi}$, the cause of the failure at higher waves
-(Section~\ref{sec:evaluation-waves}), and the GNSS lever arm could use
-them as well. For moored buoys, a bounded motion model around the anchor
-would fit better than a random walk
+\textbf{Motion model.} I would project the gyroscope with the roll and
+pitch to give $\dot{\psi}$, as the missing projection caused the failure
+at higher waves (Section~\ref{sec:evaluation-waves}), and use the roll and
+pitch for the GNSS lever arm as well. For moored buoys, a bounded motion
+model around the anchor would fit better than a random walk
 (Section~\ref{sec:evaluation-moving-buoys}).
 
-\textbf{Other estimators.} A comparison with a graph-based estimator on
-the same recordings would show whether the linearization matters.
+\textbf{Other estimators.} Finally, I would compare the filter with a
+graph-based estimator on the same recordings, to show whether the
+linearization matters.
