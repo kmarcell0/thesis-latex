@@ -5,10 +5,10 @@
 %   1 half-title (szennycímoldal)    4 copyright page
 %   2 series title (sorozatcímoldal)  5 signed task sheet (feladatkiírás)
 %   3 title page (címoldal)           6 declaration (nyilatkozat)
-% All in Hungarian with the Hungarian title, also for an English thesis
-% (email of the SzD coordinator, 2026-12-06).
+% Pages 1-4 in English, the task sheet and the declaration in Hungarian; the
+% Hungarian title is on the task sheet.
 %-------------------------------------------------------------------------------
-\selecthungarian
+\selectenglish
 \hypersetup{pageanchor=false}
 
 %------------------------------------
@@ -16,8 +16,8 @@
 %------------------------------------
 \begin{center}
 	\vspace*{2\baselineskip}
-	\MakeUppercase{\authorFamilyName{} \authorGivenName}\\
-	\MakeUppercase{\gpkmunkatipusHU}
+	\MakeUppercase{\authorGivenName{} \authorFamilyName}\\
+	\MakeUppercase{\gpkmunkatipus}
 \end{center}
 \thispagestyle{empty}
 
@@ -27,42 +27,43 @@
 \newpage
 \begin{center}
 \footnotesize
-	\MakeUppercase{Budapesti Műszaki és Gazdaságtudományi Egyetem}\\
-	\MakeUppercase{Gépészmérnöki Kar}\\
-	\MakeUppercase{\departmentHU}\\
+	\MakeUppercase{\bme}\\
+	\MakeUppercase{\gpk}\\
+	\MakeUppercase{\department}\\
 
 	\vspace*{\baselineskip}
 	\includegraphics[height = 1.99cm]{mogi.png}\\
 
 	\vspace*{\baselineskip}
-	\MakeUppercase{\gpkmunkatipusokHU}\\
+	\MakeUppercase{\gpkmunkatipusok}\\
 	\normalsize
 \end{center}
 \thispagestyle{empty}
 
 %------------------------------------
-% 		Címoldal
+% 		Címoldal [Title page], in English
 %------------------------------------
+% The Hungarian title is on the task sheet (page 5).
 \newpage
 \begin{center}
-	\MakeUppercase{Budapesti Műszaki és Gazdaságtudományi Egyetem}\\
-	\MakeUppercase{Gépészmérnöki Kar}\\
-	\MakeUppercase{\departmentHU}\\
+	\MakeUppercase{\bme}\\
+	\MakeUppercase{\gpk}\\
+	\MakeUppercase{\department}\\
 	\vspace*{7\baselineskip}
 
 	\Large
-		\textsc{\authorFamilyName{} \authorGivenName}\\
-		\MakeUppercase{\gpkmunkatipusHU}\\
+		\textsc{\authorGivenName{} \authorFamilyName}\\
+		\MakeUppercase{\gpkmunkatipus}\\
 	\large
-		\thesisTitleHU\\
+		\thesisTitle\\
 		\vspace*{5\baselineskip}
 
 	\normalsize
 	\begin{tabular*}{0.8\textwidth}{@{}l@{\extracolsep{\fill}}l@{}}
-		Konzulens: & Témavezető: \\
-		\hspace{1cm}\textit{\consulentAFamilyName{} \consulentAGivenName}
-			& \hspace{1cm}\textit{\supervisorFamilyName{} \supervisorGivenName}\\
-		\hspace{1cm}\consulentARankHU & \hspace{1cm}\supervisorRankHU
+		\konzulens: & \temavezeto: \\
+		\hspace{1cm}\textit{\consulentAGivenName{} \consulentAFamilyName}
+			& \hspace{1cm}\textit{\supervisorGivenName{} \supervisorFamilyName}\\
+		\hspace{1cm}\consulentARank & \hspace{1cm}\supervisorRank
 	\end{tabular*}
 
 	\vspace*{9\baselineskip}
@@ -79,25 +80,41 @@
 \newpage
 \begin{center}
 	\vspace*{3\baselineskip}
-	Szerzői jog \textcopyright{} \authorFamilyName{} \authorGivenName, \the\year.
+	\szerzoijog{} \textcopyright{} \authorGivenName{} \authorFamilyName, \the\year.
 \end{center}
 \thispagestyle{empty}
+\selecthungarian
 
 %------------------------------------
-% 		Feladatkiírás (signed scan)
+% 		Feladatkiírás
 %------------------------------------
+% Pages 5 and 6 are signed by hand: run ./sign-sheets.sh, print to-sign.pdf,
+% sign both pages, scan them and save the scans as
+%   include/feladatkiiras-signed.pdf   (page 5, one A4 page)
+%   include/nyilatkozat-signed.pdf     (page 6, one A4 page)
+% A scan is used when its file exists; otherwise the unsigned page is.
+% \ignorescans (set by sign-sheets.sh) forces the unsigned pages.
+\newcommand{\signedorunsigned}[3]{%
+	\ifdefined\ignorescans #3\else\IfFileExists{#1}{#2}{#3}\fi}
+
+% MOGI_..._signed.pdf is the task sheet as issued (signed by the department,
+% not yet by the student).
 \newpage
-\includepdf[pages=1, pagecommand={\thispagestyle{empty}}]%
-	{include/MOGI_SZD_VI6C6K_26o_signed.pdf}
+\signedorunsigned{include/feladatkiiras-signed.pdf}{%
+	\includepdf[pages=1, pagecommand={\thispagestyle{empty}}]%
+		{include/feladatkiiras-signed.pdf}%
+}{%
+	\includepdf[pages=1, pagecommand={\thispagestyle{empty}}]%
+		{include/MOGI_SZD_VI6C6K_26o_signed.pdf}%
+}
 
 %------------------------------------
 % 		Nyilatkozatoldal
 %------------------------------------
-% The signed scan of this page goes to include/nyilatkozat-signed.pdf. Until
-% it exists, the page is typeset here; print page 6 of the PDF to sign it.
 \newpage
-\IfFileExists{include/nyilatkozat-signed.pdf}{%
-	\includepdf[pages=1, pagecommand={}]{include/nyilatkozat-signed.pdf}%
+\signedorunsigned{include/nyilatkozat-signed.pdf}{%
+	\includepdf[pages=1, pagecommand={\thispagestyle{empty}}]%
+		{include/nyilatkozat-signed.pdf}%
 }{%
 	\begin{center}
 		\vspace*{2\baselineskip}

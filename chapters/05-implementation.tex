@@ -2,21 +2,6 @@
 \chapter{Implementation}
 \label{chap:implementation}
 %----------------------------------------------------------------------------
-% TODO (chapter as a whole):
-% - Rule for the split with Chapters 3 and 4: Chapter 3 = the equations of
-%   the estimator, Chapter 4 = what the simulator generates, Chapter 5 = how
-%   the estimator and its tools are built (code structure, numerics,
-%   configuration, tests). No results here: every number that comes out of
-%   a sweep goes in Chapter 6. Point back to Ch. 3 for the equations.
-% - Section order follows the data flow of one replay: architecture ->
-%   detections (LiDAR, colour) -> measurement queue -> filter ->
-%   association and map -> evaluation tools.
-% - Short chapter intro: one paragraph on the language split (C++ core
-%   without ROS in asv_core, ROS glue in thin nodes, Python evaluation) and
-%   a block diagram of slam_replay (bag -> corruptor / detector ->
-%   queue -> EKF -> run folder -> asv_eval).
-% - Sources: docker-sym/docs/design.md sections 1, 5-9, 12; known_state.md;
-%   master_plan.md section 5 (thesis map); decision_notes.md.
 
 This chapter describes the software that replays the recordings, corrupts
 the sensor data, runs the filter and evaluates the results
@@ -102,13 +87,9 @@ the same result as trying every possible assignment. The levelling of the LiDAR
 points must give the same result for a tilted point cloud as for a level one.
 Finally, the same recording, settings and seed must give byte-identical run
 folders. In total, there are 339 C++ and 189 Python tests.
-% Counted 2026-12-02 from the source (TEST macros and test_ methods).
 
 \section{LiDAR Processing and Landmark Detection}
 \label{sec:implementation-lidar-processing}
-% TODO needs review: written from design.md 5.1-5.2 and the det_*_corr.yaml
-%   files (2026-11-29). Check the numbers of the detection check
-%   (m51c_big, seed 1) and Table tab:implementation-detection-noise.
 
 The LiDAR detector turns one scan into a list of buoy detections. It is a
 function of \texttt{asv\_core}, written without a point-cloud library, and
@@ -150,8 +131,6 @@ point 10~m away by about 2~cm in height and only millimetres horizontally.
 The levelling therefore matters mainly for keeping the buoys above the
 water. Accelerations in turns and waves, which a real attitude estimator
 partly mistakes for tilt, are not modelled.
-% REVIEW: check the signs of eq. (leveling-tilt) against the tilt-sign unit
-%   test (M5.1b).
 
 After levelling, only the points between 0.05 and 1.5~m above the waterline
 are kept. The band keeps the top of every buoy, from

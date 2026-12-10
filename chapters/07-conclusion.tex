@@ -5,8 +5,6 @@
 
 \section{Summary of Results}
 \label{sec:conclusion-summary}
-% REVIEW: Chapter rewritten in the first person singular, as the faculty
-%   form (7. melléklet) requires for the results; check the wording.
 In this thesis I examined how the pose of an ASV and the map of classified
 buoys can be estimated jointly and consistently from GNSS, inertial and
 LiDAR measurements, and how this estimate behaves under varying sensor
@@ -37,23 +35,33 @@ My main results (Chapter~\ref{chap:evaluation}) are:
     overconfident during the outages. In RTK float and
     standalone, the map is shifted together with the pose
     (Section~\ref{sec:evaluation-gnss}).
-  \item \textbf{Sensitivity.} The gyroscope noise changes only the heading
+  \item \textbf{Sensitivity.} The gyroscope noise and bias change only the
+    heading
     (Section~\ref{sec:evaluation-imu}). Of the detector errors, only a range
     bias breaks the consistency, and larger random errors, colour errors and
     coloured false alarms create spurious landmarks
     (Section~\ref{sec:evaluation-detector}). The LiDAR changes the map, not
-    the pose (Section~\ref{sec:evaluation-lidars}). Waves from a gain of
-    0.3 and moving buoys break the planar and static assumptions of the
-    filter (Sections~\ref{sec:evaluation-waves}
-    and~\ref{sec:evaluation-moving-buoys}). Neither JCBB nor landmark
+    the pose (Section~\ref{sec:evaluation-lidars}). Moving buoys break the
+    static assumption of the filter
+    (Section~\ref{sec:evaluation-moving-buoys}). Neither JCBB nor landmark
     merging improves the nominal filter
     (Section~\ref{sec:evaluation-association}).
+  \item \textbf{Planar motion.} The assumption of planar motion does not
+    hold. From a wave gain of 0.3, with a roll and pitch of only a few
+    degrees, the filter with otherwise correct models is no longer
+    consistent (ANEES 3.16 and 4.25), because the gyroscope measures the
+    yaw rate of the tilted body; with the true yaw rate the ANEES is
+    2.91--3.05 at every gain (Section~\ref{sec:evaluation-waves}). The
+    planar GNSS lever arm leaves the filter slightly overconfident even
+    with white noise (Section~\ref{sec:evaluation-consistency}). Roll and
+    pitch therefore have to be estimated as well.
 \end{itemize}
 
 I therefore conclude that the pose and the map can be estimated jointly to
 centimetres, and that the filter is consistent when its measurement models
-hold; the remaining inconsistency comes mainly from the LiDAR detector. On
-a RoboBoat course, SLAM pays off when the GNSS fails, not while it holds.
+hold; the remaining inconsistency comes mainly from the LiDAR detector, and
+in waves from the missing roll and pitch. On a RoboBoat course, SLAM pays
+off when the GNSS fails, not while it holds.
 
 \section{Future Work}
 \label{sec:conclusion-future-work}
@@ -64,12 +72,35 @@ limitations found in Section~\ref{sec:evaluation-discussion-limitations}.
 lake would allow me to measure their noise and to test the filter with the
 NIS (Section~\ref{sec:evaluation-nis}), which needs no ground truth.
 
+\textbf{Roll and pitch.} As the planar assumption does not hold even in
+mild waves, I would estimate the roll and pitch on the real boat. They are
+needed in three places: to project the gyroscope rates onto $\dot{\psi}$,
+whose absence caused the failure at higher waves
+(Section~\ref{sec:evaluation-waves}); for the GNSS lever arm
+(Section~\ref{sec:evaluation-consistency}); and for levelling the LiDAR
+points, which in the simulation used the true tilt
+(Section~\ref{sec:implementation-lidar-processing}). There are two ways to
+obtain them. The first is a separate attitude filter, such as a
+complementary filter or an AHRS that corrects the gyroscope with the
+gravity measured by the accelerometer, whose roll and pitch are fed to the
+planar EKF-SLAM as inputs. This keeps the SLAM state and its Jacobians
+unchanged, but the attitude error is then not part of the covariance and
+has to be added to the noise of the yaw rate, the lever arm and the
+detections; the turns of the boat also disturb the gravity reference. The
+second is to build the filter in 3D from the start: a pose with the
+height and the full attitude, propagated with the whole IMU as in an
+inertial navigation system, with the GNSS height and the tilt of the
+dual-antenna baseline, here mostly the pitch, as further measurements. The
+state and the Jacobians grow, but the attitude, its uncertainty and its
+correlation with the map are estimated together, and the detections no
+longer have to be levelled beforehand. On the real boat I would build the
+3D filter from the start, as the waves on the lake cannot be controlled,
+and keep the separate attitude filter as the simpler baseline to compare
+it with.
+
 \textbf{Live filter and computing cost.} For the boat to use the pose and
 the map, I need to implement a live filter node, and with it measure the
 computing time of the filter and the LiDAR processing on the boat computer.
-% FIXME: design.md 14.8 has a desk estimate (about 45 kflop per buoy update
-%   at N = 50, under 1 % of a core with the sparse H); add it only if
-%   it is timed.
 
 \textbf{Camera classification.} I would replace the colour stand-in
 (Section~\ref{sec:implementation-camera-classification}) with a learned
@@ -82,11 +113,8 @@ filter grow with the range, and estimate the correlated error of the LiDAR
 detector, the main source of overconfidence, as a range-bias state per
 landmark.
 
-\textbf{Motion model.} I would project the gyroscope with the roll and
-pitch to give $\dot{\psi}$, as the missing projection caused the failure
-at higher waves (Section~\ref{sec:evaluation-waves}), and use the roll and
-pitch for the GNSS lever arm as well. For moored buoys, a bounded motion
-model around the anchor would fit better than a random walk
+\textbf{Moored buoys.} For moored buoys, a bounded motion model around the
+anchor would fit better than a random walk
 (Section~\ref{sec:evaluation-moving-buoys}).
 
 \textbf{Other estimators.} Finally, I would compare the filter with a

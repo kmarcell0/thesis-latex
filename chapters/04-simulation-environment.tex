@@ -2,16 +2,6 @@
 \chapter{Simulation Environment}
 \label{chap:simulation-environment}
 %----------------------------------------------------------------------------
-% TODO (chapter as a whole):
-% - Rule for the split with Chapter 3: Chapter 3 = what the ESTIMATOR assumes,
-%   Chapter 4 = what the SIMULATOR generates. Refer back to Chapter 3 instead
-%   of repeating it, and say where the simulated truth deliberately differs
-%   from the filter's model (e.g. Gauss-Markov GNSS error, mode switches) and
-%   where it matches (white_only profile).
-% - Short chapter intro: why simulation (link to scope in Chapter 1), and a
-%   one-paragraph overview of the data flow: Gazebo -> clean topics ->
-%   corruptor / simulated detector -> filter; ground truth -> evaluation.
-%   A block diagram would help.
 
 \section{Toolchain}
 \label{sec:simulation-environment-toolchain}
@@ -49,9 +39,6 @@ the filter (Section~\ref{sec:simulation-environment-replay}).
 The whole toolchain runs in a Docker container~\citepdoc{merkel2014docker}, so
 the experiments can be repeated on another computer with the same software
 (Table~\ref{tab:software-versions}).
-
-% REVIEW: manual page break; remove it and fix the layout only in the final
-%   version (with \clearpage if still needed).
 
 \section{World and Course Layout}
 \label{sec:simulation-environment-world}
@@ -201,14 +188,10 @@ real IMU. Because 5~ms is not a whole number of physics steps, the samples came
 8, 4, 4 and 4~ms apart, and the rotation during one physics step in four was
 never reported. This made the integrated heading drift in turns. The IMU is
 therefore simulated at 250~Hz, one sample per physics step.
-% REVIEW: the real Pixhawk 6X IMU rate as configured in ArduPilot; asv.yaml
-% says an IMU sampling at 250 Hz is still to be chosen.
 
 \section{Sensor Error Models}
 \label{sec:simulation-environment-sensor-errors}
 
-% REVIEW: first use of "corruptor"; introduce it (the ROS 2 node that adds
-%   the sensor errors), best in the chapter intro or the Toolchain section.
 The corruptor turns the clean data of Gazebo into realistic measurements, by
 adding noise, biases and changes of the GNSS receiver mode. The filter only
 ever receives these corrupted measurements. The error models below follow
@@ -254,7 +237,10 @@ once per run, with a standard deviation of 0.0017~rad/s for the gyroscope and
 wandering bias is the Gauss--Markov process of Equation~\eqref{eq:gauss-markov},
 with $T_c = 300$~s and $\sigma_{ss}$ of $2 \cdot 10^{-4}$~rad/s and
 0.005~m/s$^2$. The datasheet only gives the noise density, so the bias values
-are estimates.
+are estimates. The two gyroscope biases make the integrated heading drift: a
+turn-on bias of one standard deviation is about $0.1^\circ$/s
+($350^\circ$/h), which would turn an uncorrected heading by about $23^\circ$
+over a 4-minute run, and the wandering bias adds up to about $40^\circ$/h.
 
 The orientation computed by Gazebo is removed from the IMU message, as it
 would give the filter the true heading.
@@ -355,9 +341,6 @@ A scan is taken at 10~Hz, the rate of the LiDAR, using the true pose at the
 time of the scan. A buoy is detected if it is within the detection range of its
 class for the LiDAR on the boat (Table~\ref{tab:simulation-environment-lidars}),
 in any direction.
-% FIXME: the table has no detection range for the indicator buoys, and the
-%   camera distances below list no indicator buoy either, but both courses
-%   hold 7 of them. Add the indicator column / value.
 For buoy $j$ at $\vect{m}_j$, seen from the true position $\vect{p}$ and heading
 $\psi$, the detection is
 \begin{equation}
@@ -430,9 +413,6 @@ equipment only and cannot be used on the real boat.
 \subsection{Ground Truth}
 
 Gazebo publishes the true pose of the boat as odometry at 50~Hz, and the true
-% MOVING-BUOYS: with moving buoys the motion table is the ground truth of
-%   the buoy positions; the map error is computed against the time-mean
-%   position of each buoy (design.md 10).
 positions and colours of all buoys once, as the true map. Together with the
 true errors published by the corruptor
 (Section~\ref{sec:simulation-environment-sensor-errors}), these are the
@@ -575,7 +555,9 @@ receiver modes. Table~\ref{tab:noise-profiles} lists the profiles used.
 \end{table}
 
 The \texttt{white\_only} profile is the reference: its errors are exactly the
-ones the filter models (Section~\ref{sec:assumption-noise}), and the
+ones the filter models (Section~\ref{sec:assumption-noise}). Despite its
+name, it keeps the gyroscope turn-on bias, so the heading still drifts and
+the filter must estimate the bias. The
 \texttt{slow\_gnss} profiles add the slow GNSS error to it, one mode at a
 time. The outages fall in the first lap, while the map is being built, or
 in the second, when it is known. The higher-grade level takes
@@ -583,8 +565,6 @@ the white noise and the turn-on bias from the datasheet of the MicroStrain
 3DM-CV7; its wandering bias keeps the correlation time of 300~s, with a
 size chosen so that the peak of its Allan deviation equals the floor of the
 Allan deviation in the datasheet.
-% TODO: add the MicroStrain 3DM-CV7 datasheet to the doc bibliography and
-%   cite it here (Doc 8400-0141 Rev E).
 
 
 \section{Limitations of the Simulation}

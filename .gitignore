@@ -5,7 +5,11 @@
 .vscode/
 pdf/
 thesis.pdf
+/to-sign.pdf
 /*.zip
+
+# Downloaded full texts of cited works (copyrighted; named <bibkey>.pdf)
+/sources/
 
 ### LaTeX ###
 ## Core latex/pdflatex auxiliary files:

@@ -2,18 +2,6 @@
 \chapter{Evaluation}
 \label{chap:evaluation}
 %----------------------------------------------------------------------------
-% TODO (chapter as a whole):
-% - Order: how it is measured (6.1, 6.2) -> is the filter consistent when
-%   its model is right, and what breaks it (6.3) -> how accurate the nominal
-%   system is (6.4) -> one factor at a time (6.5) -> discussion (6.6).
-%   Consistency was moved before accuracy: the reference checks of 6.3
-%   explain the nominal ANEES that 6.4 and every study of 6.5 report.
-% - All numbers come from the sweep outputs (runs.csv, settings.csv) via
-%   the M6.3 scripts; design.md 10 has the [MEASURED] values to check the
-%   text against. Report means over 50 seeds with a 95 % interval.
-% - Each study: setting, one table, one or two figures, the finding in a
-%   few sentences. The cause of a finding goes in the study; what it means
-%   for the real boat goes in 6.6.
 
 \section{Metrics}
 \label{sec:evaluation-metrics}
@@ -362,7 +350,7 @@ NIS of the GNSS position is 1.87 instead of 2, so the position updates
 are slightly underconfident; the cause was not found. Both errors are
 small and were accepted.
 
-The slow GNSS error is the first real error that the white model of
+The slow GNSS error is the first real error for which the white model of
 Section~\ref{sec:system-design-noise-models} does not hold. Treated as
 white with the inflation $\kappa_G$, the filter passes only in RTK fixed
 (93.0\,\% in the band); in RTK float and standalone only 56.6\,\% and
@@ -503,7 +491,6 @@ studied in Section~\ref{sec:evaluation-association}. The
 ANEES is within 2.7--3.3 on every route. The two spreads are compared for
 every GNSS setting in Figure~\ref{fig:evaluation-route-spread} in
 Appendix~\ref{chap:supplementary}.
-% FIXME: the cause of the larger map RMSE on the LiDAR route is not known.
 
 \section{Sensitivity Analysis}
 \label{sec:evaluation-sensitivity}
@@ -600,12 +587,13 @@ the band, as the filter assumes a larger slow GNSS error than the
 simulated one; the nominal 3.28 may therefore be partly two opposite
 errors cancelling.
 
-\subsection{Gyroscope Noise}
+\subsection{Gyroscope Noise and Bias}
 \label{sec:evaluation-imu}
 
 The gyroscope errors are scaled by 2 and 5, or set to those of the
 3DM-CV7 (Section~\ref{sec:simulation-environment-conditions}). The matched
-rows set the gyroscope noise of the filter to the true values. The levels
+rows set the gyroscope noise and bias of the filter to the true values. The
+levels
 are crossed with the six outages; the table of the results
 (Table~\ref{tab:evaluation-imu} in Appendix~\ref{chap:supplementary})
 gives RTK fixed and the 60~s outage of the first lap, the other outages
@@ -884,8 +872,6 @@ close pairs, which the association does not remove
 (Section~\ref{sec:evaluation-association}). The Mid-360 and the L2 give a
 map error of 1.3--1.4~cm with few duplicates, so for localization and
 mapping alone they are sufficient.
-% FIXME: the purchase decision also needs price, weight and mounting, which
-%   are not part of this thesis; say so or point to the TDR.
 
 In an outage the GNSS heading is lost as well, so the heading becomes
 unobservable, as in plain EKF-SLAM. Whether the
@@ -895,8 +881,6 @@ to the outage overconfidence was not tested. The check with the simulated
 detector (Section~\ref{sec:evaluation-gnss}) gives an
 outage ANEES of about 3, so at outages of up to 60~s this effect is small
 compared with the error of the LiDAR detector.
-% FIXME: M6.2k (reading notes on Huang et al. for outages) is not done;
-%   revise this paragraph with its result.
 
 \subsection{Limitations Revealed by the Results}
 \label{sec:evaluation-discussion-limitations}

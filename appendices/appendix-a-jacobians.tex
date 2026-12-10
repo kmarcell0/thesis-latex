@@ -104,7 +104,9 @@ with $\Delta t = 4$~ms this error is negligible
 (Section~\ref{sec:system-design-motion-model}).
 
 The slow GNSS error is predicted with the exact Gauss--Markov step
-$\hat{\vect{\beta}}_{G,t} = e^{-\Delta t / T_c}\, \hat{\vect{\beta}}_{G,t-1}$,
+\begin{equation*}
+	\hat{\vect{\beta}}_{G,t} = e^{-\Delta t / T_c}\, \hat{\vect{\beta}}_{G,t-1},
+\end{equation*}
 which is linear, so its block is $e^{-\Delta t / T_c} \mat{I}_2$. The landmarks
 are not changed by the prediction, so their block is $\mat{I}_{2N}$. No state
 of one group appears in the prediction of another group, so all the other

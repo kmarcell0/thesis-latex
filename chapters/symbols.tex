@@ -14,22 +14,6 @@ scalars in italic letters ($x$, $\psi$). Dimensionless quantities have the
 unit 1; vectors, matrices and functions whose components have different
 units are marked \emph{mixed}.
 
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% Source: docker-sym/docs/glossary.md (Symbols table, 2026-11). Where the
-% glossary and the chapters differ, the chapters win (e.g. Sigma instead of P
-% for the covariance, t instead of k for the time step).
-%
-% Notation decisions (2026-11-19): noise density N_d (not eta); dimensions
-% n_x, n_u, n_z; t = filter step, k = sensor sample or table bin; number of
-% runs N_r; tilde = measured or corrupted value.
-%
-% 2026-12-02: cut from 161 to the most used rows after the 70-page cut. Rows
-% whose symbol no longer occurs in Ch. 1-7 or the appendices were dropped
-% (controller, geodesy, route, hull and LiDAR-pipeline symbols), as were
-% rows used only once or twice, except the core EKF notation. The full list
-% is in git history (commit 7cf686d).
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 % Symbol table: symbol, meaning, unit. Breaks across pages.
 \newenvironment{symboltable}{%
   \def\arraystretch{1.3}%

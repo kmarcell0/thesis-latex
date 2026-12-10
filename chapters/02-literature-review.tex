@@ -51,9 +51,9 @@ The Kalman filter~\citep{kalman1960new} is the Bayes filter for exactly this
 scenario. Its prediction step moves the mean and grows the covariance, while
 the correction step pulls the mean towards the measurement and shrinks the
 covariance. The two are weighted by the Kalman gain $\mat{K}_t$, computed at
-every step from the predicted covariance and the measurement noise, which is
-the optimal weighting under the linear-Gaussian
-assumptions~\citethrun{3}.
+every step from the predicted covariance and the measurement noise. Under
+the linear-Gaussian assumptions the result is the exact
+posterior~\citethrun{3}.
 
 Most real models are nonlinear, such as the ASV's motion and measurement
 models: they contain $\sin/\cos$ of the heading, and buoys are measured with
@@ -126,9 +126,6 @@ Hence the chicken-and-egg problem: a precise position is needed for accurate
 mapping, and a precise map is needed to ease
 localization~\citep{stachniss2016simultaneous}.
 
-% REVIEW: a short history of SLAM could go here; decide whether it is
-%   wanted (the chapter reads complete without it).
-
 From a probabilistic perspective, SLAM has two main forms: the online SLAM
 problem and the full SLAM problem~\citethrun{10}.
 In the online SLAM problem (Equation~\eqref{eq:online-slam}) the belief of the
@@ -159,8 +156,6 @@ real uncertainty. The solution is one joint state of the pose and the
 landmarks, with a single joint covariance matrix that captures how their
 errors correlate~\citep{smith1990estimating}.
 
-% MOVING-BUOYS: these convergence results assume static landmarks; if the
-%   study shows a clear effect, a forward reference could go here.
 As successive observations are made, the uncertainty of the landmarks
 already in the map never increases.
 At the limit of infinitely many observations, the landmark estimates become
@@ -276,9 +271,7 @@ more accurate than the EKF~\citep{julier2004unscented}. It can replace the
 EKF in the same joint-state formulation, but the number of sigma points,
 $2n_x+1$, grows with the number of landmarks, so in SLAM it is slower than
 the EKF, while its gain is small when the nonlinearity is
-mild~\citep{julier2004unscented, huang2010observability}.
-% TODO: check that huang2010observability supports "the UKF gain is small
-%   when the nonlinearity is mild" (reading list A3); drop the key if not.
+mild~\citep{julier2004unscented}.
 
 \subsection{Particle Filter SLAM: FastSLAM}
 
@@ -292,7 +285,7 @@ small EKF inside it. This removes the joint covariance, and a wrong
 association only affects the particles that made it. Its weakness is
 particle depletion: after resampling, all particles share the same history,
 so FastSLAM also becomes overconfident in long
-runs~\citep{bailey2006simultaneous}.
+runs~\citep{bailey2006fastslam}.
 
 \subsection{Information Filter SLAM}
 
@@ -309,7 +302,8 @@ Graph-based SLAM solves the full SLAM problem
 graph, and every measurement or control input is an edge, a soft constraint
 between the nodes it connects; the solution minimizes the sum of the
 squared, covariance-weighted errors of the constraints with an iterative
-nonlinear least-squares solver~\citep{grisetti2010tutorial}~\citethrun{11}.
+nonlinear least-squares
+solver~\parencites{grisetti2010tutorial}[ch.~11]{thrun2005probabilistic}.
 GNSS fixes are added as unary factors~\citep{cadena2016past}. As it
 relinearizes at every iteration, it avoids most of the linearization error
 of the EKF; it is considered the standard approach
@@ -335,9 +329,14 @@ is measured with the carrier phase of the satellite
 signals~\citep{giorgi2017attitude}. Its accuracy depends
 on the length of the baseline: the longer the baseline, the smaller the
 heading error. For the receiver used in this thesis it is $0.1^\circ$ for a
-1~m baseline~\citepdoc{unicore_um982}. Unlike a magnetometer, it is not affected
-by the magnetic disturbances of the motors and the electronics, and unlike a
-gyroscope, it does not drift~\citep{gade2016seven}. As the two antennas are
+1~m baseline~\citepdoc{unicore_um982}. A magnetometer is the cheaper
+alternative, but local deviations of the magnetic field often limit its
+accuracy~\citep{gade2016seven}, and on a small ASV the field is also
+distorted by the steel parts and by the motor currents. The latter change
+with the throttle, so they cannot be calibrated out. The dual-antenna
+heading does not depend on the magnetic field, and as it is measured anew
+at every epoch, it does not drift like an integrated gyroscope.
+As the two antennas are
 on the same vehicle, the heading does not need a base station.
 
 Adding real-time kinematic (RTK) corrections with a base station on the shore
@@ -365,11 +364,10 @@ visible~\citep{groves2013principles}.
 GNSS aiding is useful for SLAM, because the buoys are measured relative to the
 vehicle, so every pose error is copied into the map
 (Section~\ref{sec:literature-review-slam-problem}). Once the map is built,
-localization is further helped by SLAM: when the GNSS degrades, for example
-during a loss of the RTK fix near shore structures, reobserving the mapped buoys
-keeps the pose error bounded~\citep{han2015precision}.
-% TODO: check that han2015precision supports this claim (reading list A5:
-%   is the bounded error measured or only claimed?); reword if not.
+localization is further helped by SLAM: when the GNSS is lost, reobserving
+mapped landmarks keeps the pose close to the true one, while dead reckoning
+alone drifts. \citet{han2015precision} showed this on a USV under bridges,
+with the bridge piers as landmarks.
 
 \section{Perception for Surface Vehicles}
 \label{sec:literature-review-perception}
@@ -387,11 +385,13 @@ far-away points up or down by a large amount, which makes it hard to separate
 the water from the objects on it.
 
 LiDAR-based detection on water usually follows the same steps. First the
-points are levelled and the points at or below the water level are removed,
-then the remaining points are grouped into objects by
-clustering~\citep{thompson2019efficient}. A common
-choice is density-based clustering, such as DBSCAN~\citep{ester1996density},
-which also discards isolated points, such as spray. The centre of each
+points are levelled and the returns of the water are removed, by their
+height or, as water absorbs the laser, by their low
+intensity~\citep{thompson2019efficient}. The remaining points are then
+grouped into objects. A common choice is density-based clustering, such as
+DBSCAN~\citep{ester1996density}, which also discards isolated points, such
+as spray; \citet{thompson2019efficient} instead extract the outlines of the
+objects from an occupancy grid, which is cheaper. The centre of each
 cluster gives the range and bearing of the object. As the LiDAR measures
 distance directly, the range is accurate, but the object type is hard to tell
 from a few points alone~\citep{thompson2019efficient}.

@@ -85,12 +85,6 @@ shares the body origin and yaw, but has its $z$ axis pointing up. The LiDAR
 detector levels its points itself
 (Section~\ref{sec:implementation-lidar-processing}). The assumption is
 tested in the wave study (Section~\ref{sec:evaluation-waves}).
-% REVIEW:
-% - Give a number for the roll resistance: the model has GM_roll = 3.29 m,
-%   GM_pitch = 6.48 m, roll period about 0.3 s (asv_report.json, model
-%   values, not measured on the real boat).
-% - The citation is now the RoboBoat 2026 handbook; check that it names
-%   the venue (Nathan Benderson Park, Sarasota, a rowing lake).
 
 \subsection{Static Landmarks}
 \label{sec:assumption-static-landmarks}
@@ -150,8 +144,6 @@ the real boat the extrinsics have to be calibrated, and their errors are not
 studied in this thesis. The heading offset is the most sensitive one: an
 error of $0.5^\circ$ in it would bias the heading by about eight times the
 standard deviation of the heading measurement.
-% REVIEW: placement-dependent numbers (config/asv_frames.yaml): baseline
-%   1.657 m; heading sigma 0.1 deg / 1.657 m -> 0.06 deg; 0.5 / 0.06 = 8.3.
 
 \subsection{Common Time Base}
 \label{sec:assumption-time}
@@ -173,8 +165,6 @@ stamped when it is published, after its low-pass filters have added about
 56~ms of delay to the gyroscope; at a yaw rate of 0.15~rad/s this would mean
 a heading error of about $0.5^\circ$. These effects are not modelled in this
 thesis.
-% REVIEW: 56 ms: ArduPilot Rover default 4 Hz gyro low-pass [SRC ArduPilot
-%   AP_InertialSensor]; cite it. 0.15 * 0.056 = 0.0084 rad = 0.48 deg.
 
 \subsection{Sensor Noise Model}
 \label{sec:assumption-noise}
@@ -207,7 +197,7 @@ Section~\ref{sec:evaluation-consistency}.
 
 The noise values are taken from the datasheets, or are estimates where the
 datasheet gives none; as real noise on a vibrating boat is often larger,
-the gyroscope noise is also swept (Section~\ref{sec:evaluation-imu}).
+the gyroscope noise and bias are also swept (Section~\ref{sec:evaluation-imu}).
 
 \subsection{GNSS Availability and Heading Observability}
 \label{sec:assumption-gnss}
@@ -236,8 +226,6 @@ when the radio link to the base station drops
 (Section~\ref{sec:literature-review-gnss-aided-navigation}); the filter
 recognizes the mode from the reported covariance
 (Section~\ref{sec:system-design-observation-models}).
-% TODO: Check that the RoboBoat venue has no tall structures near the course
-%   (same TODO as in Method Selection).
 
 \subsection{Landmark Detection and Data Association}
 \label{sec:assumption-detection}
@@ -306,8 +294,6 @@ cover this. The simulated world has small waves but no wind and no current
 (Section~\ref{sec:simulation-environment-conditions}); what else the
 simulation leaves out is listed in
 Section~\ref{sec:simulation-environment-limitations}.
-% TODO: Check that the 2026 handbook describes the venue (sheltered lake,
-%   calm water); same check as in Planar Motion.
 
 \begin{table}[!htb]
   \centering
@@ -565,7 +551,6 @@ belongs to is decided before the update
 
 \section{EKF-SLAM Formulation}
 \label{sec:system-design-ekf-slam-formulation}
-% TODO understand this, I dont know shiii
 
 The filter is the EKF-SLAM of
 Section~\ref{sec:literature-review-ekf-slam-limitations}, with the motion
@@ -753,7 +738,7 @@ Jacobian of the motion model with respect to these inputs and noises
 (Appendix~\ref{sec:jacobians-motion}), and is
 discretized over the step $\Delta t$ with the method of
 \citet{vanloan1978computing}, which gives the process noise $\mat{R}_t$
-exactly for any $\Delta t$.
+without a small-$\Delta t$ approximation.
 
 The gyroscope bias is modelled as a random walk. The simulated wandering bias
 is a Gauss--Markov process with a correlation time of 300~s, longer than a
@@ -798,9 +783,6 @@ errors of the detector against the ground truth, separately for every LiDAR
 subtracts $b_c$ from the measured range and uses
 $\mat{Q}_t = \operatorname{diag}(\sigma_{r,c}^2, \sigma_{\beta,c}^2)$, with
 the class of the landmark, or of the detection for a new one.
-% TODO needs review: detection rows of Table tab:filter-noise are from
-%   det_mid360_corr.yaml (fit on m54a/asv_mixed); check that the nominal
-%   filter file has not been refitted since.
 
 \section{Data Association and Map Management Design}
 \label{sec:system-design-data-association}
